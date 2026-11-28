@@ -236,8 +236,7 @@ Auto-flush patterns are typically provided by integration packages/hooks:
 - NUnit: `AmbientNUnitBase` tear-down flushes soft state.
 - MSTest: `AmbientMSTestBase` cleanup flushes soft state.
 - TUnit: `CatchyHooks.After` flushes soft state.
-- Reqnroll: a flush step generated after the last step of each scenario fails it with the aggregated soft failures
-  (a final `AfterScenario` fallback catches soft failures raised in teardown hooks).
+- Reqnroll: a flush step generated after the last step of each scenario fails it with the aggregated soft failures.
 
 ## Stateful Asserter: hooks, wrappers, logging/reporting/screenshot flows
 

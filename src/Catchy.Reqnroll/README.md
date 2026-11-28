@@ -52,8 +52,8 @@ public class OrderSteps
   test runners, retry plugins and reports see it like any other step failure. A scenario without soft failures
   gets no extra step.
 - A scenario that already failed for another reason keeps that error. Its soft failures are only in the output.
-- Soft failures raised after the last step, in `AfterScenario` hooks, are flushed by a final `AfterScenario`
-  hook of the plugin, which fails a scenario that had otherwise passed.
+- Soft assertions belong in steps. The flush step is the scenario's last step, so a soft failure raised later, in
+  an `AfterScenario` hook, is only written to the output; use hard assertions in hooks.
 
 Calling `_assert.Soft.SoftState.FlushIfNeeded()` yourself flushes earlier; `_assert.Soft.Clear()` drops the
 collected failures.
