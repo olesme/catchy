@@ -67,6 +67,27 @@ Recommended minimum local validation:
 2. relevant tests for touched areas
 3. pack/build smoke path when package behavior changes
 
+## Releasing
+
+Packages are published by the **Publish to NuGet** workflow (Actions → Run workflow), through NuGet Trusted Publishing.
+
+- **What.** `packages` is `all` or a comma-separated list of groups (the folders under `src/`, e.g. `Catchy.Reqnroll`)
+  and package ids (e.g. `Catchy.ReqnrollPlugin`). An in-repo package a picked one depends on stays at its published
+  version when its code has not changed since then (compared with the commit NuGet.org records in it; documentation
+  does not count): the picked packages are built against that version and depend on it. One that changed, or was never
+  published, is published with them.
+- **Version.** All packages share one release number, read from NuGet.org only (no tags, no tools): leave `version`
+  empty for the next one, the highest version of any package + 1. Packages left out keep their last version. A
+  pre-release suffix such as `0.0.5-rev2` is not a way around this: NuGet sorts it *below* `0.0.5`.
+- **Adding to a release.** Give an existing number to publish the picked packages that do not have it yet. Packages
+  that already have it are skipped, and the run stops if their code differs from the commit that version was built
+  from. A number below the current release is refused.
+- **A failed run.** Nothing is pushed before the build, the gate tests and the NuGet smoke pass, so such a failure takes
+  no number. If pushing fails half-way, run again with that version and the same packages.
+- **GitHub Release.** After publishing, the run creates the GitHub Release `vX.Y.Z` with the packages it pushed and the
+  changes since the previous release, or appends the packages when they join an existing release. It is a page for
+  people; nothing reads it or its tag back. Creating a release by hand does not publish anything.
+
 ## Local quality hooks (Husky.NET)
 
 Repository includes Husky.NET local hook tasks:
