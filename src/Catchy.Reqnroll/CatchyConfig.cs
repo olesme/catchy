@@ -12,8 +12,9 @@ namespace Catchy.ReqnrollPlugin
 
     internal static class CatchyConfig
     {
-        private static CatchySection? _cached;
-        private static CatchySection Section => _cached ??= PluginConfigProvider.GetSection<CatchySection>("catchy");
+        // Not cached here: Reqnroll's generator can build several projects in one process, and PluginConfigProvider
+        // reloads reqnroll.json for each of them (a static copy would hand the first project's settings to the others).
+        private static CatchySection Section => PluginConfigProvider.GetSection<CatchySection>("catchy");
 
         public static int GenerationInterceptorOrder => Section.GenerationInterceptorOrder;
     }
