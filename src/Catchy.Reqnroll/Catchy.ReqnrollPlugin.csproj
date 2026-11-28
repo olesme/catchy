@@ -11,9 +11,9 @@
 		<PackageId>Catchy.ReqnrollPlugin</PackageId>
 		<Description>Catchy integration plugin for Reqnroll: a scenario-scoped StatefulAsserter, and soft-assertion failures flushed by a real end-of-scenario step woven in at generation time (built on the Ohirok Reqnroll plugin SDK).</Description>
 		<PackageReadmeFile>README.md</PackageReadmeFile>
-		<!-- The assembly is both the runtime plugin and the generator plugin. Reqnroll's generator loads it from the
-		     package's lib/netstandard2.0 and resolves its dependencies (the Ohirok SDK) only next to it, so they are
-		     copied there and described by a deps.json (see build/Catchy.ReqnrollPlugin.Packaging.targets). -->
+		<!-- The assembly is both the runtime plugin and the generator plugin. lib/ holds only the assembly; the generator
+		     copy, with its dependencies next to it and a deps.json, is packed into build/netstandard2.0/ (see
+		     build/Catchy.ReqnrollPlugin.Packaging.targets). -->
 		<CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
 	</PropertyGroup>
 

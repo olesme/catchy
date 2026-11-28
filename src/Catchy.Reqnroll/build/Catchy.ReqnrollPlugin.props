@@ -1,7 +1,8 @@
 <Project>
   <!-- Registers the package's assembly as a Reqnroll generator plugin, so the end-of-scenario soft-assertion flush
-       step is woven into every generated scenario. -->
+       step is woven into every generated scenario. The generator copy sits here with its dependencies; lib/ holds only
+       the runtime assembly (see Catchy.ReqnrollPlugin.Packaging.targets in the repository). -->
   <ItemGroup>
-    <ReqnrollGeneratorPlugins Include="$(MSBuildThisFileDirectory)..\lib\netstandard2.0\Catchy.ReqnrollPlugin.dll" />
+    <ReqnrollGeneratorPlugins Include="$(MSBuildThisFileDirectory)netstandard2.0\Catchy.ReqnrollPlugin.dll" />
   </ItemGroup>
 </Project>
