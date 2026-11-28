@@ -158,6 +158,7 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line 14
  await testRunner.ThenAsync("no errors should have occurred", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
 #line hidden
+await global::Catchy.ReqnrollPlugin.SoftFlush.RunIfNeededAsync(testRunner);
             }
             await this.ScenarioCleanupAsync();
         }
@@ -198,6 +199,7 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line 20
  await testRunner.AndAsync("hard assertion should have passed", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
 #line hidden
+await global::Catchy.ReqnrollPlugin.SoftFlush.RunIfNeededAsync(testRunner);
             }
             await this.ScenarioCleanupAsync();
         }
@@ -232,6 +234,7 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line 24
  await testRunner.ThenAsync("soft should have no errors", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
 #line hidden
+await global::Catchy.ReqnrollPlugin.SoftFlush.RunIfNeededAsync(testRunner);
             }
             await this.ScenarioCleanupAsync();
         }
@@ -275,6 +278,7 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line 31
  await testRunner.ThenAsync("soft should have no failures", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
 #line hidden
+await global::Catchy.ReqnrollPlugin.SoftFlush.RunIfNeededAsync(testRunner);
             }
             await this.ScenarioCleanupAsync();
         }
@@ -318,6 +322,7 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line 38
  await testRunner.AndAsync("soft error count should be 0", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
 #line hidden
+await global::Catchy.ReqnrollPlugin.SoftFlush.RunIfNeededAsync(testRunner);
             }
             await this.ScenarioCleanupAsync();
         }
@@ -355,6 +360,7 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line 43
  await testRunner.AndAsync("soft error count should be 0", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
 #line hidden
+await global::Catchy.ReqnrollPlugin.SoftFlush.RunIfNeededAsync(testRunner);
             }
             await this.ScenarioCleanupAsync();
         }
@@ -392,6 +398,7 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line 48
  await testRunner.ThenAsync("custom stateful error count should be 2", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
 #line hidden
+await global::Catchy.ReqnrollPlugin.SoftFlush.RunIfNeededAsync(testRunner);
             }
             await this.ScenarioCleanupAsync();
         }

@@ -150,6 +150,7 @@ namespace RunnerReqnrollDemo.Features
 #line 6
  await testRunner.ThenAsync("the scenario soft state remains valid", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
 #line hidden
+await global::Catchy.ReqnrollPlugin.SoftFlush.RunIfNeededAsync(testRunner);
             }
             await this.ScenarioCleanupAsync();
         }

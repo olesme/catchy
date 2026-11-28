@@ -118,7 +118,7 @@ namespace XFAIL_AmbientReqnrollTests.Features
         
         private static global::Reqnroll.Formatters.RuntimeSupport.FeatureLevelCucumberMessages InitializeCucumberMessages()
         {
-            return new global::Reqnroll.Formatters.RuntimeSupport.FeatureLevelCucumberMessages("Features/SoftAssertions.feature.ndjson", 6);
+            return new global::Reqnroll.Formatters.RuntimeSupport.FeatureLevelCucumberMessages("Features/SoftAssertions.feature.ndjson", 7);
         }
         
         [global::Microsoft.VisualStudio.TestTools.UnitTesting.TestMethodAttribute(callerLineNumber: 11, DisplayName="[XFAIL] Checking explicit flush")]
@@ -156,6 +156,7 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line 14
  await testRunner.ThenAsync("the test will fail", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
 #line hidden
+await global::Catchy.ReqnrollPlugin.SoftFlush.RunIfNeededAsync(testRunner);
             }
             await this.ScenarioCleanupAsync();
         }
@@ -192,6 +193,7 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line 19
  await testRunner.ThenAsync("the test will fail", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
 #line hidden
+await global::Catchy.ReqnrollPlugin.SoftFlush.RunIfNeededAsync(testRunner);
             }
             await this.ScenarioCleanupAsync();
         }
@@ -231,6 +233,7 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line 29
  await testRunner.ThenAsync("the test will fail", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
 #line hidden
+await global::Catchy.ReqnrollPlugin.SoftFlush.RunIfNeededAsync(testRunner);
             }
             await this.ScenarioCleanupAsync();
         }
@@ -267,6 +270,46 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line 34
  await testRunner.ThenAsync("the test will fail", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
 #line hidden
+await global::Catchy.ReqnrollPlugin.SoftFlush.RunIfNeededAsync(testRunner);
+            }
+            await this.ScenarioCleanupAsync();
+        }
+        
+        [global::Microsoft.VisualStudio.TestTools.UnitTesting.TestMethodAttribute(callerLineNumber: 41, DisplayName="[XFAIL] Checking teardown flush of a soft failure raised in an AfterScenario hook" +
+            "")]
+        [global::Microsoft.VisualStudio.TestTools.UnitTesting.DescriptionAttribute("[XFAIL] Checking teardown flush of a soft failure raised in an AfterScenario hook" +
+            "")]
+        [global::Microsoft.VisualStudio.TestTools.UnitTesting.TestPropertyAttribute("FeatureTitle", "Soft Assertions feature")]
+        [global::Microsoft.VisualStudio.TestTools.UnitTesting.TestCategoryAttribute("xfail")]
+        [global::Microsoft.VisualStudio.TestTools.UnitTesting.TestCategoryAttribute("softFailInAfterScenario")]
+        public async global::System.Threading.Tasks.Task XFAILCheckingTeardownFlushOfASoftFailureRaisedInAnAfterScenarioHook()
+        {
+            string[] tagsOfScenario = new string[] {
+                    "xfail",
+                    "softFailInAfterScenario"};
+            global::System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new global::System.Collections.Specialized.OrderedDictionary();
+            string pickleIndex = "4";
+            global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("[XFAIL] Checking teardown flush of a soft failure raised in an AfterScenario hook" +
+                    "", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
+            string[] tagsOfRule = ((string[])(null));
+            global::Reqnroll.RuleInfo ruleInfo = new global::Reqnroll.RuleInfo("Soft failures raised after the last step", null, tagsOfRule);
+#line 41
+this.ScenarioInitialize(scenarioInfo, ruleInfo);
+#line hidden
+            if ((global::Reqnroll.TagHelper.ContainsIgnoreTag(scenarioInfo.CombinedTags) || global::Reqnroll.TagHelper.ContainsIgnoreTag(featureTags)))
+            {
+                await testRunner.SkipScenarioAsync();
+            }
+            else
+            {
+                await this.ScenarioStartAsync();
+#line 38
+ await testRunner.GivenAsync("asserter source is DI", ((string)(null)), ((global::Reqnroll.Table)(null)), "Given ");
+#line hidden
+#line 42
+ await testRunner.ThenAsync("the test will fail", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
+#line hidden
+await global::Catchy.ReqnrollPlugin.SoftFlush.RunIfNeededAsync(testRunner);
             }
             await this.ScenarioCleanupAsync();
         }

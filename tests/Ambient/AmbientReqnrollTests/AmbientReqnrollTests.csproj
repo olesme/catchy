@@ -18,4 +18,6 @@
 		<ProjectReference Include="..\..\CatchyTestHelpers\CatchyTestHelpers.csproj" />
 	</ItemGroup>
 
+  <Import Project="../../../src/Catchy.Reqnroll/build/Catchy.ReqnrollPlugin.InRepo.props" />
+
 </Project>

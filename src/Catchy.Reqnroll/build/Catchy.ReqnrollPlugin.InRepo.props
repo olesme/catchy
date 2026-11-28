@@ -1,0 +1,21 @@
+<Project>
+  <!-- In-repo stand-in for the package's build/Catchy.ReqnrollPlugin.props (not packed): a ProjectReference does
+       not import package props, so Reqnroll projects in this repo point the generator at the built plugin here.
+       Import it next to the ProjectReference to Catchy.ReqnrollPlugin.csproj. -->
+  <PropertyGroup>
+    <_CatchyReqnrollPluginProject>$(MSBuildThisFileDirectory)..\Catchy.ReqnrollPlugin.csproj</_CatchyReqnrollPluginProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ReqnrollGeneratorPlugins Include="$(MSBuildThisFileDirectory)..\bin\$(Configuration)\netstandard2.0\Catchy.ReqnrollPlugin.dll" />
+  </ItemGroup>
+
+  <!-- Reqnroll generates the code-behind before project references are built, so on a clean build the plugin dll
+       above would not exist yet. Build it (the netstandard2.0 target the generator loads) first. Hooked on the
+       Core target: a BeforeTargets hook runs after the target's own DependsOnTargets, and the outer
+       ProcessReqnrollFeatureFilesInProject already generates in its DependsOnTargets. -->
+  <Target Name="_CatchyBuildReqnrollGeneratorPlugin" BeforeTargets="CoreProcessReqnrollFeatureFilesInProject">
+    <MSBuild Projects="$(_CatchyReqnrollPluginProject)" Targets="Build"
+             Properties="Configuration=$(Configuration);TargetFramework=netstandard2.0" />
+  </Target>
+</Project>

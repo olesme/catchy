@@ -157,6 +157,7 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line 14
  await testRunner.ThenAsync("the soft fails count should be 0", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
 #line hidden
+await global::Catchy.ReqnrollPlugin.SoftFlush.RunIfNeededAsync(testRunner);
             }
             await this.ScenarioCleanupAsync();
         }
@@ -194,6 +195,7 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line 19
  await testRunner.ThenAsync("the soft state has already been flushed", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
 #line hidden
+await global::Catchy.ReqnrollPlugin.SoftFlush.RunIfNeededAsync(testRunner);
             }
             await this.ScenarioCleanupAsync();
         }
@@ -234,6 +236,7 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line 29
  await testRunner.ThenAsync("the soft fails count should be 0", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
 #line hidden
+await global::Catchy.ReqnrollPlugin.SoftFlush.RunIfNeededAsync(testRunner);
             }
             await this.ScenarioCleanupAsync();
         }
@@ -265,6 +268,7 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line 34
  await testRunner.ThenAsync("the instance hard asserter error message should contain \"Assertion failed\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
 #line hidden
+await global::Catchy.ReqnrollPlugin.SoftFlush.RunIfNeededAsync(testRunner);
             }
             await this.ScenarioCleanupAsync();
         }
@@ -296,6 +300,7 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line 38
  await testRunner.ThenAsync("the test should pass", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
 #line hidden
+await global::Catchy.ReqnrollPlugin.SoftFlush.RunIfNeededAsync(testRunner);
             }
             await this.ScenarioCleanupAsync();
         }
@@ -327,6 +332,7 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line 42
  await testRunner.ThenAsync("all assertions should pass", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
 #line hidden
+await global::Catchy.ReqnrollPlugin.SoftFlush.RunIfNeededAsync(testRunner);
             }
             await this.ScenarioCleanupAsync();
         }
@@ -358,6 +364,7 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line 46
  await testRunner.ThenAsync("the error message should contain both \"1\" and \"999\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
 #line hidden
+await global::Catchy.ReqnrollPlugin.SoftFlush.RunIfNeededAsync(testRunner);
             }
             await this.ScenarioCleanupAsync();
         }
@@ -392,6 +399,7 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line 51
  await testRunner.ThenAsync("instance hard asserter and ambient hard asserter should be different instances", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
 #line hidden
+await global::Catchy.ReqnrollPlugin.SoftFlush.RunIfNeededAsync(testRunner);
             }
             await this.ScenarioCleanupAsync();
         }
@@ -423,6 +431,7 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line 55
  await testRunner.ThenAsync("the two instance hard asserters should be different instances", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
 #line hidden
+await global::Catchy.ReqnrollPlugin.SoftFlush.RunIfNeededAsync(testRunner);
             }
             await this.ScenarioCleanupAsync();
         }
@@ -457,6 +466,7 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line 61
  await testRunner.ThenAsync("the OnFlush hook should have been called", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
 #line hidden
+await global::Catchy.ReqnrollPlugin.SoftFlush.RunIfNeededAsync(testRunner);
             }
             await this.ScenarioCleanupAsync();
         }
@@ -491,6 +501,7 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line 66
  await testRunner.ThenAsync("all hooks should have been called", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
 #line hidden
+await global::Catchy.ReqnrollPlugin.SoftFlush.RunIfNeededAsync(testRunner);
             }
             await this.ScenarioCleanupAsync();
         }
@@ -525,6 +536,7 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line 71
  await testRunner.ThenAsync("the hook should have captured the aggregate exception with all errors", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
 #line hidden
+await global::Catchy.ReqnrollPlugin.SoftFlush.RunIfNeededAsync(testRunner);
             }
             await this.ScenarioCleanupAsync();
         }
@@ -559,6 +571,7 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line 76
  await testRunner.ThenAsync("no exception should be thrown because flush action is set", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
 #line hidden
+await global::Catchy.ReqnrollPlugin.SoftFlush.RunIfNeededAsync(testRunner);
             }
             await this.ScenarioCleanupAsync();
         }

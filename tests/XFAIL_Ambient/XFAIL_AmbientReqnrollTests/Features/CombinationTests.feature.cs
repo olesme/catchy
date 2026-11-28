@@ -160,6 +160,7 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line 15
  await testRunner.ThenAsync("the test will fail", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
 #line hidden
+await global::Catchy.ReqnrollPlugin.SoftFlush.RunIfNeededAsync(testRunner);
             }
             await this.ScenarioCleanupAsync();
         }
@@ -199,6 +200,7 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line 21
  await testRunner.ThenAsync("the test will fail", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
 #line hidden
+await global::Catchy.ReqnrollPlugin.SoftFlush.RunIfNeededAsync(testRunner);
             }
             await this.ScenarioCleanupAsync();
         }
@@ -238,6 +240,7 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line 27
  await testRunner.AndAsync("the test will fail", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
 #line hidden
+await global::Catchy.ReqnrollPlugin.SoftFlush.RunIfNeededAsync(testRunner);
             }
             await this.ScenarioCleanupAsync();
         }
@@ -280,6 +283,7 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line 34
  await testRunner.AndAsync("the test will fail", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
 #line hidden
+await global::Catchy.ReqnrollPlugin.SoftFlush.RunIfNeededAsync(testRunner);
             }
             await this.ScenarioCleanupAsync();
         }
@@ -322,6 +326,7 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line 41
  await testRunner.AndAsync("the test will fail", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
 #line hidden
+await global::Catchy.ReqnrollPlugin.SoftFlush.RunIfNeededAsync(testRunner);
             }
             await this.ScenarioCleanupAsync();
         }
@@ -358,6 +363,7 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line 46
  await testRunner.ThenAsync("the test will fail", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
 #line hidden
+await global::Catchy.ReqnrollPlugin.SoftFlush.RunIfNeededAsync(testRunner);
             }
             await this.ScenarioCleanupAsync();
         }

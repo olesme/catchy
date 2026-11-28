@@ -1,0 +1,7 @@
+<Project>
+  <!-- Registers the package's assembly as a Reqnroll generator plugin, so the end-of-scenario soft-assertion flush
+       step is woven into every generated scenario. -->
+  <ItemGroup>
+    <ReqnrollGeneratorPlugins Include="$(MSBuildThisFileDirectory)..\lib\netstandard2.0\Catchy.ReqnrollPlugin.dll" />
+  </ItemGroup>
+</Project>

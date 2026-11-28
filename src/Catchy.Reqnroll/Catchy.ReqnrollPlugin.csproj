@@ -9,12 +9,17 @@
 		<AssemblyName>Catchy.ReqnrollPlugin</AssemblyName>
 		<RootNamespace>Catchy.ReqnrollPlugin</RootNamespace>
 		<PackageId>Catchy.ReqnrollPlugin</PackageId>
-		<Description>Catchy integration plugin for Reqnroll step-based testing workflows.</Description>
+		<Description>Catchy integration plugin for Reqnroll: a scenario-scoped StatefulAsserter, and soft-assertion failures flushed by a real end-of-scenario step woven in at generation time (built on the Ohirok Reqnroll plugin SDK).</Description>
 		<PackageReadmeFile>README.md</PackageReadmeFile>
+		<!-- The assembly is both the runtime plugin and the generator plugin. Reqnroll's generator loads it from the
+		     package's lib/netstandard2.0 and resolves its dependencies (the Ohirok SDK) only next to it, so they are
+		     copied there and described by a deps.json (see build/Catchy.ReqnrollPlugin.Packaging.targets). -->
+		<CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
 	</PropertyGroup>
 
 	<ItemGroup>
 	  <PackageReference Include="Reqnroll" Version="3.3.4" />
+	  <PackageReference Include="Ohirok.Reqnroll.PluginChains.Sdk" Version="0.0.0" />
 	</ItemGroup>
 
 	<ItemGroup>
@@ -23,7 +28,9 @@
 
 	<ItemGroup>
 	  <None Include="README.md" Pack="true" PackagePath="\" />
+	  <None Include="build\Catchy.ReqnrollPlugin.props" Pack="true" PackagePath="build\" />
 	</ItemGroup>
 
+	<Import Project="build\Catchy.ReqnrollPlugin.Packaging.targets" />
 
 </Project>

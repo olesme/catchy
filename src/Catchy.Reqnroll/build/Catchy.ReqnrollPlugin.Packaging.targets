@@ -1,0 +1,35 @@
+<Project>
+
+  <!--
+  Packing of the generator plugin's dependencies (build time only, not shipped as a .targets).
+
+  Reqnroll's MSBuild-time generator loads a generator plugin's assembly from its packed path and resolves the
+  plugin's dependencies only through a sibling <AssemblyName>.deps.json; it does not see the consuming project's
+  build output. So every dependency the generator side needs (the Ohirok SDK, Catchy) is packed next to
+  Catchy.ReqnrollPlugin.dll in lib/<tfm>/, together with the deps.json - the same convention Reqnroll's own
+  first-party generator plugins and the Ohirok plugins use. Reqnroll's own assemblies and the BCL are left out:
+  the generator host already provides them.
+  -->
+
+  <PropertyGroup>
+    <GenerateDependencyFile>true</GenerateDependencyFile>
+    <TargetsForTfmSpecificBuildOutput>$(TargetsForTfmSpecificBuildOutput);_CatchyPackGeneratorPluginDependencies</TargetsForTfmSpecificBuildOutput>
+  </PropertyGroup>
+
+  <Target Name="_CatchyPackGeneratorPluginDependencies" DependsOnTargets="ResolveAssemblyReferences">
+    <ItemGroup>
+      <_CatchyGeneratorPluginPrivateAssembly Include="@(ReferenceCopyLocalPaths)" Condition="
+          '%(Extension)' == '.dll' and
+          !$([System.String]::Copy('%(Filename)').StartsWith('Reqnroll')) and
+          !$([System.String]::Copy('%(Filename)').StartsWith('System.')) and
+          !$([System.String]::Copy('%(Filename)').StartsWith('Microsoft.')) and
+          !$([System.String]::Copy('%(Filename)').StartsWith('Cucumber')) and
+          '%(Filename)' != 'Gherkin' and
+          '%(Filename)' != 'netstandard'" />
+
+      <TfmSpecificPackageFile Include="@(_CatchyGeneratorPluginPrivateAssembly)" PackagePath="lib/$(TargetFramework)/" />
+      <TfmSpecificPackageFile Include="$(ProjectDepsFilePath)" PackagePath="lib/$(TargetFramework)/" Condition="Exists('$(ProjectDepsFilePath)')" />
+    </ItemGroup>
+  </Target>
+
+</Project>

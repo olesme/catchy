@@ -236,7 +236,8 @@ Auto-flush patterns are typically provided by integration packages/hooks:
 - NUnit: `AmbientNUnitBase` tear-down flushes soft state.
 - MSTest: `AmbientMSTestBase` cleanup flushes soft state.
 - TUnit: `CatchyHooks.After` flushes soft state.
-- Reqnroll: scenario hooks inject/flush aggregated soft failures.
+- Reqnroll: a flush step generated after the last step of each scenario fails it with the aggregated soft failures
+  (a final `AfterScenario` fallback catches soft failures raised in teardown hooks).
 
 ## Stateful Asserter: hooks, wrappers, logging/reporting/screenshot flows
 
@@ -525,7 +526,7 @@ Examples in repository packages:
 - `Catchy.NUnit` (provider + base class integration)
 - `Catchy.MSTest` (provider + base class integration)
 - `Catchy.TUnit` (provider + global hooks)
-- `Catchy.Reqnroll` (plugin provider + scenario hooks; also supports DI/base-steps/container-owned stateful patterns)
+- `Catchy.ReqnrollPlugin` (runtime + generator plugin: provider and generated end-of-scenario flush step; also supports DI/base-steps/container-owned stateful patterns)
 
 Nuances:
 

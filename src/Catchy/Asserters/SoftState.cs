@@ -33,7 +33,7 @@ namespace Catchy
 
         /// <summary>
         /// Called after notifiers. null = throw (default).
-        /// Override to inject failure without throwing (e.g. Reqnroll ScenarioContext.InjectError).
+        /// Override to report the failures without throwing.
         /// </summary>
         public Func<AggregateAssertionException, Task>? FlushAction { get; set; }
 

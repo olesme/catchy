@@ -32,3 +32,11 @@ Scenario: [XFAIL] Checking ambient explicit flush
 Scenario: [XFAIL] Checking ambient auto flush
 	When I got soft fail
 	Then the test will fail
+
+Rule: Soft failures raised after the last step
+Background:
+	Given asserter source is DI
+
+@xfail @softFailInAfterScenario
+Scenario: [XFAIL] Checking teardown flush of a soft failure raised in an AfterScenario hook
+	Then the test will fail
