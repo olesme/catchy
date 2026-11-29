@@ -71,8 +71,9 @@ Recommended minimum local validation:
 
 Packages are published by the **Publish to NuGet** workflow (Actions → Run workflow), through NuGet Trusted Publishing.
 
-- **What.** `packages` is `all` or a comma-separated list of groups (the folders under `src/`, e.g. `Catchy.Reqnroll`)
-  and package ids (e.g. `Catchy.ReqnrollPlugin`). An in-repo package a picked one depends on stays at its published
+- **What.** `scope` is a dropdown: `all`, `Catchy.ReqnrollPlugin only`, or `listed`, which takes the `packages` field: a
+  comma-separated list of groups (the folders under `src/`, e.g. `Catchy.Reqnroll`) and package ids (e.g.
+  `Catchy.ReqnrollPlugin`). An in-repo package a picked one depends on stays at its published
   version when its code has not changed since then (compared with the commit NuGet.org records in it; documentation
   does not count): the picked packages are built against that version and depend on it. One that changed, or was never
   published, is published with them.
