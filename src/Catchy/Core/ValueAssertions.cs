@@ -206,7 +206,7 @@ namespace Catchy
         }
 
         [DebuggerHidden, StackTraceHidden, AssertionMethod]
-        public ValueAssertions<TValue> Satisfies(Func<TValue?, bool> predicate,
+        public ValueAssertions<TValue> Satisfies(Func<TValue, bool> predicate,
             [CallerArgumentExpression(nameof(predicate))] string? predicateExpr = null)
         {
             this.Link("Satisfies", predicateExpr);
@@ -215,7 +215,7 @@ namespace Catchy
         }
 
         [DebuggerHidden, StackTraceHidden, AssertionMethod]
-        public ValueAssertions<TValue> Satisfies(Func<TValue?, bool> predicate, string? predicateDesc,
+        public ValueAssertions<TValue> Satisfies(Func<TValue, bool> predicate, string? predicateDesc,
             [CallerArgumentExpression(nameof(predicate))] string? predicateExpr = null)
         {
             this.Link("Satisfies", predicateExpr, ", ", predicateDesc);
@@ -224,7 +224,7 @@ namespace Catchy
         }
 
         [DebuggerHidden, StackTraceHidden, AssertionMethod]
-        public ValueAssertions<TValue> DoesNotSatisfy(Func<TValue?, bool> predicate,
+        public ValueAssertions<TValue> DoesNotSatisfy(Func<TValue, bool> predicate,
             [CallerArgumentExpression(nameof(predicate))] string? predicateExpr = null)
         {
             this.Link("DoesNotSatisfy", predicateExpr);
@@ -343,17 +343,17 @@ namespace Catchy
         { base.IsNot(unexpected, expr); return (TSelf)this; }
 
         [DebuggerHidden, StackTraceHidden, AssertionMethod]
-        public new TSelf Satisfies(Func<TValue?, bool> predicate,
+        public new TSelf Satisfies(Func<TValue, bool> predicate,
             [CallerArgumentExpression(nameof(predicate))] string? predicateExpr = null)
         { base.Satisfies(predicate, predicateExpr); return (TSelf)this; }
 
         [DebuggerHidden, StackTraceHidden, AssertionMethod]
-        public new TSelf Satisfies(Func<TValue?, bool> predicate, string? predicateDesc,
+        public new TSelf Satisfies(Func<TValue, bool> predicate, string? predicateDesc,
             [CallerArgumentExpression(nameof(predicate))] string? predicateExpr = null)
         { base.Satisfies(predicate, predicateDesc, predicateExpr); return (TSelf)this; }
 
         [DebuggerHidden, StackTraceHidden, AssertionMethod]
-        public new TSelf DoesNotSatisfy(Func<TValue?, bool> predicate,
+        public new TSelf DoesNotSatisfy(Func<TValue, bool> predicate,
             [CallerArgumentExpression(nameof(predicate))] string? predicateExpr = null)
         { base.DoesNotSatisfy(predicate, predicateExpr); return (TSelf)this; }
 

@@ -40,7 +40,7 @@ namespace Catchy.Sdk
                 () => $"Expected non-default {typeof(T).Name}, but was default",
                 isSkipped);
 
-        public static CheckOperation Satisfies<T>(T? actual, Func<T?, bool> predicate,
+        public static CheckOperation Satisfies<T>(T? actual, Func<T, bool> predicate,
             string? predicateExpr, bool isSkipped)
             => CheckOperation.Sync(
                 () => actual is not null && predicate(actual),
@@ -49,7 +49,7 @@ namespace Catchy.Sdk
                     : $"Expected value to satisfy: {predicateExpr ?? "<predicate>"}",
                 isSkipped);
 
-        public static CheckOperation DoesNotSatisfy<T>(T? actual, Func<T?, bool> predicate,
+        public static CheckOperation DoesNotSatisfy<T>(T? actual, Func<T, bool> predicate,
             string? predicateExpr, bool isSkipped)
             => CheckOperation.Sync(
                 () => actual is null || !predicate(actual),
