@@ -548,6 +548,8 @@ Nuances:
 - TUnit provider keeps the asserter in the test's `TestContext`, so hooks, the test body and continuations on other threads share it.
 - For detached async/parallel work (`Task.Run`, `Parallel.ForEach`, background fire-and-forget), prefer explicit `SoftAsserter` / `StatefulAsserter` ownership.
 - Keep a single clear flush owner per test/scenario to avoid duplicate or missed flush.
+- Each integration registers its ambient provider itself, and one test process takes one: a second integration's
+  provider is rejected with an error naming both. Without any integration, the ambient asserter follows the async flow.
 
 ## Best Practices
 

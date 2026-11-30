@@ -32,118 +32,58 @@ namespace Catchy
         public static StatefulAsserter? TryGetCurrent() => Stateful.TryGetCurrent();
 
         /// <summary>
-        /// Generic base for ambient asserter sources with lazy discovery, provider registration, and factory pattern.
+        /// Keeps the ambient asserter in the scope of the registered provider (one per test runner integration, which
+        /// registers itself), or, with no provider, in the current async flow.
         /// </summary>
-        public abstract class AmbientSource<T> where T : class
+        public sealed class AmbientStatefulSource
         {
-            protected IAmbientAsserterProvider? _provider;
-            protected bool _discovered;
-            protected readonly object _lock = new();
-
-            public Func<T> Factory { get; set; } = null!;
-
-            internal T Current
-            {
-                get
-                {
-                    if (!_discovered) Discover();
-                    return GetCurrentImpl();
-                }
-            }
-
-            public T? TryGetCurrent()
-            {
-                if (!_discovered) return null;
-                return TryGetCurrentImpl();
-            }
-
-            public void Register(IAmbientAsserterProvider provider)
-            {
-                lock (_lock)
-                {
-                    _provider = provider;
-                    _discovered = true;
-                }
-            }
-
-            public void Clear()
-            {
-                ClearImpl();
-            }
-
-            /// <summary>
-            /// Override to implement the get-or-create logic for this asserter type.
-            /// Should throw if no provider is available and no fallback exists.
-            /// </summary>
-            protected abstract T GetCurrentImpl();
-
-            /// <summary>
-            /// Override to implement the try-get logic (may return null).
-            /// </summary>
-            protected abstract T? TryGetCurrentImpl();
-
-            /// <summary>
-            /// Override to implement provider and fallback cleanup.
-            /// </summary>
-            protected abstract void ClearImpl();
-
-            protected virtual void Discover()
-            {
-                lock (_lock)
-                {
-                    if (_discovered) return;
-                    _discovered = true;
-                    foreach (var asm in AppDomain.CurrentDomain.GetAssemblies())
-                    {
-                        Type[] types;
-                        try { types = asm.GetExportedTypes(); }
-                        catch { continue; }
-
-                        foreach (var type in types)
-                        {
-                            if (type.IsAbstract || !typeof(IAmbientAsserterProvider).IsAssignableFrom(type))
-                                continue;
-
-                            try
-                            {
-                                _provider = (IAmbientAsserterProvider)Activator.CreateInstance(type)!;
-                                return;
-                            }
-                            catch
-                            {
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        /// <summary>
-        /// Ambient source for stateful asserters (single instance managing both hard and soft assertions).
-        /// </summary>
-        public sealed class AmbientStatefulSource : AmbientSource<StatefulAsserter>
-        {
-            private readonly AsyncLocal<StatefulAsserter?> _fallbackCurrent = new();
+            private readonly object _lock = new();
+            private readonly AsyncLocal<StatefulAsserter?> _asyncFlowCurrent = new();
+            private IAmbientAsserterProvider? _provider;
 
             public AmbientStatefulSource()
             {
                 Factory = () => Asserter.NewStateful();
             }
 
-            protected override StatefulAsserter GetCurrentImpl()
+            public Func<StatefulAsserter> Factory { get; set; }
+
+            /// <summary>The registered provider; null when none is registered.</summary>
+            public IAmbientAsserterProvider? Provider => _provider;
+
+            internal StatefulAsserter Current
+                => _provider is { } provider ? provider.GetOrCreateStateful() : _asyncFlowCurrent.Value ??= Factory();
+
+            public StatefulAsserter? TryGetCurrent()
+                => _provider is { } provider ? provider.TryGetStateful() : _asyncFlowCurrent.Value;
+
+            /// <summary>
+            /// Registers the provider of a test runner integration. Registering the same provider type again keeps the
+            /// first one. A provider of another type means two integrations in one test process, each with its own
+            /// idea of the test scope, so it is rejected instead of silently replacing the first.
+            /// </summary>
+            public void Register(IAmbientAsserterProvider provider)
             {
-                return _provider?.GetOrCreateStateful() ?? (_fallbackCurrent.Value ??= Factory());
+                lock (_lock)
+                {
+                    if (_provider is null)
+                    {
+                        _provider = provider;
+                        return;
+                    }
+                    if (_provider.GetType() == provider.GetType()) return;
+                    throw new InvalidOperationException(
+                        $"Two Catchy ambient asserter providers in one test process: {_provider.GetType().FullName} " +
+                        $"is registered and {provider.GetType().FullName} tried to register. Each keeps the ambient " +
+                        "asserter in its own test scope, so the same test would see different asserters. Reference one " +
+                        "Catchy runner integration per test project, or use injected or explicit asserters in the other.");
+                }
             }
 
-            protected override StatefulAsserter? TryGetCurrentImpl()
+            public void Clear()
             {
-                return _provider?.TryGetStateful() ?? _fallbackCurrent.Value;
-            }
-
-            protected override void ClearImpl()
-            {
-                _provider?.ClearStateful();
-                _fallbackCurrent.Value = null;
+                if (_provider is { } provider) provider.ClearStateful();
+                else _asyncFlowCurrent.Value = null;
             }
         }
     }

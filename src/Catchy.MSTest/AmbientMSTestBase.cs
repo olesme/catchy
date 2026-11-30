@@ -14,6 +14,7 @@ namespace Catchy.MSTest
         [TestInitialize]
         public void AmbientTestSetup()
         {
+            MsTestStatefulAsserterProvider.Register(); // once per process; later calls keep the registered provider
             MsTestStatefulAsserterProvider.Init(TestContext);
         }
 
