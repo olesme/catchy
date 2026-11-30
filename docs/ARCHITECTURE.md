@@ -42,7 +42,7 @@ Key types:
 | `AssertionInfo` | Structured data about an assertion (source location, link chain, etc.) |
 
 `ValueAssertions<T>` is **recreated on type-changing transitions**
-(e.g. `.WhoseMessage()` on an exception chain produces a new `ValueAssertions<string>`).
+(e.g. `.ThatHas(u => u.Address)` produces a new assertions object for the `Address` value).
 The `AssertionPipeline` is shared for the whole chain.
 
 ---

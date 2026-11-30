@@ -76,8 +76,12 @@ public static class OrderAssertions
 Usage:
 
 ```csharp
-await Assert.That(order).IsShippable();
+await Assert.That<Order>(order).IsShippable();
 ```
+
+`Assert.That(order)` alone starts from `object`; `That<Order>(...)`, or an entry generated with `[AssertFor]` or
+`[Assertable]`, gives the typed surface the extension is written for. The custom assertion then works like a built-in
+one: hard or soft, with `Because`, `When` and the asserter's hooks.
 
 ---
 
@@ -105,7 +109,7 @@ public static ValueAssertions<Product> HasValidSku(this ValueAssertions<Product>
 Usage:
 
 ```csharp
-await Assert.That(product).HasValidSku();
+await Assert.That<Product>(product).HasValidSku();
 ```
 
 Visible chain stays 1:1 with the user call site while delegated checks still execute and contribute failures.
@@ -140,12 +144,12 @@ When building a more complex assertion from multiple sub-values and keeping only
 ```csharp
 public static ValueAssertions<UserProfile> IsValid(this ValueAssertions<UserProfile> a)
 {
-    a.DelegateTo(u => u.Email.Address,
+    a.DelegateTo(u => u.Email,
         delegated: email => email.Contains("@"),
         outerMethod: "IsValid");
 
     a.DelegateTo(u => u.Username,
-        delegated: username => username.IsNotEmpty().And().HasLength(d => d.Between(3, 20)),
+        delegated: username => username.IsNotEmpty().And().HasLengthAtLeast(3).And().HasLengthAtMost(20),
         outerMethod: null); // do not add another outer link
 
     return a;
@@ -168,15 +172,8 @@ so failures remain accurate but rendered chain stays clean.
 `[Assertion]`-annotated static `bool`-returning method available as a fluent
 assertion method.
 
-Required authoring rule:
-
-- Assertion methods: `[DebuggerHidden, StackTraceHidden, AssertionMethod]`
-- Non-assert helper/delegation methods that may throw: `[DebuggerHidden, StackTraceHidden]`
-
-Why:
-
-- `DebuggerHidden` + `StackTraceHidden` keep internal plumbing out of step-through and stack traces.
-- `AssertionMethod` marks real assertion operations so pipeline semantics and assertion diagnostics remain correct.
+The generated methods are marked `[DebuggerHidden, StackTraceHidden]`, so they stay out of step-through and stack
+traces. Hand-written assertion methods (section 1) can carry the same two attributes for the same reason.
 
 ```csharp
 public class Temperature

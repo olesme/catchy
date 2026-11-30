@@ -18,8 +18,8 @@ It also becomes machine-readable execution evidence used to:
 For each assertion event, capture these fields:
 
 - `Source.File`, `Source.Line`, `Source.Member` — trace location,
-- `Links` — replayable chain in DSL call order,
-- `Status` and `Success` — passed/failed/skipped classification,
+- `Links` — the chain's rendering tokens; `ChainRenderer.Render(info.Links).chain` gives the chain as written,
+- `Status` — passed/failed/skipped classification,
 - `UserMessage` (from `.Because(...)`) — spec intent/context,
 - `Exception` — failure payload when present,
 - `Duration` — timing signal for flaky/slowness analysis.
@@ -31,7 +31,7 @@ Do not add broad run-level or edge-case fields to core unless they are universal
 
 Recommended split:
 
-- **Core event (always):** source, chain, status/success, because, exception, duration.
+- **Core event (always):** source, chain, status, because, exception, duration.
 - **Optional context (hooks/wrappers/slots):** spec ids, agent ids, correlation ids,
   attempt counters, artifact references, environment metadata.
 
@@ -62,11 +62,10 @@ var assert = Asserter.NewStateful(cfg =>
         var evt = new
         {
             status = info.Status.ToString(),
-            ok = info.Success,
             file = info.Source.File,
             line = info.Source.Line,
             member = info.Source.Member,
-            chain = string.Join(" -> ", info.Links),
+            chain = ChainRenderer.Render(info.Links).chain, // Catchy.Sdk
             because = info.UserMessage,
             durationMs = info.Duration.TotalMilliseconds,
             error = info.Exception?.Message

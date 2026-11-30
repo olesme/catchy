@@ -108,7 +108,7 @@ var typedSoft = Asserter.NewSoft<AssertionException>();
    await Ambient.Assert.Soft.SoftState.FlushIfNeeded();
 
    // Option B: assertion-style check
-   await Assert.That(Ambient.Assert.Soft.SoftState).HasNoErrors();
+   await Stateless.Assert.That(Ambient.Assert.Soft.SoftState).HasNoErrors();
    ```
 
    Provider details by framework package:
@@ -318,8 +318,8 @@ For agent-assisted and SDD workflows, treat assertion events as trace records.
 `AssertionInfo` already gives core fields needed for reproducible diagnostics:
 
 - `Source.File`, `Source.Line`, `Source.Member` (trace location),
-- `Links` (chain replay in user DSL order),
-- `Status` + `Success` (passed/failed/skipped),
+- `Links` (the chain's rendering tokens; `ChainRenderer.Render(info.Links).chain` gives the chain as written),
+- `Status` (passed/failed/skipped),
 - `UserMessage` (`Because(...)` context from spec intent),
 - `Exception` (failure payload),
 - `Duration` (timing signal).
@@ -338,11 +338,10 @@ var assert = Asserter.NewStateful(cfg =>
         var trace = new
         {
             status = info.Status.ToString(),
-            ok = info.Success,
             file = info.Source.File,
             line = info.Source.Line,
             member = info.Source.Member,
-            chain = string.Join(" -> ", info.Links),
+            chain = ChainRenderer.Render(info.Links).chain, // Catchy.Sdk
             because = info.UserMessage,
             durationMs = info.Duration.TotalMilliseconds,
             error = info.Exception?.Message
@@ -410,22 +409,19 @@ await Assert.That(actual).IsEquivalentTo(expected)
     .With((EqualsOptions o) => o.StringComparison = StringComparison.OrdinalIgnoreCase);
 ```
 
-### `.Within(timeout)` (for async operations)
+### `.Within(timeout, every)` (polling an async operation)
 
 ```csharp
+// Runs the operation again until it succeeds or the timeout passes
 await Assert.That(async () => await FetchData())
-    .Completes().Within(TimeSpan.FromSeconds(2));
+    .Succeeds().Within(TimeSpan.FromSeconds(2));
 ```
 
-### `.WithRetry(every, within, attempts)`
+### `.WithRetry(times, every)`
 
 ```csharp
 await Assert.That(async () => await FetchData())
-    .Completes().WithRetry(
-        every: TimeSpan.FromMilliseconds(100),
-        within: TimeSpan.FromSeconds(1),
-        attempts: 5
-    );
+    .Succeeds().WithRetry(5, every: TimeSpan.FromMilliseconds(100));
 ```
 
 ### `.When(condition)` / `.WhenNot(condition)`
@@ -629,14 +625,14 @@ await Assert.That(n).IsGreaterThan(0);
 await Assert.That(text).Contains("hello");
 
 // Collections
-await Assert.That(collection).HasCountOf(5);
+await Assert.That(collection).HasCount(5);
 await Assert.That(collection).Contains(item);
 
-// Exceptions
-await Assert.That(() => ThrowingMethod()).Throws<InvalidOperationException>();
+// Exceptions (the delegate is async: Func<Task>)
+await Assert.That(async () => await service.LoadAsync()).Throws<InvalidOperationException>();
 
 // Tasks
-await Assert.That(async () => await FetchData()).Completes().Within(TimeSpan.FromSeconds(1));
+await Assert.That(async () => await FetchData()).CompletesWithin(TimeSpan.FromSeconds(1));
 ```
 
 ### Soft Assertions with Hooks
@@ -676,23 +672,26 @@ await Assert.ThatNoneOf(users).Satisfies(u => u.IsDeleted);
 
 ```csharp
 await Assert.That(x)
-    .IsGreaterThan(0).And
-    .IsLessThan(100).And
+    .IsGreaterThan(0).And()
+    .IsLessThan(100).And()
     .IsEven();
 
 await Assert.That(text)
-    .IsNotNull().But
+    .IsNotNull().But()
     .IsNotEmpty();
+```
+
+### Exception details
+
+```csharp
+await Assert.That(async () => await service.LoadAsync())
+    .Throws<InvalidOperationException>(e => e.Message.Contains("invalid"));
 ```
 
 ### Sub-Chain Projection
 
 ```csharp
-await Assert.That(() => ThrowingMethod())
-    .Throws<InvalidOperationException>().WhoseMessage()
-    .Contains("invalid");
-
-await Assert.That(user)
+await Assert.That<User>(user)
     .ThatHas(u => u.Address).ThatHas(a => a.City)
     .Is("New York");
 ```
@@ -700,11 +699,10 @@ await Assert.That(user)
 ### Deep Equality with Rules
 
 ```csharp
-var rules = DeepEqualRule.For<Order>()
-    .Excluding(o => o.Timestamp)
-    .WithStrictOrdering();
+var rule = DeepEqualRule.For<Order>()
+    .Exclude(o => o.Timestamp);
 
-await Assert.That(actualOrder).IsEquivalentTo(expectedOrder).UsingRules(rules);
+await Assert.That<Order>(actualOrder).IsEquivalentTo(expectedOrder).With(rule);
 ```
 
 ## Practical Notes

@@ -20,13 +20,14 @@ using Catchy;
 [Assertable]
 public class Order
 {
-    public int Id { get; set; }
-    public decimal Total { get; set; }
-    public string Status { get; set; } = "";
+    [AssertMember] public int Id { get; set; }
+    [AssertMember] public decimal Total { get; set; }
+    [AssertMember] public string Status { get; set; } = "";
 }
 ```
 
-The generator emits a typed assertion surface so `Assert.That(order)` produces `OrderAssertions` with members like `.HasId(...)`, `.HasTotal(...)`, `.HasStatus(...)`.
+`Assert.That(order)` then returns `OrderAssertions`, with `.HasId(...)`, `.HasTotal(...)` and `.HasStatus(...)` for
+the members marked `[AssertMember]`, and transitions such as `.Status()` to assert on a member's value.
 
 ## Author domain assertions with `[AssertFor]`
 
