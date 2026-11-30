@@ -16,7 +16,7 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 
 function Get-Counts([string[]]$output, [string]$platform) {
-    $text = $output -join "`n"
+    $text = ($output -join "`n") -replace "`e\[[0-9;]*[A-Za-z]", '' # CI output is coloured
     if ($platform -eq 'mtp') {
         $total = [regex]::Match($text, '(?m)^\s*total:\s*(\d+)')
         $failed = [regex]::Match($text, '(?m)^\s*failed:\s*(\d+)')
