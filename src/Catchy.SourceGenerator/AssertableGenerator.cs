@@ -1474,9 +1474,16 @@ namespace Catchy.SourceGenerator
                 return;
             }
 
+            // A nullable template (TemplateType = typeof(DateTime?)) substitutes its underlying type, so parameters of the
+            // non-nullable type (IsBefore(DateTime threshold)) follow too: DateTime? -> DateTimeOffset? and
+            // DateTime -> DateTimeOffset.
+            var templateType = method.TemplateValueTypeName;
+            var bothNullable = templateType.EndsWith("?", StringComparison.Ordinal)
+                && concreteTypeName.EndsWith("?", StringComparison.Ordinal);
             var substitutions = new Dictionary<string, string>(StringComparer.Ordinal)
             {
-                [method.TemplateValueTypeName] = concreteTypeName
+                [bothNullable ? templateType.TrimEnd('?') : templateType] =
+                    bothNullable ? concreteTypeName.TrimEnd('?') : concreteTypeName
             };
 
             var returnTypeName = TemplateDiscoveryHelpers.SubstituteTypeParams(method.ReturnTypeName, substitutions);

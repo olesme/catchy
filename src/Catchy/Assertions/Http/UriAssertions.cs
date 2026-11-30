@@ -139,6 +139,21 @@ namespace Catchy
             [CallerArgumentExpression(nameof(path))] string? expr = null)
         { a.Link("DoesNotHavePath", expr); a.Op(a => UriChecks.DoesNotHavePath(a.GetValue(), path, a.IsSkipped(), expr)); return a; }
 
+        /// <summary>Asserts the whole query string, without the leading '?' (e.g. <c>"id=7&amp;sort=asc"</c>).</summary>
+        [DebuggerHidden, StackTraceHidden, AssertionMethod]
+        public static ValueAssertions<Uri?> HasQuery(this ValueAssertions<Uri?> a, string query,
+            [CallerArgumentExpression(nameof(query))] string? expr = null)
+        {
+            a.Link("HasQuery", expr);
+            a.Op(x => CheckOperation.Sync(
+                () => x.GetValue() is { } u && string.Equals(QueryOf(u), query.TrimStart('?'), StringComparison.Ordinal),
+                () => x.GetValue() is { } u ? $"Expected query \"{query.TrimStart('?')}\", but was \"{QueryOf(u)}\"" : "Expected a URI, but was null",
+                x.IsSkipped(), expected: query));
+            return a;
+        }
+
+        private static string QueryOf(Uri uri) => (uri.IsAbsoluteUri ? uri.Query : string.Empty).TrimStart('?');
+
         /// <summary>Asserts that the URI has the specified query parameter.</summary>
         [DebuggerHidden, StackTraceHidden, AssertionMethod]
         public static ValueAssertions<Uri?> HasQueryParameter(this ValueAssertions<Uri?> a, string paramName,
