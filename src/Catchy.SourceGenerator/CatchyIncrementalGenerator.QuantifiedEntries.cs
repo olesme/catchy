@@ -180,6 +180,8 @@ namespace Catchy.SourceGenerator
                 }
             }
 
+            var referencedTyped = ReferencedTypedOverloads(compilation, asserter, enumerable, templates);
+
             var builder = ImmutableArray.CreateBuilder<QuantifiedItemType>();
             foreach (var group in found.GroupBy(f => f.Item, SymbolEqualityComparer.Default))
             {
@@ -188,8 +190,12 @@ namespace Catchy.SourceGenerator
                 if (group.Any(g => !SymbolEqualityComparer.Default.Equals(g.Value, first.Value)))
                     continue;
 
-                // A hand-written typed overload for this item type wins; generating one would collide with it.
-                if (templates.Any(t => HasTypedOverload(compilation, first.Owner, t.Name, first.Item, enumerable)))
+                // A typed overload for this item type that already exists wins; generating another one would make every
+                // call ambiguous. It can be hand-written next to the entry, or come with a referenced assembly: an entry
+                // of the user's for string? (ThatJson(string? json)) must not add a second ThatEachOf over string? items
+                // next to the one Catchy ships.
+                if (templates.Any(t => HasTypedOverload(compilation, first.Owner, t.Name, first.Item, enumerable)
+                                    || referencedTyped.Contains((t.Name, first.Item))))
                     continue;
 
                 builder.Add(new QuantifiedItemType(
@@ -261,6 +267,53 @@ namespace Catchy.SourceGenerator
                 && m.Parameters[1].Type is INamedTypeSymbol p
                 && SymbolEqualityComparer.Default.Equals(p.OriginalDefinition, enumerable)
                 && SymbolEqualityComparer.Default.Equals(p.TypeArguments[0], item));
+
+        // Typed quantified overloads (non-generic, Asserter receiver, IEnumerable<item> values) in the assemblies this
+        // compilation references that are Catchy or built on it. Item types are compared ignoring nullability.
+        private static HashSet<(string Name, ITypeSymbol Item)> ReferencedTypedOverloads(Compilation compilation,
+            INamedTypeSymbol asserter, INamedTypeSymbol enumerable, ImmutableArray<QuantifiedTemplate> templates)
+        {
+            var names = new HashSet<string>(templates.Select(t => t.Name));
+            var result = new HashSet<(string, ITypeSymbol)>(new NameAndTypeComparer());
+            var catchy = asserter.ContainingAssembly;
+
+            foreach (var assembly in compilation.SourceModule.ReferencedAssemblySymbols)
+            {
+                var builtOnCatchy = SymbolEqualityComparer.Default.Equals(assembly, catchy)
+                    || assembly.Modules.Any(m => m.ReferencedAssemblySymbols.Any(r => SymbolEqualityComparer.Default.Equals(r, catchy)));
+                if (!builtOnCatchy)
+                    continue;
+
+                foreach (var type in EnumerateAllTypesForExternalRules(assembly.GlobalNamespace))
+                {
+                    if (!type.IsStatic || type.DeclaredAccessibility != Accessibility.Public || !type.MightContainExtensionMethods)
+                        continue;
+
+                    foreach (var method in type.GetMembers().OfType<IMethodSymbol>())
+                    {
+                        if (!names.Contains(method.Name) || method.IsGenericMethod || !method.IsExtensionMethod
+                            || method.DeclaredAccessibility != Accessibility.Public || method.Parameters.Length < 2
+                            || !IsAsserter(method.Parameters[0].Type, asserter)
+                            || method.Parameters[1].Type is not INamedTypeSymbol values
+                            || !SymbolEqualityComparer.Default.Equals(values.OriginalDefinition, enumerable))
+                            continue;
+
+                        result.Add((method.Name, values.TypeArguments[0]));
+                    }
+                }
+            }
+
+            return result;
+        }
+
+        private sealed class NameAndTypeComparer : IEqualityComparer<(string Name, ITypeSymbol Item)>
+        {
+            public bool Equals((string Name, ITypeSymbol Item) x, (string Name, ITypeSymbol Item) y)
+                => x.Name == y.Name && SymbolEqualityComparer.Default.Equals(x.Item, y.Item);
+
+            public int GetHashCode((string Name, ITypeSymbol Item) obj)
+                => obj.Name.GetHashCode() ^ SymbolEqualityComparer.Default.GetHashCode(obj.Item);
+        }
 
         private static bool IsAsserter(ITypeSymbol type, INamedTypeSymbol asserter)
         {

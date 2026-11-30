@@ -25,6 +25,17 @@ namespace CatchySourceGenTests
 
         public static ValueAssertions<Widget?> IsNamed(this ValueAssertions<Widget?> a, string name)
             => a.Assertion("IsNamed", w => w?.Name == name, w => $"Expected {name}, but was {w?.Name}", name);
+
+        // An entry for an item type Catchy already covers (string?). Catchy ships the quantified overloads over string?
+        // items, so none are generated here; a second set would make every ThatEachOf(strings) call ambiguous.
+        [DebuggerHidden, StackTraceHidden, AssertionMethod]
+        public static ValueAssertions<string?> ThatJson(this Asserter a, string? json,
+            [CallerArgumentExpression(nameof(a))] string? aExpr = null,
+            [CallerArgumentExpression(nameof(json))] string? vExpr = null,
+            [CallerFilePath] string? file = null,
+            [CallerLineNumber] int line = 0,
+            [CallerMemberName] string? member = null)
+            => new(a.NewPipeline(asserterExpr: aExpr, methodName: "ThatJson", valueExpr: vExpr, file: file, line: line, member: member), json);
     }
 
     public class QuantifiedEntryGeneratorTests
@@ -46,6 +57,38 @@ namespace CatchySourceGenTests
                 .Distinct()
                 .ToList();
             await Check.That(generated.Single()).Is(typeof(QuantifiedAssertions<Widget>));
+        }
+
+        [Test]
+        public async Task An_entry_for_a_type_Catchy_covers_adds_no_second_overload()
+        {
+            await QuantifiedEntryConsumers.Consumer.UseBothNamespaces();
+
+            var generatedForStrings = typeof(WidgetAssertionsQuantifiedEntries).GetMethods()
+                .Where(m => m.GetParameters().Skip(1).FirstOrDefault()?.ParameterType == typeof(IEnumerable<string>));
+            await Check.That(generatedForStrings.Count()).Is(0);
+        }
+    }
+}
+
+// Calls from outside the namespace of the user's entries, importing both it and Catchy: a second set of overloads over
+// string? items would be found at the same level as Catchy's and these calls would not compile (CS0121). Inside the
+// user's namespace it would only shadow Catchy's, which is why the calls are here.
+namespace QuantifiedEntryConsumers
+{
+    using Catchy;
+    using CatchySourceGenTests;
+    using static Catchy.StatelessAlias;
+
+    internal static class Consumer
+    {
+        internal static async Task UseBothNamespaces()
+        {
+            string[] names = ["Ann", "Amy"];
+            await Check.ThatEachOf(names).StartsWith("A");
+            await Check.ThatAnyOf(names).StartsWith("Am");
+            await Check.ThatNoneOf("Ann", "Amy").StartsWith("B");
+            await Check.ThatEachOf([new Widget("Ann")]).IsNamed("Ann");
         }
     }
 }
