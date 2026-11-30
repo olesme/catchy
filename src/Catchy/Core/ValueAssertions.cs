@@ -144,7 +144,7 @@ namespace Catchy
             this.Op(a => CheckOperation.Sync(
                 () => EqualityComparer<TValue>.Default.Equals(a.GetValue()!, expected!),
                 () => $"Expected value to be {ExprFormat.Inline(expected, expr)}, but was {ValueFormatter.Format(a.GetValue())}",
-                a.IsSkipped()));
+                a.IsSkipped(), expected: expected));
             return this;
         }
 
@@ -173,7 +173,7 @@ namespace Catchy
             this.Op(a => CheckOperation.Sync(
                 () => !EqualityComparer<TValue>.Default.Equals(a.GetValue()!, unexpected!),
                 () => $"Expected value not to be {ExprFormat.Inline(unexpected, expr)}, but it was",
-                a.IsSkipped()));
+                a.IsSkipped(), expected: unexpected));
             return this;
         }
 

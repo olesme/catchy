@@ -34,7 +34,12 @@ namespace Catchy.Sdk
                 return a;
             }
 
-            ((IAssertions)a).AddOp(opFactory(a));
+            var op = opFactory(a);
+            // Hooks see the value under test as AssertionInfo.Actual. A provider-backed value (e.g. Playwright) is only
+            // known when the check runs, so it is left to the check.
+            if (op.ActualObject is null && a._asyncProvider is null)
+                op = op.WithActual(a.GetValue());
+            ((IAssertions)a).AddOp(op);
             return a;
         }
 

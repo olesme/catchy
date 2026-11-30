@@ -18,7 +18,8 @@ It also becomes machine-readable execution evidence used to:
 For each assertion event, capture these fields:
 
 - `Source.File`, `Source.Line`, `Source.Member` — trace location,
-- `Links` — the chain's rendering tokens; `ChainRenderer.Render(info.Links).chain` gives the chain as written,
+- `Chain` — the assertion as written at the call site,
+- `Actual`, `Expected` — the value under test, and the value compared against for equality and comparison checks,
 - `Status` — passed/failed/skipped classification,
 - `UserMessage` (from `.Because(...)`) — spec intent/context,
 - `Exception` — failure payload when present,
@@ -65,7 +66,7 @@ var assert = Asserter.NewStateful(cfg =>
             file = info.Source.File,
             line = info.Source.Line,
             member = info.Source.Member,
-            chain = ChainRenderer.Render(info.Links).chain, // Catchy.Sdk
+            chain = info.Chain,
             because = info.UserMessage,
             durationMs = info.Duration.TotalMilliseconds,
             error = info.Exception?.Message

@@ -11,42 +11,42 @@ namespace Catchy.Sdk
             => CheckOperation.Sync(
                 () => actual.HasValue && actual.Value.CompareTo(expected) == 0,
                 () => $"Expected {Fmt(actual)} to equal {Fmt(expected, expectedExpr)}",
-                isSkipped);
+                isSkipped, expected: expected);
 
         public static CheckOperation NotEqualTo<T>(T? actual, T expected, bool isSkipped, string? expectedExpr = null)
             where T : struct, IComparable<T>
             => CheckOperation.Sync(
                 () => actual.HasValue && actual.Value.CompareTo(expected) != 0,
                 () => $"Expected {Fmt(actual)} not to equal {Fmt(expected, expectedExpr)}",
-                isSkipped);
+                isSkipped, expected: expected);
 
         public static CheckOperation GreaterThan<T>(T? actual, T threshold, bool isSkipped, string? thresholdExpr = null)
             where T : struct, IComparable<T>
             => CheckOperation.Sync(
                 () => actual.HasValue && actual.Value.CompareTo(threshold) > 0,
                 () => $"Expected {Fmt(actual)} to be greater than {Fmt(threshold, thresholdExpr)}",
-                isSkipped);
+                isSkipped, expected: threshold);
 
         public static CheckOperation GreaterThanOrEqualTo<T>(T? actual, T threshold, bool isSkipped, string? thresholdExpr = null)
             where T : struct, IComparable<T>
             => CheckOperation.Sync(
                 () => actual.HasValue && actual.Value.CompareTo(threshold) >= 0,
                 () => $"Expected {Fmt(actual)} to be >= {Fmt(threshold, thresholdExpr)}",
-                isSkipped);
+                isSkipped, expected: threshold);
 
         public static CheckOperation LessThan<T>(T? actual, T threshold, bool isSkipped, string? thresholdExpr = null)
             where T : struct, IComparable<T>
             => CheckOperation.Sync(
                 () => actual.HasValue && actual.Value.CompareTo(threshold) < 0,
                 () => $"Expected {Fmt(actual)} to be less than {Fmt(threshold, thresholdExpr)}",
-                isSkipped);
+                isSkipped, expected: threshold);
 
         public static CheckOperation LessThanOrEqualTo<T>(T? actual, T threshold, bool isSkipped, string? thresholdExpr = null)
             where T : struct, IComparable<T>
             => CheckOperation.Sync(
                 () => actual.HasValue && actual.Value.CompareTo(threshold) <= 0,
                 () => $"Expected {Fmt(actual)} to be <= {Fmt(threshold, thresholdExpr)}",
-                isSkipped);
+                isSkipped, expected: threshold);
 
         public static CheckOperation InRange<T>(T? actual, T min, T max, bool isSkipped, string? minExpr = null, string? maxExpr = null)
             where T : struct, IComparable<T>
@@ -85,7 +85,7 @@ namespace Catchy.Sdk
                     return actual.HasValue && actual.Value.CompareTo(threshold) > 0;
                 },
                 () => $"Expected {Fmt(actualProvider())} to be greater than {Fmt(threshold, thresholdExpr)}",
-                isSkipped);
+                isSkipped, expected: threshold);
 
         public static CheckOperation GreaterThanOrEqualTo<T>(Func<T?> actualProvider, T threshold, bool isSkipped, string? thresholdExpr = null)
             where T : struct, IComparable<T>
@@ -96,7 +96,7 @@ namespace Catchy.Sdk
                     return actual.HasValue && actual.Value.CompareTo(threshold) >= 0;
                 },
                 () => $"Expected {Fmt(actualProvider())} to be >= {Fmt(threshold, thresholdExpr)}",
-                isSkipped);
+                isSkipped, expected: threshold);
 
         public static CheckOperation LessThan<T>(Func<T?> actualProvider, T threshold, bool isSkipped, string? thresholdExpr = null)
             where T : struct, IComparable<T>
@@ -107,7 +107,7 @@ namespace Catchy.Sdk
                     return actual.HasValue && actual.Value.CompareTo(threshold) < 0;
                 },
                 () => $"Expected {Fmt(actualProvider())} to be less than {Fmt(threshold, thresholdExpr)}",
-                isSkipped);
+                isSkipped, expected: threshold);
 
         public static CheckOperation LessThanOrEqualTo<T>(Func<T?> actualProvider, T threshold, bool isSkipped, string? thresholdExpr = null)
             where T : struct, IComparable<T>
@@ -118,7 +118,7 @@ namespace Catchy.Sdk
                     return actual.HasValue && actual.Value.CompareTo(threshold) <= 0;
                 },
                 () => $"Expected {Fmt(actualProvider())} to be <= {Fmt(threshold, thresholdExpr)}",
-                isSkipped);
+                isSkipped, expected: threshold);
 
         public static CheckOperation InRange<T>(Func<T?> actualProvider, T min, T max, bool isSkipped, string? minExpr = null, string? maxExpr = null)
             where T : struct, IComparable<T>
@@ -142,28 +142,28 @@ namespace Catchy.Sdk
             => CheckOperation.Sync(
                 () => actual is not null && actual.CompareTo(threshold) > 0,
                 () => $"Expected {Fmt(actual)} to be greater than {Fmt(threshold, thresholdExpr)}",
-                isSkipped);
+                isSkipped, expected: threshold);
 
         public static CheckOperation GreaterThanOrEqualTo<T>(T? actual, T threshold, bool isSkipped, string? thresholdExpr = null)
             where T : class, IComparable<T>
             => CheckOperation.Sync(
                 () => actual is not null && actual.CompareTo(threshold) >= 0,
                 () => $"Expected {Fmt(actual)} to be >= {Fmt(threshold, thresholdExpr)}",
-                isSkipped);
+                isSkipped, expected: threshold);
 
         public static CheckOperation LessThan<T>(T? actual, T threshold, bool isSkipped, string? thresholdExpr = null)
             where T : class, IComparable<T>
             => CheckOperation.Sync(
                 () => actual is not null && actual.CompareTo(threshold) < 0,
                 () => $"Expected {Fmt(actual)} to be less than {Fmt(threshold, thresholdExpr)}",
-                isSkipped);
+                isSkipped, expected: threshold);
 
         public static CheckOperation LessThanOrEqualTo<T>(T? actual, T threshold, bool isSkipped, string? thresholdExpr = null)
             where T : class, IComparable<T>
             => CheckOperation.Sync(
                 () => actual is not null && actual.CompareTo(threshold) <= 0,
                 () => $"Expected {Fmt(actual)} to be <= {Fmt(threshold, thresholdExpr)}",
-                isSkipped);
+                isSkipped, expected: threshold);
 
         public static CheckOperation InRange<T>(T? actual, T min, T max, bool isSkipped, string? minExpr = null, string? maxExpr = null)
             where T : class, IComparable<T>
@@ -177,28 +177,28 @@ namespace Catchy.Sdk
             => CheckOperation.Sync(
                 () => actualProvider() is not null && actualProvider()!.CompareTo(threshold) > 0,
                 () => $"Expected {Fmt(actualProvider())} to be greater than {Fmt(threshold, thresholdExpr)}",
-                isSkipped);
+                isSkipped, expected: threshold);
 
         public static CheckOperation GreaterThanOrEqualTo<T>(Func<T?> actualProvider, T threshold, bool isSkipped, string? thresholdExpr = null)
             where T : class, IComparable<T>
             => CheckOperation.Sync(
                 () => actualProvider() is not null && actualProvider()!.CompareTo(threshold) >= 0,
                 () => $"Expected {Fmt(actualProvider())} to be >= {Fmt(threshold, thresholdExpr)}",
-                isSkipped);
+                isSkipped, expected: threshold);
 
         public static CheckOperation LessThan<T>(Func<T?> actualProvider, T threshold, bool isSkipped, string? thresholdExpr = null)
             where T : class, IComparable<T>
             => CheckOperation.Sync(
                 () => actualProvider() is not null && actualProvider()!.CompareTo(threshold) < 0,
                 () => $"Expected {Fmt(actualProvider())} to be less than {Fmt(threshold, thresholdExpr)}",
-                isSkipped);
+                isSkipped, expected: threshold);
 
         public static CheckOperation LessThanOrEqualTo<T>(Func<T?> actualProvider, T threshold, bool isSkipped, string? thresholdExpr = null)
             where T : class, IComparable<T>
             => CheckOperation.Sync(
                 () => actualProvider() is not null && actualProvider()!.CompareTo(threshold) <= 0,
                 () => $"Expected {Fmt(actualProvider())} to be <= {Fmt(threshold, thresholdExpr)}",
-                isSkipped);
+                isSkipped, expected: threshold);
 
         public static CheckOperation InRange<T>(Func<T?> actualProvider, T min, T max, bool isSkipped, string? minExpr = null, string? maxExpr = null)
             where T : class, IComparable<T>

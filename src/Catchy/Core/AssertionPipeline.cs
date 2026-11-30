@@ -588,7 +588,7 @@ namespace Catchy.Sdk
 
         private AssertionInfo BuildInfo(CheckOperation op, IReadOnlyList<string> links,
             AssertionStatus status, Exception? ex, TimeSpan dur)
-            => new(links, Source, op?.ActualObject, null, BecauseMessage, status, dur, ex);
+            => new(links, Source, op?.ActualObject, op?.ExpectedObject, BecauseMessage, status, dur, ex);
 
         private bool ShouldShowDuration(CheckOperation op)
             => Settings.ShowDuration == ShowDurationMode.Always

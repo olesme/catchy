@@ -11,21 +11,21 @@ namespace Catchy.Sdk
             => CheckOperation.Sync(
                 () => string.Equals(actual, expected, getComparison()),
                 () => { var diff = StringDiff.Build(expected, actual); return $"Expected {Fmt(actual)} to equal {Fmt(expected, expectedExpr)} ({getComparison()}){diff}"; },
-                isSkipped);
+                isSkipped, expected: expected);
 
         public static CheckOperation EqualTo(string? actual, string? expected,
             StringComparison comparison, bool isSkipped, string? expectedExpr = null)
             => CheckOperation.Sync(
                 () => string.Equals(actual, expected, comparison),
                 () => { var diff = StringDiff.Build(expected, actual); return $"Expected {Fmt(actual)} to equal {Fmt(expected, expectedExpr)} ({comparison}){diff}"; },
-                isSkipped);
+                isSkipped, expected: expected);
 
         public static CheckOperation NotEqualTo(string? actual, string? expected, StringComparison comparison,
             bool isSkipped, string? expectedExpr = null)
             => CheckOperation.Sync(
                 () => !string.Equals(actual, expected, comparison),
                 () => $"Expected {Fmt(actual)} not to equal {Fmt(expected, expectedExpr)}",
-                isSkipped);
+                isSkipped, expected: expected);
 
         public static CheckOperation Contains(string? actual, string substring, StringComparison comparison,
             bool isSkipped, string? substringExpr = null)

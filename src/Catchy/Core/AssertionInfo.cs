@@ -10,9 +10,20 @@ namespace Catchy
         TimeSpan duration = default, Exception? exception = null)
     {
         private string? _rendered;
+        private string? _chain;
+
+        /// <summary>The chain's rendering tokens; <see cref="Chain"/> is the chain as written.</summary>
         public IReadOnlyList<string> Links { get; } = links;
+
+        /// <summary>The assertion chain as written at the call site, e.g. <c>Assert.That(order.Total).IsGreaterThan(0)</c>.</summary>
+        public string Chain => _chain ??= ChainRenderer.Render(Links, int.MaxValue).chain;
+
         public SourceLocation Source { get; } = source;
-        public object? Actual { get; } = actual; 
+
+        /// <summary>The value under test (for provider-backed values, only when the check reports it).</summary>
+        public object? Actual { get; } = actual;
+
+        /// <summary>The value the check compares against (equality and comparison checks); null for other checks.</summary>
         public object? Expected { get; } = expected;
         public string? UserMessage { get; } = userMessage; 
         public AssertionStatus Status { get; } = status;
