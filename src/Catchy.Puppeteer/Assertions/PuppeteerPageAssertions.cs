@@ -60,7 +60,10 @@ namespace Catchy
         /// <summary>The page title, read once when the checks run.</summary>
         [DebuggerHidden, StackTraceHidden]
         public static ValueAssertions<string?> Title(this ValueAssertions<IPage> a)
-            => a.For(p => (string?)p.GetTitleAsync().ConfigureAwait(false).GetAwaiter().GetResult(), "Title");
+        {
+            a.Link("Title");
+            return new ValueAssertions<string?>(a.GetPipeline(), async () => await a.GetValue().GetTitleAsync().ConfigureAwait(false));
+        }
 
         /// <summary>
         /// The element for <paramref name="selector"/> (Puppeteer selectors, including <c>::-p-text(...)</c> and
@@ -73,7 +76,7 @@ namespace Catchy
         {
             a.Link("Element", expr);
             var pipeline = a.GetPipeline();
-            return a.For(p => PuppeteerChecks.Find(p, selector, pipeline));
+            return new ValueAssertions<IElementHandle>(pipeline, () => PuppeteerChecks.FindAsync(a.GetValue(), selector, pipeline)!);
         }
 
         /// <summary>The elements for <paramref name="selector"/>, found once when the checks run: <c>.Elements("li").HasCount(3)</c>.</summary>
@@ -82,7 +85,8 @@ namespace Catchy
             [CallerArgumentExpression(nameof(selector))] string? expr = null)
         {
             a.Link("Elements", expr);
-            return a.For(p => (IEnumerable<IElementHandle>?)p.QuerySelectorAllAsync(selector).ConfigureAwait(false).GetAwaiter().GetResult());
+            return new ValueAssertions<IEnumerable<IElementHandle>?>(a.GetPipeline(),
+                async () => await a.GetValue().QuerySelectorAllAsync(selector).ConfigureAwait(false));
         }
 
         private static string Quote(object? value) => value is null ? "null" : $"\"{value}\"";

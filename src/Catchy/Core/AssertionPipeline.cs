@@ -183,6 +183,21 @@ namespace Catchy.Sdk
 
         }
 
+        // Asynchronously provided values of this chain, in the order they were created. A check added after one of them
+        // awaits it (and those before it) when it runs; a check added earlier does not, so a value read later in the
+        // chain is read after the earlier checks.
+        private List<Func<Task>>? _resolvers;
+
+        internal void AddResolver(Func<Task> resolve) => (_resolvers ??= []).Add(resolve);
+
+        internal int ResolverCount => _resolvers?.Count ?? 0;
+
+        internal async Task ResolveAsync(int count)
+        {
+            for (int i = 0; i < count; i++)
+                await _resolvers![i]().ConfigureAwait(false);
+        }
+
         [DebuggerHidden, StackTraceHidden]
         internal async Task RunAsync()
         {
@@ -286,6 +301,7 @@ namespace Catchy.Sdk
                 {
                     // A check on a projected value is created now, so a failing projection is handled like a failing check.
                     if (op.CreateAtRun is { } create) op = create();
+                    else if (op.CreateAtRunAsync is { } createAsync) op = await createAsync().ConfigureAwait(false);
                     passes = op.IsAsync
                         ? await op.PassesAsync!().ConfigureAwait(false)
                         : op.PassesSync!();

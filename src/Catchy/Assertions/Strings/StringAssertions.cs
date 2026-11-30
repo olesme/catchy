@@ -36,19 +36,7 @@ namespace Catchy
             [CallerArgumentExpression(nameof(expected))] string? expr = null)
         {
             a.Link("Is", expr);
-            // If assertion has an async provider, perform async/polled retrieval matching pipeline timeouts.
-            if (a._asyncProvider is not null)
-            {
-                a.Op(a => CheckOperation.Async(async () =>
-                {
-                    var v = await a.GetValueAsync().ConfigureAwait(false);
-                    return string.Equals(v, expected, a.GetEffectiveComparison());
-                }, () => $"Expected value to equal {ExprFormat.Inline(expected, expr)}", a.IsSkipped()));
-            }
-            else
-            {
-                a.Op(a => StringChecks.EqualTo(a.GetValue(), expected, a.GetEffectiveComparison, a.IsSkipped(), expr));
-            }
+            a.Op(a => StringChecks.EqualTo(a.GetValue(), expected, a.GetEffectiveComparison, a.IsSkipped(), expr));
             return a;
         }
         /// <summary>Asserts that the string is empty (equal to <c>""</c>).</summary>

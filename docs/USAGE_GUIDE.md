@@ -536,18 +536,22 @@ await assert.That(x).Is(y);
 
 ## Provider-Backed Assertions
 
-For async value providers (e.g., Playwright):
+A value that is only available asynchronously (a page title, a response body) starts a chain with
+`new ValueAssertions<T>(pipeline, provider)`. The provider is awaited once, when the first check that reads the value
+runs, and every check then reads it as any other value; a provider that throws fails the chain like a failing check:
 
 ```csharp
-// Instead of blocking with .Result, use provider-backed chain
-return new StringAssertions(
-    () => page.TitleAsync(), 
-    pipeline
-);
+public static ValueAssertions<string?> Title(this ValueAssertions<IPage> a)
+{
+    a.Link("Title");
+    return new ValueAssertions<string?>(a.GetPipeline(), () => a.GetValue().TitleAsync());
+}
 
-// Now string checks will invoke provider asynchronously
-await Assert.That(pageProvider).Contains("Home");
+await Assert.That(page).Title().StartsWith("Home").And().Contains("Shop");
 ```
+
+A value read later in the chain is read after the checks before it, so a title read after a waiting check sees the page
+that check waited for.
 
 ## Integration patterns across frameworks (stateful usage strategies)
 

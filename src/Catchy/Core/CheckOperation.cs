@@ -65,5 +65,11 @@ namespace Catchy.Sdk
 
         internal static CheckOperation Deferred(Func<CheckOperation> create)
             => new(null, null, () => string.Empty, false, null, null, null, null) { CreateAtRun = create };
+
+        /// <summary>Like <see cref="CreateAtRun"/>, for a check that first awaits the value it reads (an asynchronously provided one).</summary>
+        internal Func<Task<CheckOperation>>? CreateAtRunAsync { get; private init; }
+
+        internal static CheckOperation Deferred(Func<Task<CheckOperation>> create)
+            => new(null, null, () => string.Empty, false, null, null, null, null) { CreateAtRunAsync = create };
     }
 }

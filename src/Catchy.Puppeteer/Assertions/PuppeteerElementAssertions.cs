@@ -130,7 +130,10 @@ namespace Catchy
         /// <summary>The element's visible text, read once when the checks run.</summary>
         [DebuggerHidden, StackTraceHidden]
         public static ValueAssertions<string?> Text(this ValueAssertions<IElementHandle> a)
-            => a.For(e => e.EvaluateFunctionAsync<string?>("el => el.innerText").ConfigureAwait(false).GetAwaiter().GetResult(), "Text");
+        {
+            a.Link("Text");
+            return new ValueAssertions<string?>(a.GetPipeline(), () => a.GetValue().EvaluateFunctionAsync<string?>("el => el.innerText"));
+        }
 
         /// <summary>The value of the HTML attribute <paramref name="name"/>, read once when the checks run.</summary>
         [DebuggerHidden, StackTraceHidden]
@@ -138,7 +141,7 @@ namespace Catchy
             [CallerArgumentExpression(nameof(name))] string? expr = null)
         {
             a.Link("Attribute", expr);
-            return a.For(e => e.EvaluateFunctionAsync<string?>($"el => el.getAttribute({Js(name)})").ConfigureAwait(false).GetAwaiter().GetResult());
+            return new ValueAssertions<string?>(a.GetPipeline(), () => a.GetValue().EvaluateFunctionAsync<string?>($"el => el.getAttribute({Js(name)})"));
         }
 
         private static ValueAssertions<IElementHandle> State(this ValueAssertions<IElementHandle> a, string name, string reader,

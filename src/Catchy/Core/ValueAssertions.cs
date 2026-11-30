@@ -36,6 +36,11 @@ namespace Catchy
         internal readonly TValue _value;
         internal readonly Func<Task<TValue?>>? _asyncProvider;
 
+        // An asynchronously provided value: awaited once, by the pipeline, before the first check that reads it (see
+        // AssertionPipeline.AddResolver), so every check reads it through GetValue.
+        private bool _asyncResolved;
+        private TValue _asyncResult = default!;
+
         // A projected value (For, DelegateTo, ThatHas): computed on first use, which is when a check runs, so a failing
         // projection fails inside the pipeline (soft capture, hooks) and a skipped chain never computes it.
         private readonly Func<TValue>? _deferredValue;
@@ -44,6 +49,11 @@ namespace Catchy
 
         internal virtual TValue GetValue()
         {
+            if (_asyncProvider is not null)
+                return _asyncResolved
+                    ? _asyncResult
+                    : throw new InvalidOperationException(
+                        "An asynchronously provided value was read before the chain resolved it. Read it inside a check (Op) or with GetValueAsync.");
             if (_deferredValue is null) return _value;
             if (!_deferredResolved)
             {
@@ -80,11 +90,23 @@ namespace Catchy
             _asyncProvider = null;
         }
 
+        /// <summary>
+        /// A chain over a value that is only available asynchronously (a page title, a response body). It is awaited once,
+        /// when the first check that reads it runs; every check then reads it as it reads any other value.
+        /// </summary>
         public ValueAssertions(AssertionPipeline pipeline, Func<Task<TValue?>> asyncProvider)
             : base(pipeline)
         {
             _value = default!;
             _asyncProvider = asyncProvider;
+            pipeline.AddResolver(ResolveAsync);
+        }
+
+        private async Task ResolveAsync()
+        {
+            if (_asyncResolved) return;
+            _asyncResult = (await _asyncProvider!().ConfigureAwait(false))!;
+            _asyncResolved = true;
         }
 
         public ValueAssertions<TValue> And()

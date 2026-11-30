@@ -92,13 +92,13 @@ namespace Catchy.Sdk
         /// Waits for an element matching <paramref name="selector"/> (Puppeteer selectors, including <c>::-p-text</c> and
         /// <c>::-p-aria</c>); throws <see cref="WaitTaskTimeoutException"/> naming the selector when none appears.
         /// </summary>
-        public static IElementHandle Find(IPage page, string selector, AssertionPipeline pipeline)
+        public static async Task<IElementHandle> FindAsync(IPage page, string selector, AssertionPipeline pipeline)
         {
             var timeout = GetTimeout(pipeline);
             try
             {
-                var found = page.WaitForSelectorAsync(selector, new WaitForSelectorOptions { Timeout = (int)timeout.TotalMilliseconds })
-                    .ConfigureAwait(false).GetAwaiter().GetResult();
+                var found = await page.WaitForSelectorAsync(selector, new WaitForSelectorOptions { Timeout = (int)timeout.TotalMilliseconds })
+                    .ConfigureAwait(false);
                 return found ?? throw new WaitTaskTimeoutException($"No element found for '{selector}'{Polling.Within(timeout)}");
             }
             catch (WaitTaskTimeoutException ex) when (!ex.Message.StartsWith("No element found", StringComparison.Ordinal))

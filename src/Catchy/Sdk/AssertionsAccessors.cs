@@ -6,20 +6,25 @@ namespace Catchy.Sdk
 
         public static TValue GetValue<TValue>(this ValueAssertions<TValue> a)
             => a.GetValue();
-        public static Task<TValue?> GetValueAsync<TValue>(this ValueAssertions<TValue> a)
+        /// <summary>The value, awaiting it first when it is provided asynchronously (once per chain).</summary>
+        public static async Task<TValue?> GetValueAsync<TValue>(this ValueAssertions<TValue> a)
         {
-            if (a._asyncProvider is not null) return a._asyncProvider();
-            return Task.FromResult((TValue?)a.GetValue());
+            var pipeline = a.GetPipeline();
+            await pipeline.ResolveAsync(pipeline.ResolverCount).ConfigureAwait(false);
+            return a.GetValue();
         }
 
         public static TValue GetValue<TSelf, TValue>(this ValueAssertions<TSelf, TValue> a)
             where TSelf : ValueAssertions<TSelf, TValue>
             => a.GetValue();
-        public static Task<TValue?> GetValueAsync<TSelf, TValue>(this ValueAssertions<TSelf, TValue> a)
+
+        /// <summary>The value, awaiting it first when it is provided asynchronously (once per chain).</summary>
+        public static async Task<TValue?> GetValueAsync<TSelf, TValue>(this ValueAssertions<TSelf, TValue> a)
             where TSelf : ValueAssertions<TSelf, TValue>
         {
-            if (a._asyncProvider is not null) return a._asyncProvider();
-            return Task.FromResult((TValue?)a.GetValue());
+            var pipeline = a.GetPipeline();
+            await pipeline.ResolveAsync(pipeline.ResolverCount).ConfigureAwait(false);
+            return a.GetValue();
         }
 
         public static TAssert Op<TAssert>(this TAssert a, CheckOperation op)
@@ -31,6 +36,20 @@ namespace Catchy.Sdk
             if (a is Catchy.IQuantifiedCapture<T> quantified)
             {
                 quantified.AddFactory(opFactory);
+                return a;
+            }
+
+            // A chain with asynchronously provided values: the check is created when it runs, after awaiting the values
+            // created before it (its own, or the one it is projected from).
+            var pipeline = a.GetPipeline();
+            var resolvers = pipeline.ResolverCount;
+            if (resolvers > 0)
+            {
+                ((IAssertions)a).AddOp(CheckOperation.Deferred(async () =>
+                {
+                    await pipeline.ResolveAsync(resolvers).ConfigureAwait(false);
+                    return opFactory(a);
+                }));
                 return a;
             }
 
@@ -80,16 +99,7 @@ namespace Catchy.Sdk
             Func<T, bool> passes, Func<T, string> failBody, bool guard, string?[] args)
         {
             a.Link(name, args);
-            return a.Op(x =>
-            {
-                if (x._asyncProvider is null)
-                    return CheckOperation.Sync(() => passes(x.GetValue()), () => failBody(x.GetValue()), guard: guard);
-
-                T value = default!;
-                return CheckOperation.Async(
-                    async () => { value = (await x.GetValueAsync().ConfigureAwait(false))!; return passes(value); },
-                    () => failBody(value), guard: guard);
-            });
+            return a.Op(x => CheckOperation.Sync(() => passes(x.GetValue()), () => failBody(x.GetValue()), guard: guard));
         }
 
         public static bool IsSkipped<TAssert>(this TAssert a)
