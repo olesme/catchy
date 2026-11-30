@@ -18,7 +18,10 @@ task = Assert.That(user.Age).IsAtLeast(18);
 
 ### 2. Entry Points
 
-#### Standard entry points
+Whatever the setup, assertions read the same: `Assert.That(...)`, `Assert.Soft.That(...)`, `Verify.That(...)`. What
+differs is where `Assert` comes from.
+
+#### Hard assertions only: `using static`
 
 ```csharp
 using static Catchy.Stateless;
@@ -27,54 +30,52 @@ using static Catchy.Stateless;
 await Assert.That(value).Is(expected);
 ```
 
-```csharp
-using static Catchy.Ambient;
+#### Hard and soft: a property (recommended)
 
-// Per-test stateful asserter (manages both hard and soft)
-await Assert.That(x).Is(1);        // Hard - throws immediately
-await Assert.Soft.That(y).Is(2);   // Soft - accumulates
-```
+A stateful asserter (hard plus `Soft`) belongs to one test. The most predictable way to give each test its own is a
+property, for example on a base test class when the runner creates a test class instance per test, with the soft
+failures flushed in the runner's teardown. A few lines per project, and nothing happens behind the scenes:
 
 ```csharp
-using static Catchy.AmbientSoft;
-
-// Per-test soft asserter only
-await Verify.That(y).Is(2);        // Soft - accumulates
-```
-
-#### Alternative entry points (naming + conflict avoidance)
-
-If `Assert` conflicts with another framework (for example xUnit), use built-in aliases:
-
-```csharp
-using static Catchy.StatelessAlias;
-using static Catchy.AmbientAlias;
-
-await Check.That(value).Is(expected);      // Stateless alias
-await Check.Soft.That(other).Is(123);      // Ambient alias
-```
-
-If you want custom naming style, create your own entry wrapper in test project:
-
-```csharp
-using static Catchy.Stateless;
-
-public static class MyEntry
+// xUnit (an instance per test)
+public abstract class AssertingTest : IAsyncLifetime
 {
-    public static StatelessAsserter Ensure => Assert;
+    protected StatefulAsserter Assert { get; } = Asserter.NewStateful();
+
+    public ValueTask InitializeAsync() => ValueTask.CompletedTask;
+    public async ValueTask DisposeAsync() => await Assert.Soft.SoftState.FlushIfNeeded();
+}
+
+public class OrderTests : AssertingTest
+{
+    [Fact]
+    public async Task Order_is_valid()
+    {
+        await Assert.That(order.Id).IsGreaterThan(0);        // hard: stops the test
+        await Assert.Soft.That(order.Total).IsGreaterThan(0); // soft: reported after the test
+    }
 }
 ```
 
-```csharp
-using static MyEntry;
+The same with each runner's own hooks: MSTest `[TestCleanup]` and TUnit `[After(Test)]` (both create an instance per
+test); NUnit reuses the fixture instance, so the asserter is created in `[SetUp]` and flushed in `[TearDown]`. In
+Reqnroll, base step definitions take the scenario's `StatefulAsserter` from the container (`Catchy.ReqnrollPlugin`
+registers one per scenario and flushes it as the last step):
 
-await Ensure.That(total).IsGreaterThan(0);
+```csharp
+public abstract class StepsBase(StatefulAsserter assert)
+{
+    protected StatefulAsserter Assert { get; } = assert;
+}
 ```
+
+For soft assertions only, the property is a `SoftAsserter` named `Verify`. Runnable versions for every runner are in
+`samples/Runner*Demo/PropertySamples.cs` and `samples/RunnerReqnrollDemo`.
 
 #### Explicit instances
 
-The ambient entry points above are the usual way. When an asserter is created explicitly (custom settings, detached
-work), name the instance after the command it stands for, in lowercase:
+When an asserter is created explicitly where it is used (custom settings, detached work), name the instance after the
+command it stands for, in lowercase:
 
 ```csharp
 // Hard and soft, with custom settings
@@ -95,11 +96,61 @@ await verify.That(y).Is(2);
 var verify = Asserter.NewSoft<AssertionException>();
 ```
 
+#### Ambient integrations
+
+If you'd rather not set this up, the runner packages (`Catchy.XUnit`, `Catchy.NUnit`, `Catchy.MSTest`, `Catchy.TUnit`,
+`Catchy.ReqnrollPlugin`) keep a stateful asserter per test for you, behind `using static` entry points, and flush it:
+
+```csharp
+using static Catchy.Ambient;
+
+await Assert.That(x).Is(1);        // hard
+await Assert.Soft.That(y).Is(2);   // soft
+```
+
+```csharp
+using static Catchy.AmbientSoft;
+
+await Verify.That(y).Is(2);        // soft only
+```
+
+They rely on the runner's test context, `AsyncLocal` or a container, depending on the runner (see
+[Integration patterns](#integration-patterns-across-frameworks-stateful-usage-strategies)).
+
+#### Other names
+
+If `Assert` clashes with the test runner's own `Assert` class, use the built-in aliases:
+
+```csharp
+using static Catchy.StatelessAlias;   // or Catchy.AmbientAlias for the ambient asserter
+
+await Check.That(value).Is(expected);
+```
+
+For a name of your own, define an entry point once:
+
+```csharp
+using static Catchy.Stateless;
+
+public static class MyEntry
+{
+    public static StatelessAsserter Ensure => Assert;
+}
+```
+
+```csharp
+using static MyEntry;
+
+await Ensure.That(total).IsGreaterThan(0);
+```
+
+#### Settings
+
 An asserter takes a copy of its settings when it is created: of `AssertionSettings.Global`, of the settings passed in,
 or of `Global` changed by the configure callback. Later changes to `Global` reach only asserters created afterwards,
-and a change through `assert.Settings()` reaches only that asserter (and its `Soft`). The ambient asserter is created
-per test, so configure `Global` once at startup. The stateless `Assert` (`using static Catchy.Stateless`) is the
-exception: it uses `Global` itself.
+and a change through `assert.Settings()` reaches only that asserter (and its `Soft`). Asserters are created per test,
+so configure `Global` once at startup. The stateless `Assert` (`using static Catchy.Stateless`) is the exception: it
+uses `Global` itself.
 
 ## Soft Assertions
 
@@ -502,7 +553,16 @@ await Assert.That(pageProvider).Contains("Home");
 
 This section summarizes practical ways to use stateful/soft flows across xUnit, NUnit, MSTest, TUnit, Reqnroll, and custom environments.
 
-### 1) Explicit variable (most explicit and portable)
+### 1) A property (recommended)
+
+An `Assert` property (or `Verify` for soft only) on a base test class or base step definitions, created per test and
+flushed in the runner's teardown, as in [Entry Points](#hard-and-soft-a-property-recommended). Ownership, lifetime
+and flush are visible in your code; nothing depends on thread-locals or ambient context, so it also holds for detached
+work started from the test.
+
+Tradeoff: a few lines in a base class per project.
+
+### 2) Explicit instances
 
 ```csharp
 var assert = Asserter.NewStateful();
@@ -512,57 +572,25 @@ await assert.Soft.That(other).Is(otherExpected);
 await assert.Soft.SoftState.FlushIfNeeded();
 ```
 
-Use when:
+For a local need: custom settings for a few checks, or detached work (`Task.Run`, `Parallel.*`) that should own its
+asserter.
 
-- you need explicit ownership/lifecycle,
-- you run detached/parallel flows,
-- you want framework-agnostic composition.
+### 3) From a DI container
 
-Tradeoff: more plumbing in each test.
-
-### 2) Base class integration (framework convenience)
-
-Available integration base classes/hooks provide per-test setup + auto flush:
-
-- `Catchy.XUnit.CatchyTestBase`
-- `Catchy.NUnit.AmbientNUnitBase`
-- `Catchy.MSTest.AmbientMSTestBase`
-- `Catchy.TUnit.CatchyHooks` (global hooks)
-
-Use when:
-
-- team prefers minimal per-test boilerplate,
-- ambient lifecycle should be standardized by framework package.
-
-Tradeoff: lifecycle is less explicit than local variable ownership.
-
-### 3) DI/container-managed stateful asserter (integration/acceptance tests)
-
-```csharp
-// Example registration idea (project-level)
-// services.AddScoped(_ => Asserter.NewStateful());
-
-// Then inject StatefulAsserter into test/step classes and flush at scope end.
-```
-
-Use when:
-
-- test host already uses dependency injection,
-- you need shared assertion context per scenario/request.
-
-Tradeoff: scope boundaries and flush ownership must be well-defined.
+When the test host has a container, register a stateful asserter per test or scenario and inject it, then keep it in
+a property as in 1). `Catchy.ReqnrollPlugin` does this for Reqnroll: one `StatefulAsserter` per scenario in the
+scenario container, flushed as the scenario's last step.
 
 ### 4) Ambient integration packages
 
-Ambient entry points (`using static Catchy.Ambient`, `using static Catchy.AmbientSoft`) are convenient when provider/hook package controls lifecycle.
+The runner packages keep the asserter for you behind `using static Catchy.Ambient` / `Catchy.AmbientSoft`:
 
-Examples in repository packages:
-
-- `Catchy.XUnit` (provider + base/fixture integration)
-- `Catchy.NUnit` (provider + base class integration)
-- `Catchy.MSTest` (provider + base class integration)
-- `Catchy.TUnit` (provider + global hooks)
-- `Catchy.ReqnrollPlugin` (runtime + generator plugin: provider and generated end-of-scenario flush step; also supports DI/base-steps/container-owned stateful patterns)
+- `Catchy.XUnit` (provider + `CatchyTestBase` / `CatchyFixture`)
+- `Catchy.NUnit` (provider + `AmbientNUnitBase`)
+- `Catchy.MSTest` (provider + `AmbientMSTestBase`)
+- `Catchy.TUnit` (provider + global hooks `CatchyHooks`)
+- `Catchy.ReqnrollPlugin` (runtime + generator plugin: provider, the asserter in the scenario container, and the
+  generated end-of-scenario flush step)
 
 Nuances:
 
@@ -577,24 +605,17 @@ Nuances:
 
 ## Best Practices
 
-### 1. Prefer `using static` for Default Entry Points
+### 1. Write assertions as commands
+
+Hard only: `using static Catchy.Stateless`, then `Assert.That(...)`. Hard and soft: an `Assert` property per test
+(`Assert.That`, `Assert.Soft.That`), or `Verify` for soft only; the ambient entry points when an integration package
+manages it. Explicit instances are named `assert` and `verify`.
+
+### 2. Configure where the asserter is created
 
 ```csharp
-// For hard assertions
-using static Catchy.Stateless;
-
-// For ambient stateful (hard + soft)
-using static Catchy.Ambient;
-
-// For ambient soft only
-using static Catchy.AmbientSoft;
-```
-
-### 2. Use Explicit Instantiation for Custom Settings
-
-```csharp
-// Create once per test/fixture
-var verify = Asserter.NewSoft(s =>
+// In the base class, once per test
+protected StatefulAsserter Assert { get; } = Asserter.NewStateful(s =>
 {
     s.OnAssertion = [myLogger];
     s.OnSoftFailure = [screenshotCapture];

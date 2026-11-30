@@ -26,26 +26,26 @@ await Assert.That(tags).Contains("urgent").And().HasCount(3);
 
 Every chain must be awaited; the analyzer in the package warns (CATCHY001) when one isn't.
 
-Soft assertions — all failures collected, reported together:
+Hard and soft assertions in one test, with the asserter as a property: one per test, soft failures reported together
+after it (xUnit here; the other runners use their own setup and teardown hooks):
 
 ```csharp
-using static Catchy.AmbientSoft;
+public abstract class AssertingTest : IAsyncLifetime
+{
+    protected StatefulAsserter Assert { get; } = Asserter.NewStateful();
 
-await Verify.That(order.Id).IsGreaterThan(0);
-await Verify.That(order.Total).IsGreaterThan(0m);
-await Verify.That(order.Status).IsNotEmpty();
+    public ValueTask InitializeAsync() => ValueTask.CompletedTask;
+    public async ValueTask DisposeAsync() => await Assert.Soft.SoftState.FlushIfNeeded();
+}
+
+// in a test class deriving from it
+await Assert.That(order.Id).IsGreaterThan(0);           // hard: stops the test
+await Assert.Soft.That(order.Total).IsGreaterThan(0m);  // soft: collected
+await Assert.Soft.That(order.Status).IsNotEmpty();
 ```
 
-Soft and hard assertions plus flush
-
-```csharp
-using static Catchy.Ambient;
-
-await Assert.That(order.Id).IsGreaterThan(0);
-await Assert.Soft.That(order.Total).IsGreaterThan(0m);
-await Verify.That(order.Status).IsNotEmpty();
-await Assert.That().SoftState().HasNoErrors(); // Explicit flush (automatic flushing is available via runner-specific packages)
-```
+Or let a runner package keep the asserter for you: `using static Catchy.Ambient;` gives the same `Assert` and
+`Assert.Soft`, and `using static Catchy.AmbientSoft;` a soft-only `Verify`.
 
 ## Why Catchy?
 

@@ -10,6 +10,8 @@ dotnet add package Catchy
 dotnet add package Catchy.NUnit
 ```
 
+This package keeps an ambient asserter per test for you. Without it, an `Assert` property on a base test class (`Asserter.NewStateful()` created in `[SetUp]`, flushed in `[TearDown]`) gives each test its own asserter with nothing behind the scenes; see [the sample](https://github.com/olesme/catchy/blob/main/samples/RunnerNUnitDemo/PropertySamples.cs).
+
 ## Setup
 
 Derive your test class from `AmbientNUnitBase`:

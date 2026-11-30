@@ -14,8 +14,9 @@ This folder contains runnable, focused examples covering Catchy usage patterns a
 | Extensibility mechanisms (`AssertFor`, `Assertable`, typed overloads, delegation) | `ExtensibilityMatrixDemo` | ✅ | Added in this expansion |
 | Stateful hooks/wrappers (`OnAssertion`, `OnSoftFailure`, `OnExecution`) | `StatefulHooksAndFlushDemo` | ✅ | Includes trace-style logging examples |
 | Manual soft flush | `StatefulHooksAndFlushDemo` | ✅ | Explicit `FlushIfNeeded` and assertion-based flush |
-| Auto flush via runner lifecycle | `RunnerXUnitDemo`, `RunnerNUnitDemo`, `RunnerMSTestDemo`, `RunnerTUnitDemo` | ✅ | Base/hook-driven lifecycle examples |
-| Reqnroll integration patterns | `RunnerReqnrollDemo` | ✅ | DI constructor, base-steps and scenario-container style notes |
+| Asserter as a property (recommended for hard + soft) | `Runner*Demo/PropertySamples.cs`, `RunnerReqnrollDemo` | ✅ | Base class / base steps with the runner's own setup and teardown |
+| Ambient asserter via runner packages | `RunnerXUnitDemo`, `RunnerNUnitDemo`, `RunnerMSTestDemo`, `RunnerTUnitDemo` (`AmbientSamples.cs`) | ✅ | Package base classes / hooks flush automatically |
+| Reqnroll integration patterns | `RunnerReqnrollDemo` | ✅ | Base steps with the scenario's asserter from the container in an `Assert` property |
 
 ## Sample index
 

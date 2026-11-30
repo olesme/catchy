@@ -10,6 +10,8 @@ dotnet add package Catchy
 dotnet add package Catchy.TUnit
 ```
 
+This package keeps an ambient asserter per test for you. Without it, an `Assert` property on a base test class (`Asserter.NewStateful()`, flushed in `[After(Test)]`) gives each test its own asserter with nothing behind the scenes; see [the sample](https://github.com/olesme/catchy/blob/main/samples/RunnerTUnitDemo/PropertySamples.cs).
+
 ## Setup
 
 TUnit uses global hooks — no base class required. Add `Catchy.TUnit` and the hooks register automatically.
