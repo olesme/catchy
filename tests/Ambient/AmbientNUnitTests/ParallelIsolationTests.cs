@@ -1,5 +1,6 @@
 using Catchy;
 using Catchy.NUnit;
+using static Catchy.AmbientAlias;
 
 namespace AmbientNUnitTests
 {
@@ -14,8 +15,8 @@ namespace AmbientNUnitTests
         [TestCaseSource(nameof(Ids))]
         public async Task Ambient_asserter_stays_with_its_test_across_awaits(int id)
         {
-            var mine = Ambient.Assert;
-            await Ambient.Assert.Soft.That(id).Is(-id);
+            var mine = Check;
+            await Check.Soft.That(id).Is(-id);
 
             for (var i = 0; i < 5; i++)
             {
@@ -23,7 +24,7 @@ namespace AmbientNUnitTests
                 await Task.Yield();
             }
 
-            var now = Ambient.Assert;
+            var now = Check;
             Assert.That(now, Is.SameAs(mine));
             Assert.That(now.Soft.ErrorCount, Is.EqualTo(1));
             Assert.That(now.Soft.Errors[0].Message, Does.Contain($"but was {id}"));

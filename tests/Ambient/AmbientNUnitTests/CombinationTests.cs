@@ -2,11 +2,13 @@ using Catchy.NUnit;
 using Catchy;
 using System.Collections.Generic;
 using CatchyTestHelpers;
+using static Catchy.AmbientAlias;
+using static CatchyTestHelpers.Entries;
 
 namespace AmbientNUnitTests
 {
     /// <summary>
-    /// Tests for combinations of Stateless hard, Stateful hard, and Soft assertions.
+    /// Tests for combinations of Stateless assert, Stateful assert, and Soft assertions.
     /// Ensures that different asserter modes don't interfere with each other and settings are isolated.
     /// </summary>
     [TestFixture]
@@ -20,33 +22,33 @@ namespace AmbientNUnitTests
         public async Task Stateless_And_Stateful_And_Soft_All_Work_Together()
         {
             // Stateless hard - throws immediately
-            await Stateless.Assert.That(1).Is(1);  // passes
+            await Expect.That(1).Is(1);  // passes
 
             // Stateful hard - also throws immediately
-            await Ambient.Assert.That(2).Is(2);    // passes
+            await Check.That(2).Is(2);    // passes
 
             // Soft - accumulates
-            await Ambient.Assert.Soft.That(3).Is(3);  // passes
-            Assert.That(Ambient.Assert.Soft.HasFailures, Is.False);
+            await Check.Soft.That(3).Is(3);  // passes
+            Assert.That(Check.Soft.HasFailures, Is.False);
         }
 
         /// <summary>
-        /// Test: Stateless hard failure + Stateful hard = independent
+        /// Test: Stateless hard failure + Stateful assert = independent
         /// Verifies: Stateless failures don't affect Stateful
         /// </summary>
         [Test]
         public async Task Stateless_Hard_Fails_Independently_From_Stateful()
         {
             // Stateful hard - this should work fine
-            await Ambient.Assert.That(1).Is(1);
+            await Check.That(1).Is(1);
 
             // Stateless hard - this should throw immediately
             _ = await TestHelpers.ShouldFailWithMessageAsync(async () => 
-                await Stateless.Assert.That(1).Is(999)
+                await Expect.That(1).Is(999)
             );
 
             // Stateful hard should still work after Stateless failure
-            await Ambient.Assert.That(2).Is(2);
+            await Check.That(2).Is(2);
         }
 
         /// <summary>
@@ -57,14 +59,14 @@ namespace AmbientNUnitTests
         public async Task Soft_Failures_Independent_From_Hard()
         {
             // Soft - no failures
-            await Ambient.Assert.Soft.That(1).Is(1);
-            Assert.That(Ambient.Assert.Soft.HasFailures, Is.False);
+            await Check.Soft.That(1).Is(1);
+            Assert.That(Check.Soft.HasFailures, Is.False);
 
             // Hard - should work fine
-            await Ambient.Assert.That(1).Is(1);
+            await Check.That(1).Is(1);
 
             // Soft still has no errors
-            Assert.That(Ambient.Assert.Soft.HasFailures, Is.False);
+            Assert.That(Check.Soft.HasFailures, Is.False);
         }
 
         /// <summary>
@@ -74,12 +76,12 @@ namespace AmbientNUnitTests
         [Test]
         public async Task Soft_Accumulates_Multiple_Errors()
         {
-            await Ambient.Assert.Soft.That(1).Is(1);  // Pass, don't accumulate errors
-            await Ambient.Assert.Soft.That("a").Is("a");  // Pass
-            await Ambient.Assert.Soft.That(true).Is(true);  // Pass
+            await Check.Soft.That(1).Is(1);  // Pass, don't accumulate errors
+            await Check.Soft.That("a").Is("a");  // Pass
+            await Check.Soft.That(true).Is(true);  // Pass
 
-            Assert.That(Ambient.Assert.Soft.ErrorCount, Is.EqualTo(0));
-            Assert.That(Ambient.Assert.Soft.HasFailures, Is.False);
+            Assert.That(Check.Soft.ErrorCount, Is.EqualTo(0));
+            Assert.That(Check.Soft.HasFailures, Is.False);
         }
 
         /// <summary>
@@ -93,8 +95,8 @@ namespace AmbientNUnitTests
 
             _ = await TestHelpers.ShouldFailWithMessageAsync(async () =>
             {
-                await Ambient.Assert.That(1).Is(2);
-                await Ambient.Assert.That(3).Is(4);  // Should not reach here
+                await Check.That(1).Is(2);
+                await Check.That(3).Is(4);  // Should not reach here
             });
 
             failedCount = 1;
@@ -109,19 +111,19 @@ namespace AmbientNUnitTests
         public async Task Settings_Isolation_Between_Stateless_And_Stateful()
         {
             // Create custom settings for Stateful
-            var customStateful = Asserter.NewStateful(s =>
+            var assert = Asserter.NewStateful(s =>
             {
                 s.CatchAll = true;
             });
 
             // Verify custom stateful works
-            await customStateful.That(1).Is(1);
+            await assert.That(1).Is(1);
 
             // Stateless should use defaults
-            await Stateless.Assert.That(1).Is(1);  // Uses default settings
+            await Expect.That(1).Is(1);  // Uses default settings
 
             // Ambient Stateful uses global defaults
-            await Ambient.Assert.That(1).Is(1);
+            await Check.That(1).Is(1);
         }
 
         /// <summary>
@@ -132,15 +134,15 @@ namespace AmbientNUnitTests
         public async Task Clear_Soft_Doesnt_Affect_Hard()
         {
             // Add soft errors
-            await Ambient.Assert.Soft.That(1).Is(2);
-            Assert.That(Ambient.Assert.Soft.HasFailures, Is.True);
+            await Check.Soft.That(1).Is(2);
+            Assert.That(Check.Soft.HasFailures, Is.True);
 
             // Clear soft
-            Ambient.Assert.Soft.Clear();
-            Assert.That(Ambient.Assert.Soft.HasFailures, Is.False);
+            Check.Soft.Clear();
+            Assert.That(Check.Soft.HasFailures, Is.False);
 
             // Hard should still work
-            await Ambient.Assert.That(1).Is(1);
+            await Check.That(1).Is(1);
         }
 
         /// <summary>
@@ -150,24 +152,24 @@ namespace AmbientNUnitTests
         [Test]
         public async Task Interleaved_Hard_And_Soft_Assertions()
         {
-            await Ambient.Assert.That(1).Is(1);           // Hard passes
-            await Ambient.Assert.Soft.That(2).Is(2);      // Soft passes
-            await Ambient.Assert.That(3).Is(3);           // Hard passes
-            await Ambient.Assert.Soft.That(4).Is(4);      // Soft passes
+            await Check.That(1).Is(1);           // Hard passes
+            await Check.Soft.That(2).Is(2);      // Soft passes
+            await Check.That(3).Is(3);           // Hard passes
+            await Check.Soft.That(4).Is(4);      // Soft passes
 
-            Assert.That(Ambient.Assert.Soft.HasFailures, Is.False);
+            Assert.That(Check.Soft.HasFailures, Is.False);
         }
 
         [Test]
         public async Task Soft_Failure_Does_Not_Block_Subsequent_Hard_Assertion()
         {
-            await Ambient.Assert.Soft.That(1).Is(2);
-            Assert.That(Ambient.Assert.Soft.HasFailures, Is.True);
+            await Check.Soft.That(1).Is(2);
+            Assert.That(Check.Soft.HasFailures, Is.True);
 
-            await Ambient.Assert.That(10).Is(10);
+            await Check.That(10).Is(10);
 
-            Ambient.Assert.Soft.Clear();
-            Assert.That(Ambient.Assert.Soft.HasFailures, Is.False);
+            Check.Soft.Clear();
+            Assert.That(Check.Soft.HasFailures, Is.False);
         }
 
         /// <summary>
@@ -177,10 +179,10 @@ namespace AmbientNUnitTests
         [Test]
         public async Task Stateful_Soft_Returns_Same_Instance()
         {
-            var soft1 = Ambient.Assert.Soft;
+            var soft1 = Check.Soft;
             await soft1.That(1).Is(1);  // Pass
 
-            var soft2 = Ambient.Assert.Soft;
+            var soft2 = Check.Soft;
             Assert.That(ReferenceEquals(soft1, soft2), Is.True);
             Assert.That(soft2.ErrorCount, Is.EqualTo(0));  // Same state, no errors
         }
@@ -194,7 +196,7 @@ namespace AmbientNUnitTests
         {
             var callbackCount = 0;
 
-            var customStateful = Asserter.NewStateful(s =>
+            var assert = Asserter.NewStateful(s =>
             {
                 s.OnSoftFailure = [.. s.OnSoftFailure, (info =>
                 {
@@ -207,8 +209,8 @@ namespace AmbientNUnitTests
                 })];
             });
 
-            await customStateful.Soft.That(1).Is(2);
-            await customStateful.Soft.That(3).Is(4);
+            await assert.Soft.That(1).Is(2);
+            await assert.Soft.That(3).Is(4);
 
             Assert.That(callbackCount, Is.EqualTo(2));
         }
@@ -223,7 +225,7 @@ namespace AmbientNUnitTests
             var callbacksFired = 0;
 
             // Create custom with callback
-            var customStateful = Asserter.NewStateful(s =>
+            var assert = Asserter.NewStateful(s =>
             {
                 s.OnSoftFailure = [.. s.OnSoftFailure, (info =>
                 {
@@ -237,8 +239,8 @@ namespace AmbientNUnitTests
             });
 
             // Use both - pass so no soft errors
-            await customStateful.Soft.That(1).Is(1);  // Passes, no callback
-            await Ambient.Assert.Soft.That(3).Is(3);  // Passes, no callback
+            await assert.Soft.That(1).Is(1);  // Passes, no callback
+            await Check.Soft.That(3).Is(3);  // Passes, no callback
 
             Assert.That(callbacksFired, Is.EqualTo(0));  // No callbacks fired
         }
@@ -254,12 +256,12 @@ namespace AmbientNUnitTests
             var statefulThrew = false;
 
             _ = await TestHelpers.ShouldFailWithMessageAsync(async () => 
-                await Stateless.Assert.That(1).Is(999)
+                await Expect.That(1).Is(999)
             );
             statelessThrew = true;
 
             _ = await TestHelpers.ShouldFailWithMessageAsync(async () => 
-                await Ambient.Assert.That(2).Is(999)
+                await Check.That(2).Is(999)
             );
             statefulThrew = true;
 
@@ -274,15 +276,15 @@ namespace AmbientNUnitTests
         [Test]
         public async Task Soft_State_Inspection_Doesnt_Flush()
         {
-            await Ambient.Assert.Soft.That(1).Is(1);
+            await Check.Soft.That(1).Is(1);
 
             // Check state
-            Assert.That(Ambient.Assert.Soft.HasFailures, Is.False);
-            Assert.That(Ambient.Assert.Soft.ErrorCount, Is.EqualTo(0));
+            Assert.That(Check.Soft.HasFailures, Is.False);
+            Assert.That(Check.Soft.ErrorCount, Is.EqualTo(0));
 
             // Add more
-            await Ambient.Assert.Soft.That(3).Is(3);
-            Assert.That(Ambient.Assert.Soft.ErrorCount, Is.EqualTo(0));
+            await Check.Soft.That(3).Is(3);
+            Assert.That(Check.Soft.ErrorCount, Is.EqualTo(0));
         }
 
         /// <summary>
@@ -292,12 +294,12 @@ namespace AmbientNUnitTests
         [Test]
         public async Task Custom_Stateful_Soft_Accumulates_But_No_Auto_Flush()
         {
-            var customStateful = Asserter.NewStateful();
+            var assert = Asserter.NewStateful();
 
-            await customStateful.Soft.That(1).Is(2);
-            await customStateful.Soft.That(3).Is(4);
+            await assert.Soft.That(1).Is(2);
+            await assert.Soft.That(3).Is(4);
 
-            Assert.That(customStateful.Soft.ErrorCount, Is.EqualTo(2));
+            Assert.That(assert.Soft.ErrorCount, Is.EqualTo(2));
             // This custom stateful is NOT auto-flushed (not part of ambient lifecycle)
             // so this test passes without error
         }
@@ -306,7 +308,7 @@ namespace AmbientNUnitTests
         [TestCase(5, 10, 15)]
         public async Task Quantified_DataDriven_Async_Passes_For_Positive_Sets(int a, int b, int c)
         {
-            await Stateless.Assert.ThatEachOf(a, b, c).IsPositive();
+            await Expect.ThatEachOf(a, b, c).IsPositive();
         }
     }
 }

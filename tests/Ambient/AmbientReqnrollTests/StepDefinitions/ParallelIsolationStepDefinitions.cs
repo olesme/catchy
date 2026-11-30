@@ -1,4 +1,6 @@
 using Catchy;
+using static Catchy.AmbientAlias;
+using static CatchyTestHelpers.Entries;
 
 // Scenarios run in parallel; only the features tagged @serial don't (see reqnroll.json).
 [assembly: Microsoft.VisualStudio.TestTools.UnitTesting.Parallelize(
@@ -14,8 +16,8 @@ namespace AmbientReqnrollTests.StepDefinitions
         [When("scenario {int} records its own soft failure through the ambient asserter")]
         public async Task RecordsOwnSoftFailure(int id)
         {
-            ctx[MineKey] = Ambient.Assert;
-            await Ambient.Assert.Soft.That(id).Is(-id);
+            ctx[MineKey] = Check;
+            await Check.Soft.That(id).Is(-id);
         }
 
         [When("the scenario yields across awaits")]
@@ -31,14 +33,14 @@ namespace AmbientReqnrollTests.StepDefinitions
         [Then("the ambient asserter holds only the soft failure of scenario {int}")]
         public async Task HoldsOnlyItsOwnFailure(int id)
         {
-            var now = Ambient.Assert;
+            var now = Check;
             if (!ReferenceEquals(ctx[MineKey], now))
                 throw new InvalidOperationException($"scenario {id}: the ambient asserter changed between steps");
             if (!ReferenceEquals(injected, now))
                 throw new InvalidOperationException($"scenario {id}: the ambient asserter is not the injected one");
 
-            await Stateless.Assert.That(now.Soft.ErrorCount).Is(1);
-            await Stateless.Assert.That(now.Soft.Errors[0].Message).Contains($"but was {id}");
+            await Expect.That(now.Soft.ErrorCount).Is(1);
+            await Expect.That(now.Soft.Errors[0].Message).Contains($"but was {id}");
 
             now.Soft.Clear(); // the failure was deliberate; no flush step is needed
         }

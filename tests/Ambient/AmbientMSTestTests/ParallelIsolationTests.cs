@@ -1,5 +1,6 @@
 using Catchy;
 using Catchy.MSTest;
+using static Catchy.AmbientAlias;
 
 // Parallelism is assembly-wide in MSTest. Only the classes below run in parallel; the other test classes in
 // this project are marked [DoNotParallelize].
@@ -23,8 +24,8 @@ namespace AmbientMSTestTests
         public async Task Ambient_asserter_stays_with_its_test_across_awaits(int n)
         {
             var id = Offset + n;
-            var mine = Ambient.Assert;
-            await Ambient.Assert.Soft.That(id).Is(-id);
+            var mine = Check;
+            await Check.Soft.That(id).Is(-id);
 
             for (var i = 0; i < 5; i++)
             {
@@ -32,7 +33,7 @@ namespace AmbientMSTestTests
                 await Task.Yield();
             }
 
-            var now = Ambient.Assert;
+            var now = Check;
             Assert.AreSame(mine, now);
             Assert.AreEqual(1, now.Soft.ErrorCount);
             StringAssert.Contains(now.Soft.Errors[0].Message, $"but was {id}");

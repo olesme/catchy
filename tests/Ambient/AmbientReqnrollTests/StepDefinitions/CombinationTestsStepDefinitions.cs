@@ -1,5 +1,7 @@
 using Catchy.Sdk;
 using Catchy;
+using static Catchy.AmbientAlias;
+using static CatchyTestHelpers.Entries;
 
 namespace AmbientReqnrollTests.StepDefinitions
 {
@@ -21,7 +23,7 @@ namespace AmbientReqnrollTests.StepDefinitions
         [When("I perform stateless hard assertion that passes")]
         public async Task WhenIPerformStatelessHardAssertionThatPasses()
         {
-            await Stateless.Assert.That(1).Is(1);
+            await Expect.That(1).Is(1);
         }
 
         [When("I perform stateful hard assertion that passes")]
@@ -39,7 +41,7 @@ namespace AmbientReqnrollTests.StepDefinitions
         [Then("no errors should have occurred")]
         public async Task ThenNoErrorsShouldHaveOccurred()
         {
-            await Stateless.Assert.That(GetAsserter().Soft.HasFailures).IsFalse();
+            await Expect.That(GetAsserter().Soft.HasFailures).IsFalse();
         }
 
         [When("I perform hard assertion that passes")]
@@ -51,7 +53,7 @@ namespace AmbientReqnrollTests.StepDefinitions
         [Then("soft should have no failures")]
         public async Task ThenSoftShouldHaveNoFailures()
         {
-            await Stateless.Assert.That(GetAsserter().Soft.HasFailures).IsFalse();
+            await Expect.That(GetAsserter().Soft.HasFailures).IsFalse();
         }
 
         [Then("hard assertion should have passed")]
@@ -71,7 +73,7 @@ namespace AmbientReqnrollTests.StepDefinitions
         [Then("soft should have no errors")]
         public async Task ThenSoftShouldHaveNoErrors()
         {
-            await Stateless.Assert.That(GetAsserter().Soft).Errors().HasCount(0);
+            await Expect.That(GetAsserter().Soft).Errors().HasCount(0);
         }
 
         [When("I access soft assertion instance")]
@@ -93,35 +95,35 @@ namespace AmbientReqnrollTests.StepDefinitions
         {
             var soft1 = ctx.Get<SoftAsserter>(SoftInstance1Key);
             var soft2 = ctx.Get<SoftAsserter>(SoftInstance2Key);
-            await Stateless.Assert.That(ReferenceEquals(soft1, soft2)).IsTrue();
+            await Expect.That(ReferenceEquals(soft1, soft2)).IsTrue();
         }
 
         [Then("soft error count should be {int}")]
         public async Task ThenSoftErrorCountShouldBe(int count)
         {
-            await Stateless.Assert.That(GetAsserter().Soft).Errors().HasCount(count);
+            await Expect.That(GetAsserter().Soft).Errors().HasCount(count);
         }
 
         [When("I create a custom stateful asserter")]
         public void WhenICreateACustomStatefulAsserter()
         {
-            var customAsserter = Asserter.NewStateful();
-            ctx[CustomAsserterKey] = customAsserter;
+            var assert = Asserter.NewStateful();
+            ctx[CustomAsserterKey] = assert;
         }
 
         [When("I perform soft assertion failures with custom asserter")]
         public async Task WhenIPerformSoftAssertionFailuresWithCustomAsserter()
         {
-            var customAsserter = ctx.Get<StatefulAsserter>(CustomAsserterKey);
-            await customAsserter.Soft.That(1).Is(2);
-            await customAsserter.Soft.That(3).Is(4);
+            var assert = ctx.Get<StatefulAsserter>(CustomAsserterKey);
+            await assert.Soft.That(1).Is(2);
+            await assert.Soft.That(3).Is(4);
         }
 
         [Then("custom stateful error count should be {int}")]
         public async Task ThenCustomStatefulErrorCountShouldBe(int count)
         {
-            var customAsserter = ctx.Get<StatefulAsserter>(CustomAsserterKey);
-            await Stateless.Assert.That(customAsserter.Soft).Errors().HasCount(count);
+            var assert = ctx.Get<StatefulAsserter>(CustomAsserterKey);
+            await Expect.That(assert.Soft).Errors().HasCount(count);
         }
 
         private AsserterSourceMode GetAsserterSourceMode()
@@ -138,7 +140,7 @@ namespace AmbientReqnrollTests.StepDefinitions
             }
             else if (mode == AsserterSourceMode.Ambient)
             {
-                return Ambient.Assert;
+                return Check;
             }
             throw new Exception("No AsserterSourceMode found");
         }

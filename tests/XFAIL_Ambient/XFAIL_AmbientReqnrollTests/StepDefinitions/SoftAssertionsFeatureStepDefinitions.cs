@@ -1,6 +1,8 @@
 using Catchy.Sdk;
 using Catchy.Configuration;
 using Catchy;
+using static Catchy.AmbientAlias;
+using static CatchyTestHelpers.Entries;
 
 namespace XFAIL_AmbientReqnrollTests.StepDefinitions
 {
@@ -22,7 +24,7 @@ namespace XFAIL_AmbientReqnrollTests.StepDefinitions
         [Then("the soft fails count should be {int}")]
         public async Task ThenTheSoftFailsCountShouldBe(int count)
         {
-            await Stateless.Assert.That(GetAsserter().Soft).Errors().HasCount(count);
+            await Expect.That(GetAsserter().Soft).Errors().HasCount(count);
         }
 
         [When("I cleanup soft fails")]
@@ -54,7 +56,7 @@ namespace XFAIL_AmbientReqnrollTests.StepDefinitions
         public async Task ThenTheSoftStateHasAlreadyBeenFlushed()
         {
             _ = ctx.Get<AggregateAssertionException>("FlushException") ?? throw new Exception("No flush exception found");
-            await Stateless.Assert.That(GetAsserter().Soft.SoftState.AlreadyFlushed).IsTrue();
+            await Expect.That(GetAsserter().Soft.SoftState.AlreadyFlushed).IsTrue();
         }
 
 
@@ -67,18 +69,18 @@ namespace XFAIL_AmbientReqnrollTests.StepDefinitions
         [Then("the soft asserter configuration has {int} callback registered")]
         public async Task ThenTheSoftAsserterConfigurationHasCallbackRegistered(int count)
         {
-            await Stateless.Assert.That(GetAsserter().Soft.Settings().OnSoftFailure).HasCount(count);
+            await Expect.That(GetAsserter().Soft.Settings().OnSoftFailure).HasCount(count);
         }
 
         // Instance Stateless asserter scenarios
         [When("I use instance hard asserter and wrap failure")]
         public async Task WhenIUseInstanceHardAsserterAndWrapFailure()
         {
-            var hard = new StatefulAsserter();
+            var assert = new StatefulAsserter();
             string msg = "";
             try
             {
-                await hard.That(1).Is(2);
+                await assert.That(1).Is(2);
             }
             catch (Exception ex)
             {
@@ -91,49 +93,49 @@ namespace XFAIL_AmbientReqnrollTests.StepDefinitions
         public async Task ThenTheInstanceHardAsserterErrorMessageShouldContainAssertionFailed()
         {
             var msg = ctx.Get<string>("InstanceHardAsserterMessage");
-            await Stateless.Assert.That(msg).Contains("Assertion failed");
+            await Expect.That(msg).Contains("Assertion failed");
         }
 
         [When("I use instance hard asserter with valid assertion")]
         public async Task WhenIUseInstanceHardAsserterWithValidAssertion()
         {
-            var hard = new StatefulAsserter();
-            await hard.That(42).Is(42);
+            var assert = new StatefulAsserter();
+            await assert.That(42).Is(42);
             ctx["InstanceHardAsserterValid"] = true;
         }
 
         [Then("the test should pass")]
         public async Task ThenTheTestShouldPass()
         {
-            await Stateless.Assert.That(ctx.Get<bool>("InstanceHardAsserterValid")).IsTrue();
+            await Expect.That(ctx.Get<bool>("InstanceHardAsserterValid")).IsTrue();
         }
 
         [When("I use instance hard asserter with multiple assertions")]
         public async Task WhenIUseInstanceHardAsserterWithMultipleAssertions()
         {
-            var hard = new StatefulAsserter();
-            await hard.That(1).Is(1);
-            await hard.That("test").Is("test");
-            await hard.That(true).IsTrue();
+            var assert = new StatefulAsserter();
+            await assert.That(1).Is(1);
+            await assert.That("test").Is("test");
+            await assert.That(true).IsTrue();
             ctx["MultipleAssertionsPass"] = true;
         }
 
         [Then("all assertions should pass")]
         public async Task ThenAllAssertionsShouldPass()
         {
-            await Stateless.Assert.That(ctx.Get<bool>("MultipleAssertionsPass")).IsTrue();
+            await Expect.That(ctx.Get<bool>("MultipleAssertionsPass")).IsTrue();
         }
 
         [When("I use instance hard asserter and it fails on second assertion")]
         public async Task WhenIUseInstanceHardAsserterAndItFailsOnSecondAssertion()
         {
-            var hard = new StatefulAsserter();
+            var assert = new StatefulAsserter();
             string msg = "";
             try
             {
-                await hard.That(1).Is(1);
-                await hard.That(2).Is(999); // This should throw
-                await hard.That(3).Is(3);   // Should not reach here
+                await assert.That(1).Is(1);
+                await assert.That(2).Is(999); // This should throw
+                await assert.That(3).Is(3);   // Should not reach here
             }
             catch (Exception ex)
             {
@@ -146,30 +148,30 @@ namespace XFAIL_AmbientReqnrollTests.StepDefinitions
         public async Task ThenTheErrorMessageShouldContainBothAnd()
         {
             var msg = ctx.Get<string>("FailureMessage");
-            await Stateless.Assert.That(msg).Contains("2");
-            await Stateless.Assert.That(msg).Contains("999");
+            await Expect.That(msg).Contains("2");
+            await Expect.That(msg).Contains("999");
         }
 
         [When("I use instance hard asserter")]
         public void WhenIUseInstanceHardAsserter()
         {
-            var instance = new StatefulAsserter();
-            ctx["InstanceHardAsserter"] = instance;
+            var assert = new StatefulAsserter();
+            ctx["InstanceHardAsserter"] = assert;
         }
 
         [When("I use ambient hard asserter")]
         public void WhenIUseAmbientHardAsserter()
         {
-            var ambient = Ambient.Assert;
+            var ambient = Check;
             ctx["AmbientHardAsserter"] = ambient;
         }
 
         [Then("they should be different instances")]
         public async Task ThenTheyShouldBeDifferentInstances()
         {
-            var instance = ctx.Get<StatefulAsserter>("InstanceHardAsserter");
+            var assert = ctx.Get<StatefulAsserter>("InstanceHardAsserter");
             var ambient = ctx.Get<StatefulAsserter>("AmbientHardAsserter");
-            await Stateless.Assert.That(ReferenceEquals(instance, ambient)).IsFalse();
+            await Expect.That(ReferenceEquals(assert, ambient)).IsFalse();
         }
 
         [When("I create two instance hard asserters")]
@@ -184,9 +186,9 @@ namespace XFAIL_AmbientReqnrollTests.StepDefinitions
         [Then("instance hard asserter and ambient hard asserter should be different instances")]
         public async Task ThenInstanceHardAsserterAndAmbientHardAsserterShouldBeDifferentInstances()
         {
-            var instance = ctx.Get<StatefulAsserter>("InstanceHardAsserter");
+            var assert = ctx.Get<StatefulAsserter>("InstanceHardAsserter");
             var ambient = ctx.Get<StatefulAsserter>("AmbientHardAsserter");
-            await Stateless.Assert.That(ReferenceEquals(instance, ambient)).IsFalse();
+            await Expect.That(ReferenceEquals(assert, ambient)).IsFalse();
         }
 
         [Then("the two instance hard asserters should be different instances")]
@@ -194,7 +196,7 @@ namespace XFAIL_AmbientReqnrollTests.StepDefinitions
         {
             var hard1 = ctx.Get<StatefulAsserter>("HardAsserter1");
             var hard2 = ctx.Get<StatefulAsserter>("HardAsserter2");
-            await Stateless.Assert.That(ReferenceEquals(hard1, hard2)).IsFalse();
+            await Expect.That(ReferenceEquals(hard1, hard2)).IsFalse();
         }
 
         // Soft asserter OnFlush hook scenarios
@@ -231,8 +233,8 @@ namespace XFAIL_AmbientReqnrollTests.StepDefinitions
             }
             catch { }
 
-            await Stateless.Assert.That(hooksCalled.Count).Is(1);
-            await Stateless.Assert.That(hooksCalled[0]).Is("OnFlush");
+            await Expect.That(hooksCalled.Count).Is(1);
+            await Expect.That(hooksCalled[0]).Is("OnFlush");
         }
 
         [When("I create soft asserter with multiple OnFlush hooks")]
@@ -275,9 +277,9 @@ namespace XFAIL_AmbientReqnrollTests.StepDefinitions
             }
             catch { }
 
-            await Stateless.Assert.That(hooksCalled.Count).Is(2);
-            await Stateless.Assert.That(hooksCalled[0]).Is("Hook1");
-            await Stateless.Assert.That(hooksCalled[1]).Is("Hook2");
+            await Expect.That(hooksCalled.Count).Is(2);
+            await Expect.That(hooksCalled[0]).Is("Hook1");
+            await Expect.That(hooksCalled[1]).Is("Hook2");
         }
 
         [When("I create soft asserter with exception capture hook")]
@@ -314,8 +316,8 @@ namespace XFAIL_AmbientReqnrollTests.StepDefinitions
             }
             catch { }
 
-            await Stateless.Assert.That(capturedExceptions.Count).Is(1);
-            await Stateless.Assert.That(capturedExceptions[0].InnerExceptions.Count).Is(2);
+            await Expect.That(capturedExceptions.Count).Is(1);
+            await Expect.That(capturedExceptions[0].InnerExceptions.Count).Is(2);
         }
 
         [When("I create soft asserter with custom flush action")]
@@ -346,7 +348,7 @@ namespace XFAIL_AmbientReqnrollTests.StepDefinitions
             // This should not throw because FlushAction is set
             await verify.SoftState.FlushIfNeeded();
 
-            await Stateless.Assert.That(verify.SoftState.AlreadyFlushed).IsTrue();
+            await Expect.That(verify.SoftState.AlreadyFlushed).IsTrue();
         }
 
         [When("I use hard asserter that throws")]
@@ -385,7 +387,7 @@ namespace XFAIL_AmbientReqnrollTests.StepDefinitions
             }
             else if (mode == AsserterSourceMode.Ambient)
             {
-                return Ambient.Assert;
+                return Check;
             }
             throw new Exception("No AsserterSourceMode found");
         }

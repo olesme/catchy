@@ -1,6 +1,7 @@
 using Catchy.XUnit;
 using Catchy;
 using CatchyTestHelpers;
+using static Catchy.AmbientAlias;
 
 namespace AmbientXUnitTests
 {
@@ -9,11 +10,11 @@ namespace AmbientXUnitTests
         [Fact]
         public async Task SoftAsserter_HardFlush_throws_aggregate()
         {
-            await Ambient.Assert.Soft.That(1).Is(2);
-            await Ambient.Assert.Soft.That("a").Is("b");
+            await Check.Soft.That(1).Is(2);
+            await Check.Soft.That("a").Is("b");
             try
             {
-                await Stateless.Assert.That(Ambient.Assert.Soft).HasNoErrors();
+                await Check.That(Check.Soft).HasNoErrors();
             }
             catch (AggregateAssertionException ex)
             {
@@ -25,18 +26,18 @@ namespace AmbientXUnitTests
         [Fact]
         public async Task SoftAsserter_no_failures_TryFlush_does_not_throw()
         {
-            await Ambient.Assert.Soft.That(42).Is(42);
-            var ex = Ambient.Assert.Soft.SoftState.AggregateException;
+            await Check.Soft.That(42).Is(42);
+            var ex = Check.Soft.SoftState.AggregateException;
             Assert.Null(ex);
         }
 
         [Fact]
         public async Task SoftAsserter_Clear_resets_failures()
         {
-            await Ambient.Assert.Soft.That(1).Is(2);
-            Ambient.Assert.Soft.Clear();
-            Assert.False(Ambient.Assert.Soft.HasFailures);
-            Assert.Equal(0, Ambient.Assert.Soft.ErrorCount);
+            await Check.Soft.That(1).Is(2);
+            Check.Soft.Clear();
+            Assert.False(Check.Soft.HasFailures);
+            Assert.Equal(0, Check.Soft.ErrorCount);
         }
 
         // Ambient Stateless Asserter tests
@@ -44,7 +45,7 @@ namespace AmbientXUnitTests
         public async Task Ambient_Hard_throws_on_assertion()
         {
             var msg = await TestHelpers.ShouldFailWithMessageAsync(async () =>
-                await Ambient.Assert.That(1).Is(2)
+                await Check.That(1).Is(2)
             );
             Assert.Contains("Assertion failed", msg);
         }
@@ -52,7 +53,7 @@ namespace AmbientXUnitTests
         [Fact]
         public async Task Ambient_Hard_passes_valid_assertion()
         {
-            await Ambient.Assert.That(1).Is(1);
+            await Check.That(1).Is(1);
             // Should pass
         }
     }

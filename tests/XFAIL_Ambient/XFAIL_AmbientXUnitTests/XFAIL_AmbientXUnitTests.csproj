@@ -20,6 +20,7 @@
   <ItemGroup>
 	<ProjectReference Include="..\..\..\src\Catchy\Catchy.csproj" />
 	<ProjectReference Include="..\..\..\src\Catchy.XUnit\Catchy.XUnit.csproj" />
+	<ProjectReference Include="..\..\CatchyTestHelpers\CatchyTestHelpers.csproj" />
   </ItemGroup>
 
 </Project>

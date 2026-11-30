@@ -1,6 +1,7 @@
 using Catchy.NUnit;
 using Catchy;
 using CatchyTestHelpers;
+using static Catchy.AmbientAlias;
 
 namespace AmbientNUnitTests
 {
@@ -10,11 +11,11 @@ namespace AmbientNUnitTests
         [Test]
         public async Task SoftAsserter_HardFlush_throws_aggregate()
         {
-            await Ambient.Assert.Soft.That(1).Is(2);
-            await Ambient.Assert.Soft.That("a").Is("b");
+            await Check.Soft.That(1).Is(2);
+            await Check.Soft.That("a").Is("b");
             try
             {
-                await Stateless.Assert.That(Ambient.Assert.Soft).HasNoErrors();
+                await Check.That(Check.Soft).HasNoErrors();
             }
             catch (AggregateAssertionException ex)
             {
@@ -25,18 +26,18 @@ namespace AmbientNUnitTests
         [Test]
         public async Task SoftAsserter_no_failures_TryFlush_does_not_throw()
         {
-            await Ambient.Assert.Soft.That(42).Is(42);
-            var ex = Ambient.Assert.Soft.SoftState.AggregateException;
+            await Check.Soft.That(42).Is(42);
+            var ex = Check.Soft.SoftState.AggregateException;
             Assert.That(ex, Is.Null);
         }
 
         [Test]
         public async Task SoftAsserter_Clear_resets_failures()
         {
-            await Ambient.Assert.Soft.That(1).Is(2);
-            Ambient.Assert.Soft.Clear();
-            Assert.That(Ambient.Assert.Soft.HasFailures, Is.False);
-            Assert.That(Ambient.Assert.Soft.ErrorCount, Is.EqualTo(0));
+            await Check.Soft.That(1).Is(2);
+            Check.Soft.Clear();
+            Assert.That(Check.Soft.HasFailures, Is.False);
+            Assert.That(Check.Soft.ErrorCount, Is.EqualTo(0));
         }
 
         // Ambient Stateless Asserter tests
@@ -44,7 +45,7 @@ namespace AmbientNUnitTests
         public async Task Ambient_Hard_throws_on_assertion()
         {
             var msg = await TestHelpers.ShouldFailWithMessageAsync(async () =>
-                await Ambient.Assert.That(1).Is(2)
+                await Check.That(1).Is(2)
             );
             Assert.That(msg, Does.Contain("Assertion failed"));
         }
@@ -52,7 +53,7 @@ namespace AmbientNUnitTests
         [Test]
         public async Task Ambient_Hard_passes_valid_assertion()
         {
-            await Ambient.Assert.That(1).Is(1);
+            await Check.That(1).Is(1);
             // Should pass
         }
 
@@ -61,8 +62,8 @@ namespace AmbientNUnitTests
         public async Task Ambient_Hard_same_instance_native_path()
         {
             // Get Stateless asserter via Ambient
-            var hard1 = Ambient.Assert;
-            var hard2 = Ambient.Assert;
+            var hard1 = Check;
+            var hard2 = Check;
 
             // Should be same instance (from TestExecutionContext.Properties)
             Assert.That(hard1, Is.SameAs(hard2));
@@ -72,8 +73,8 @@ namespace AmbientNUnitTests
         public async Task Ambient_Soft_same_instance_native_path()
         {
             // Get Soft asserter via Ambient
-            var soft1 = Ambient.Assert.Soft;
-            var soft2 = Ambient.Assert.Soft;
+            var soft1 = Check.Soft;
+            var soft2 = Check.Soft;
 
             // Should be same instance (from TestExecutionContext.Properties)
             Assert.That(soft1, Is.SameAs(soft2));
@@ -83,7 +84,7 @@ namespace AmbientNUnitTests
         public async Task Ambient_Hard_instance_not_shared_between_tests()
         {
             // Store reference to current test's Stateless asserter
-            var hardInThisTest = Ambient.Assert;
+            var hardInThisTest = Check;
             var testId = TestContext.CurrentContext.Test.ID;
 
             // Stateless asserter should be specific to this test
@@ -95,9 +96,9 @@ namespace AmbientNUnitTests
         [Test]
         public async Task Instance_Hard_asserter_wraps_failure_successfully()
         {
-            var hard = new StatefulAsserter();
+            var assert = new StatefulAsserter();
             var msg = await TestHelpers.ShouldFailWithMessageAsync(async () =>
-                await hard.That(1).Is(2)
+                await assert.That(1).Is(2)
             );
             Assert.That(msg, Does.Contain("Assertion failed"));
         }
@@ -105,30 +106,30 @@ namespace AmbientNUnitTests
         [Test]
         public async Task Instance_Hard_asserter_passes_valid_assertion()
         {
-            var hard = new StatefulAsserter();
-            await hard.That(42).Is(42);
+            var assert = new StatefulAsserter();
+            await assert.That(42).Is(42);
             // Should pass without throwing
         }
 
         [Test]
         public async Task Instance_Hard_asserter_multiple_assertions()
         {
-            var hard = new StatefulAsserter();
-            await hard.That(1).Is(1);
-            await hard.That("test").Is("test");
-            await hard.That(true).IsTrue();
+            var assert = new StatefulAsserter();
+            await assert.That(1).Is(1);
+            await assert.That("test").Is("test");
+            await assert.That(true).IsTrue();
             // All pass
         }
 
         [Test]
         public async Task Instance_Hard_asserter_first_failure_throws()
         {
-            var hard = new StatefulAsserter();
+            var assert = new StatefulAsserter();
             var msg = await TestHelpers.ShouldFailWithMessageAsync(async () =>
             {
-                await hard.That(1).Is(1);
-                await hard.That(2).Is(999); // This should throw
-                await hard.That(3).Is(3);   // Should not reach here
+                await assert.That(1).Is(1);
+                await assert.That(2).Is(999); // This should throw
+                await assert.That(3).Is(3);   // Should not reach here
             });
             Assert.That(msg, Does.Contain("2") & Does.Contain("999"));
         }
@@ -136,12 +137,12 @@ namespace AmbientNUnitTests
         [Test]
         public async Task Instance_Hard_asserter_isolated_from_ambient()
         {
-            var instance = new StatefulAsserter();
+            var assert = new StatefulAsserter();
 
-            // Instance Stateless should be independent from Ambient.Assert
-            var ambient = Ambient.Assert;
+            // Instance Stateless should be independent from Check
+            var ambient = Check;
 
-            Assert.That(instance, Is.Not.SameAs(ambient));
+            Assert.That(assert, Is.Not.SameAs(ambient));
         }
 
         [Test]
@@ -149,14 +150,14 @@ namespace AmbientNUnitTests
         {
             // This test verifies that instance asserter created here
             // doesn't affect other tests
-            var local = new StatefulAsserter();
+            var assert = new StatefulAsserter();
 
             // Do some assertions
-            await local.That(100).Is(100);
+            await assert.That(100).Is(100);
 
             // Create new instance in same test - should be different
             var local2 = new StatefulAsserter();
-            Assert.That(local, Is.Not.SameAs(local2));
+            Assert.That(assert, Is.Not.SameAs(local2));
         }
 
         // Soft asserter OnFlush hook tests

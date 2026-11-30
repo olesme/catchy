@@ -1,4 +1,5 @@
 using Catchy;
+using static Catchy.AmbientAlias;
 
 namespace AmbientTUnitTests
 {
@@ -13,8 +14,8 @@ namespace AmbientTUnitTests
         [MethodDataSource(nameof(Ids))]
         public async Task Ambient_asserter_stays_with_its_test_across_awaits(int id)
         {
-            var mine = Ambient.Assert;
-            await Ambient.Assert.Soft.That(id).Is(-id);
+            var mine = Check;
+            await Check.Soft.That(id).Is(-id);
 
             for (var i = 0; i < 5; i++)
             {
@@ -22,7 +23,7 @@ namespace AmbientTUnitTests
                 await Task.Yield();
             }
 
-            var now = Ambient.Assert;
+            var now = Check;
             await Assert.That(ReferenceEquals(mine, now)).IsTrue();
             await Assert.That(now.Soft.ErrorCount).IsEqualTo(1);
             await Assert.That(now.Soft.Errors[0].Message).Contains($"That({nameof(id)}).Is(-{nameof(id)})");

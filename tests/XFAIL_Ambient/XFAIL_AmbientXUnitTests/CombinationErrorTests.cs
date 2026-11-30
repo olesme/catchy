@@ -1,5 +1,6 @@
 using Catchy.XUnit;
 using Catchy;
+using static Catchy.AmbientAlias;
 
 namespace AmbientXUnitTests
 {
@@ -23,11 +24,11 @@ namespace AmbientXUnitTests
         public async Task XFAIL_SoftAccumulates_Multiple_Errors_FailsOnFlush()
         {
             // Accumulate three soft errors
-            await Ambient.Assert.Soft.That(1).Is(2);
-            await Ambient.Assert.Soft.That("a").Is("b");
-            await Ambient.Assert.Soft.That(true).Is(false);
+            await Check.Soft.That(1).Is(2);
+            await Check.Soft.That("a").Is("b");
+            await Check.Soft.That(true).Is(false);
 
-            Assert.Equal(3, Ambient.Assert.Soft.ErrorCount);
+            Assert.Equal(3, Check.Soft.ErrorCount);
             // DisposeAsync will flush and throw AggregateAssertionException with all 3 errors
         }
 
@@ -39,11 +40,11 @@ namespace AmbientXUnitTests
         public async Task XFAIL_Hard_Throws_But_Soft_Accumulates()
         {
             // Soft error
-            await Ambient.Assert.Soft.That(1).Is(2);
+            await Check.Soft.That(1).Is(2);
 
             // Hard should throw immediately without affecting soft
             await Assert.ThrowsAsync<AssertionException>(async () =>
-                await Ambient.Assert.That(3).Is(4)
+                await Check.That(3).Is(4)
             );
 
             // Soft still has its error; DisposeAsync will flush it
@@ -57,11 +58,11 @@ namespace AmbientXUnitTests
         public async Task XFAIL_Soft_Errors_Are_Instance_Specific()
         {
             // Add soft error to ambient
-            await Ambient.Assert.Soft.That(1).Is(2);
+            await Check.Soft.That(1).Is(2);
 
             // Verify it's there
-            Assert.True(Ambient.Assert.Soft.HasFailures);
-            Assert.Equal(1, Ambient.Assert.Soft.ErrorCount);
+            Assert.True(Check.Soft.HasFailures);
+            Assert.Equal(1, Check.Soft.ErrorCount);
             // DisposeAsync will flush it
         }
 
@@ -72,10 +73,10 @@ namespace AmbientXUnitTests
         [Fact]
         public async Task XFAIL_Callbacks_Fire_On_Soft_Failures()
         {
-            await Ambient.Assert.Soft.That(1).Is(2);
-            await Ambient.Assert.Soft.That(3).Is(4);
+            await Check.Soft.That(1).Is(2);
+            await Check.Soft.That(3).Is(4);
 
-            Assert.Equal(2, Ambient.Assert.Soft.ErrorCount);
+            Assert.Equal(2, Check.Soft.ErrorCount);
             // DisposeAsync will flush the 2 accumulated soft errors
         }
 
@@ -87,16 +88,16 @@ namespace AmbientXUnitTests
         public async Task XFAIL_Hard_Throw_Caught_But_Soft_Continues()
         {
             // Add soft errors
-            await Ambient.Assert.Soft.That(2).Is(999);
-            await Ambient.Assert.Soft.That(3).Is(999);
+            await Check.Soft.That(2).Is(999);
+            await Check.Soft.That(3).Is(999);
 
             // Throw hard (caught in test)
             await Assert.ThrowsAsync<AssertionException>(async () =>
-                await Ambient.Assert.That(5).Is(6)
+                await Check.That(5).Is(6)
             );
 
             // Soft errors are still there
-            Assert.True(Ambient.Assert.Soft.HasFailures);
+            Assert.True(Check.Soft.HasFailures);
             // DisposeAsync will auto-flush them
         }
 
@@ -107,15 +108,15 @@ namespace AmbientXUnitTests
         [Fact]
         public async Task XFAIL_Soft_State_Persists_Across_Access()
         {
-            var soft1 = Ambient.Assert.Soft;
+            var soft1 = Check.Soft;
             await soft1.That(1).Is(2);
 
-            var soft2 = Ambient.Assert.Soft;
+            var soft2 = Check.Soft;
             await soft2.That(3).Is(4);
 
-            // Same instance, same error count
+            // Same assert, same error count
             Assert.Same(soft1, soft2);
-            Assert.Equal(2, Ambient.Assert.Soft.ErrorCount);
+            Assert.Equal(2, Check.Soft.ErrorCount);
             // DisposeAsync will flush both
         }
 
@@ -126,7 +127,7 @@ namespace AmbientXUnitTests
         [Fact]
         public async Task XFAIL_Single_Soft_Error_Flush()
         {
-            await Ambient.Assert.Soft.That(42).Is(43);
+            await Check.Soft.That(42).Is(43);
             // DisposeAsync will flush this single error
         }
     }

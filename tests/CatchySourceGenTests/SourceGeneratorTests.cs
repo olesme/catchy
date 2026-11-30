@@ -403,13 +403,13 @@ namespace CatchySourceGenTests
         [Test]
         public async Task GeneratedAssertions_WorkWithSoftAssertions()
         {
-            var stateful = Asserter.NewStateful();
+            var assert = Asserter.NewStateful();
             var person = new TestPerson { Name = "John", Age = 30 };
 
-            await stateful.Soft.That(person).HasAge(31);
+            await assert.Soft.That(person).HasAge(31);
 
             var message = await TestHelpers.ShouldFailWithMessageAsync(async () =>
-                await Check.That(stateful.Soft).HasNoErrors());
+                await Check.That(assert.Soft).HasNoErrors());
 
             await Check.That(message).Contains("Expected");
             await Check.That(message).Contains("HasAge");
@@ -421,7 +421,7 @@ namespace CatchySourceGenTests
         public async Task GeneratedAssertions_WorkWithExecutionWrappers_AndTrailingModifiers()
         {
             var hookCount = 0;
-            var stateful = Asserter.NewStateful(s =>
+            var assert = Asserter.NewStateful(s =>
             {
                 s.OnExecution.Add(async (_, next) =>
                 {
@@ -432,7 +432,7 @@ namespace CatchySourceGenTests
 
             var person = new TestPerson { Name = "John", Age = 30 };
 
-            await stateful.That(person)
+            await assert.That(person)
                 .HasName("John")
                 .And()
                 .HasAgeGreaterThan(20)
