@@ -14,7 +14,7 @@ namespace AmbientXUnitTests
     /// - For soft errors, verify state, then let DisposeAsync auto-flush and fail
     /// - All these tests MUST fail when run by the test runner
     /// </summary>
-    public class CombinationErrorTests : CatchyTestBase
+    public class CombinationErrorTests : AmbientTestBase
     {
         /// <summary>
         /// XFAIL: Soft accumulates multiple errors in state

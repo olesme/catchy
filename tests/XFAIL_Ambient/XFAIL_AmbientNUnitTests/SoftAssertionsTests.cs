@@ -6,7 +6,7 @@ using static CatchyTestHelpers.Entries;
 namespace AmbientNUnitTests
 {
     [TestFixture]
-    public class SoftAssertionTests : AmbientNUnitBase
+    public class SoftAssertionTests : AmbientTestBase
     {
         [Test]
         public async Task XFAIL_SoftAsserter_collects_failures_without_throwing()

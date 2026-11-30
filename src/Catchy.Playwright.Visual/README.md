@@ -19,7 +19,7 @@ using Catchy.Playwright;
 using Catchy.Playwright.Visual;
 using static Catchy.Ambient;
 
-public class DashboardVisualTests : CatchyTestBase
+public class DashboardVisualTests : AmbientTestBase
 {
     [Fact]
     public async Task Dashboard_matches_baseline()

@@ -17,7 +17,7 @@ using Catchy;
 using Catchy.Playwright;
 using static Catchy.Ambient;
 
-public class LoginTests : CatchyTestBase  // or your framework base
+public class LoginTests : AmbientTestBase  // or your framework base
 {
     [Fact]
     public async Task Login_page_loads()

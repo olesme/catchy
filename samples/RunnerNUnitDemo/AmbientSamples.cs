@@ -10,7 +10,7 @@ namespace RunnerNUnitDemo;
 /// Real-world NUnit examples with Catchy assertions.
 /// Demonstrates practical validation with automatic cleanup.
 /// </summary>
-public sealed class AmbientSamples : AmbientNUnitBase
+public sealed class AmbientSamples : AmbientTestBase
 {
     [Test]
     public async Task Customer_data_comprehensive_validation()

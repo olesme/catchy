@@ -7,7 +7,7 @@ namespace AmbientXUnitTests
     // xUnit runs the tests of one class one after another and different classes in parallel, so the same
     // theory is inherited by eight classes. Each case records one soft failure of its own, yields across
     // awaits, and then checks that the ambient asserter is still the same one and holds only that failure.
-    public abstract class ParallelIsolationTests : CatchyTestBase
+    public abstract class ParallelIsolationTests : AmbientTestBase
     {
         public static TheoryData<int> Ids() => new(Enumerable.Range(1, 5));
 

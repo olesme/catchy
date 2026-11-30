@@ -12,7 +12,7 @@ namespace AmbientNUnitTests
     /// Ensures that different asserter modes don't interfere with each other and settings are isolated.
     /// </summary>
     [TestFixture]
-    public class CombinationTests : AmbientNUnitBase
+    public class CombinationTests : AmbientTestBase
     {
         /// <summary>
         /// Test: Stateless hard + Stateful hard + Soft in single test

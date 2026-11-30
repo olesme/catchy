@@ -18,7 +18,7 @@ TUnit uses global hooks — no base class required. Add `Catchy.TUnit` and the h
 
 ```csharp
 using Catchy;
-using static Catchy.Ambient;
+using static Catchy.AmbientAlias;  // Check: the ambient Assert, named so it doesn't clash with TUnit's Assert
 
 public class OrderTests
 {
@@ -28,16 +28,16 @@ public class OrderTests
         var order = GetOrder();
 
         // Hard — throws immediately on failure
-        await Assert.That(order.Id).IsGreaterThan(0);
+        await Check.That(order.Id).IsGreaterThan(0);
 
         // Soft — accumulates, flushed automatically at end of test
-        await Assert.Soft.That(order.Total).IsGreaterThan(0m);
-        await Assert.Soft.That(order.Status).IsNotEmpty();
+        await Check.Soft.That(order.Total).IsGreaterThan(0m);
+        await Check.Soft.That(order.Status).IsNotEmpty();
     }
 }
 ```
 
-`CatchyHooks` registers before/after-test hooks globally, and soft failures are flushed after each test. The ambient
+`AmbientHooks` registers before/after-test hooks globally, and soft failures are flushed after each test. The ambient
 asserter belongs to the test (it is kept in the test's `TestContext`), so parallel tests and code after an `await` on
 another thread always see their own.
 

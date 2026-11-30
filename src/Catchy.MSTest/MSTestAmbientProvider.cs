@@ -6,7 +6,7 @@ namespace Catchy.MSTest
     /// MSTest provider with native TestContext.Properties storage (preferred) and AsyncLocal fallback.
     /// Manages single StatefulAsserter instance per test scope.
     /// </summary>
-    public sealed class MsTestStatefulAsserterProvider : IAmbientAsserterProvider
+    public sealed class MSTestAmbientProvider : IAmbientAsserterProvider
     {
         private static readonly AsyncLocal<Microsoft.VisualStudio.TestTools.UnitTesting.TestContext?> CurrentTestContext = new();
         private const string StatefulAsserterKey = "__Catchy_StatefulAsserter__";
@@ -71,7 +71,7 @@ namespace Catchy.MSTest
 
         public static void Register()
         {
-            var provider = new MsTestStatefulAsserterProvider();
+            var provider = new MSTestAmbientProvider();
             AmbientAsserterSource.Stateful.Register(provider);
         }
     }

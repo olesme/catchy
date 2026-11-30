@@ -10,7 +10,7 @@ namespace RunnerMSTestDemo;
 /// Uses Check alias to avoid conflict with MSTest.Assert.
 /// </summary>
 [TestClass]
-public sealed class AmbientSamples : AmbientMSTestBase
+public sealed class AmbientSamples : AmbientTestBase
 {
     [TestMethod]
     public async Task Product_inventory_comprehensive_check()

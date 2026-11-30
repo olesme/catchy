@@ -9,7 +9,7 @@ namespace RunnerXUnitDemo;
 /// Real-world xUnit test examples demonstrating Catchy fluent assertions.
 /// Shows practical validation scenarios with automatic ambient lifecycle.
 /// </summary>
-public sealed class AmbientSamples : CatchyTestBase
+public sealed class AmbientSamples : AmbientTestBase
 {
     [Fact]
     public async Task User_registration_validates_all_required_fields()

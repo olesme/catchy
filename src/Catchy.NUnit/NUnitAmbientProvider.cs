@@ -8,7 +8,7 @@ namespace Catchy.NUnit
     /// NUnit provider with native TestContext.Properties storage (preferred) and AsyncLocal fallback.
     /// Manages single StatefulAsserter instance per test scope.
     /// </summary>
-    public sealed class NUnitSoftAsserterProvider : IAmbientAsserterProvider
+    public sealed class NUnitAmbientProvider : IAmbientAsserterProvider
     {
         private const string StatefulAsserterKey = "__Catchy_StatefulAsserter__";
 
@@ -52,7 +52,7 @@ namespace Catchy.NUnit
 
         public static void Register()
         {
-            var provider = new NUnitSoftAsserterProvider();
+            var provider = new NUnitAmbientProvider();
             AmbientAsserterSource.Stateful.Register(provider);
         }
     }

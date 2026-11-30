@@ -6,11 +6,11 @@ namespace Catchy.XUnit
     /// <summary>
     /// Base class providing per-test soft assertion lifecycle.
     /// </summary>
-    public abstract class CatchyTestBase : IAsyncLifetime
+    public abstract class AmbientTestBase : IAsyncLifetime
     {
-        static CatchyTestBase()
+        static AmbientTestBase()
         {
-            XUnitStatefulAsserterProvider.Register();
+            XUnitAmbientProvider.Register();
         }
 
         public virtual ValueTask InitializeAsync()

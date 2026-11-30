@@ -17,7 +17,7 @@ namespace AmbientMSTestTests
     /// - All these tests MUST fail when run by the test runner
     /// </summary>
     [TestClass]
-    public class CombinationErrorTests : AmbientMSTestBase
+    public class CombinationErrorTests : AmbientTestBase
     {
         /// <summary>
         /// XFAIL: Soft accumulates multiple errors in state

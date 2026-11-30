@@ -3,11 +3,11 @@ using Xunit;
 
 namespace Catchy.XUnit
 {
-    public class CatchyFixture : IAsyncLifetime
+    public class AmbientFixture : IAsyncLifetime
     {
         public ValueTask InitializeAsync()
         {
-            XUnitStatefulAsserterProvider.Register();
+            XUnitAmbientProvider.Register();
             return ValueTask.CompletedTask;
         }
 

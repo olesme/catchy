@@ -8,7 +8,7 @@ namespace AmbientNUnitTests
     // checks that the ambient asserter is still the same one and holds only that failure.
     [TestFixture]
     [Parallelizable(ParallelScope.All)]
-    public class ParallelIsolationTests : AmbientNUnitBase
+    public class ParallelIsolationTests : AmbientTestBase
     {
         public static IEnumerable<int> Ids() => Enumerable.Range(1, 40);
 

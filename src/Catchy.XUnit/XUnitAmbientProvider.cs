@@ -2,7 +2,7 @@ using System.Threading;
 
 namespace Catchy.XUnit
 {
-    public sealed class XUnitStatefulAsserterProvider : IAmbientAsserterProvider
+    public sealed class XUnitAmbientProvider : IAmbientAsserterProvider
     {
         private readonly AsyncLocal<StatefulAsserter?> _stateful = new();
 
@@ -12,7 +12,7 @@ namespace Catchy.XUnit
 
         public static void Register()
         {
-            var provider = new XUnitStatefulAsserterProvider();
+            var provider = new XUnitAmbientProvider();
             AmbientAsserterSource.Stateful.Register(provider);
         }
     }

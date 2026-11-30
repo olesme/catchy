@@ -7,7 +7,7 @@ namespace Catchy.TUnit
     /// Global TUnit hooks for Catchy ambient assertions.
     /// These hooks are automatically discovered and executed by TUnit for all tests.
     /// </summary>
-    public sealed class CatchyHooks
+    public sealed class AmbientHooks
     {
         [BeforeEvery(Test, Order = int.MinValue)]
         public static void Before()

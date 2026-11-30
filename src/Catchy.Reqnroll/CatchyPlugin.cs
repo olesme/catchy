@@ -24,7 +24,7 @@ namespace Catchy.ReqnrollPlugin
                     args.ReqnrollConfiguration.AdditionalStepAssemblies.Add(assemblyName);
             };
 
-            events.CustomizeGlobalDependencies += (_, _) => ReqnrollAsserterProvider.EnsureRegistered();
+            events.CustomizeGlobalDependencies += (_, _) => ReqnrollAmbientProvider.EnsureRegistered();
 
             events.CustomizeScenarioDependencies += (_, args) =>
             {
@@ -39,7 +39,7 @@ namespace Catchy.ReqnrollPlugin
 #endif
                 })]);
                 args.ObjectContainer.RegisterInstanceAs(statefulAsserter);
-                ReqnrollAsserterProvider.SetStateful(statefulAsserter);
+                ReqnrollAmbientProvider.SetStateful(statefulAsserter);
             };
         }
     }

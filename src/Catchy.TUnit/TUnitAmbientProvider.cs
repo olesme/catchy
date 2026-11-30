@@ -9,7 +9,7 @@ namespace Catchy.TUnit
     /// The test's hooks and body, and every thread they continue on after an await, see the same asserter.
     /// Code that runs outside a test (assembly or class hooks) gets an asserter scoped to its async flow.
     /// </summary>
-    public sealed class TUnitScopeProvider : IAmbientAsserterProvider
+    public sealed class TUnitAmbientProvider : IAmbientAsserterProvider
     {
         private const string StateBagKey = "Catchy.StatefulAsserter";
 
@@ -44,7 +44,7 @@ namespace Catchy.TUnit
         [System.Runtime.CompilerServices.ModuleInitializer]
         public static void Register()
         {
-            var provider = new TUnitScopeProvider();
+            var provider = new TUnitAmbientProvider();
             AmbientAsserterSource.Stateful.Register(provider);
         }
     }

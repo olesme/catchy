@@ -2,16 +2,16 @@ using System.Threading;
 
 namespace Catchy.ReqnrollPlugin
 {
-    public sealed class ReqnrollAsserterProvider : IAmbientAsserterProvider
+    public sealed class ReqnrollAmbientProvider : IAmbientAsserterProvider
     {
         private readonly AsyncLocal<StatefulAsserter?> _stateful = new();
 
-        private static ReqnrollAsserterProvider? _instance;
+        private static ReqnrollAmbientProvider? _instance;
 
         public static void EnsureRegistered()
         {
             if (_instance != null) return;
-            _instance = new ReqnrollAsserterProvider();
+            _instance = new ReqnrollAmbientProvider();
             AmbientAsserterSource.Stateful.Register(_instance);
         }
 

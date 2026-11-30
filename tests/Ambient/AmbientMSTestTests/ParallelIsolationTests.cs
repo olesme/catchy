@@ -11,7 +11,7 @@ namespace AmbientMSTestTests
     // The same data-driven test is inherited by eight classes so the cases run in parallel. Each case records one
     // soft failure of its own, yields across awaits, and then checks that the ambient asserter is still the same
     // one and holds only that failure.
-    public abstract class ParallelIsolationTests : AmbientMSTestBase
+    public abstract class ParallelIsolationTests : AmbientTestBase
     {
         protected abstract int Offset { get; }
 

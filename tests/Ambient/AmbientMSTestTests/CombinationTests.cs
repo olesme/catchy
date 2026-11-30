@@ -12,7 +12,7 @@ namespace AmbientMSTestTests
     /// </summary>
     [TestClass]
     [DoNotParallelize]
-    public class CombinationTests : AmbientMSTestBase
+    public class CombinationTests : AmbientTestBase
     {
         /// <summary>
         /// Test: Stateless hard + Stateful hard + Soft in single test

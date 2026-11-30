@@ -11,7 +11,7 @@ namespace AmbientXUnitTests
     /// Tests for combinations of Stateless assert, Stateful assert, and Soft assertions.
     /// Ensures that different asserter modes don't interfere with each other and settings are isolated.
     /// </summary>
-    public class CombinationTests : CatchyTestBase
+    public class CombinationTests : AmbientTestBase
     {
         /// <summary>
         /// Test: Stateless hard + Stateful hard + Soft in single test

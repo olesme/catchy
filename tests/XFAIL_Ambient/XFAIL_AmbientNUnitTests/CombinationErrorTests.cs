@@ -16,7 +16,7 @@ namespace AmbientNUnitTests
     /// - All these tests MUST fail when run by the test runner
     /// </summary>
     [TestFixture]
-    public class CombinationErrorTests : AmbientNUnitBase
+    public class CombinationErrorTests : AmbientTestBase
     {
         /// <summary>
         /// XFAIL: Soft accumulates multiple errors in state

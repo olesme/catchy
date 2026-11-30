@@ -7,7 +7,7 @@ namespace AmbientMSTestTests
 {
     [TestClass]
     [DoNotParallelize]
-    public class SoftAssertionsTests : AmbientMSTestBase
+    public class SoftAssertionsTests : AmbientTestBase
     {
         [TestMethod]
         public async Task SoftAsserter_HardFlush_throws_aggregate()

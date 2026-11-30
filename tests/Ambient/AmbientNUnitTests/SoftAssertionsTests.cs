@@ -6,7 +6,7 @@ using static Catchy.AmbientAlias;
 namespace AmbientNUnitTests
 {
     [TestFixture]
-    public class SoftAssertionTests : AmbientNUnitBase
+    public class SoftAssertionTests : AmbientTestBase
     {
         [Test]
         public async Task SoftAsserter_HardFlush_throws_aggregate()

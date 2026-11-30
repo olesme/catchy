@@ -14,14 +14,14 @@ This package keeps an ambient asserter per test for you. Without it, an `Assert`
 
 ## Setup
 
-Derive your test class from `CatchyTestBase`:
+Derive your test class from `AmbientTestBase`:
 
 ```csharp
 using Catchy;
 using Catchy.XUnit;
-using static Catchy.Ambient;
+using static Catchy.AmbientAlias;  // Check: the ambient Assert, named so it doesn't clash with xUnit's Assert
 
-public class OrderTests : CatchyTestBase
+public class OrderTests : AmbientTestBase
 {
     [Fact]
     public async Task Order_is_valid()
@@ -29,28 +29,16 @@ public class OrderTests : CatchyTestBase
         var order = GetOrder();
 
         // Hard — throws immediately on failure
-        await Assert.That(order.Id).IsGreaterThan(0);
+        await Check.That(order.Id).IsGreaterThan(0);
 
         // Soft — accumulates, flushed automatically at end of test
-        await Assert.Soft.That(order.Total).IsGreaterThan(0m);
-        await Assert.Soft.That(order.Status).IsNotEmpty();
+        await Check.Soft.That(order.Total).IsGreaterThan(0m);
+        await Check.Soft.That(order.Status).IsNotEmpty();
     }
 }
 ```
 
-`CatchyTestBase` uses `AsyncLocal` scope and flushes accumulated soft failures in `DisposeAsync`. No extra configuration needed.
-
-## Conflict-free alias
-
-xUnit ships its own `Assert`. Use the built-in alias when both are in scope:
-
-```csharp
-using static Catchy.StatelessAlias;  // Check instead of Assert
-using static Catchy.AmbientAlias;    // Check.Soft instead of Assert.Soft
-
-await Check.That(order.Id).IsGreaterThan(0);
-await Check.Soft.That(order.Total).IsGreaterThan(0m);
-```
+`AmbientTestBase` uses `AsyncLocal` scope and flushes accumulated soft failures in `DisposeAsync`. No extra configuration needed.
 
 > **Pre-1.0 — API will change.**
 > [Full docs](https://github.com/olesme/catchy) · [Usage guide](https://github.com/olesme/catchy/blob/main/docs/USAGE_GUIDE.md)

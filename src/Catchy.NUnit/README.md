@@ -14,15 +14,15 @@ This package keeps an ambient asserter per test for you. Without it, an `Assert`
 
 ## Setup
 
-Derive your test class from `AmbientNUnitBase`:
+Derive your test class from `AmbientTestBase`:
 
 ```csharp
 using Catchy;
 using Catchy.NUnit;
-using static Catchy.Ambient;
+using static Catchy.AmbientAlias;  // Check: the ambient Assert, named so it doesn't clash with NUnit's Assert
 
 [TestFixture]
-public class OrderTests : AmbientNUnitBase
+public class OrderTests : AmbientTestBase
 {
     [Test]
     public async Task Order_is_valid()
@@ -30,28 +30,24 @@ public class OrderTests : AmbientNUnitBase
         var order = GetOrder();
 
         // Hard — throws immediately on failure
-        await Assert.That(order.Id).IsGreaterThan(0);
+        await Check.That(order.Id).IsGreaterThan(0);
 
         // Soft — accumulates, flushed automatically at end of test
-        await Assert.Soft.That(order.Total).IsGreaterThan(0m);
-        await Assert.Soft.That(order.Status).IsNotEmpty();
+        await Check.Soft.That(order.Total).IsGreaterThan(0m);
+        await Check.Soft.That(order.Status).IsNotEmpty();
     }
 }
 ```
 
-`AmbientNUnitBase` sets up the ambient provider and flushes accumulated soft failures in teardown. No extra configuration needed.
+`AmbientTestBase` sets up the ambient provider and flushes accumulated soft failures in teardown. No extra configuration needed.
 
-## Conflict-free alias
-
-NUnit ships its own `Assert`. Use the built-in alias when both are in scope:
+## Without a base class
 
 ```csharp
-using static Catchy.StatelessAlias;  // Check instead of Assert
-using static Catchy.AmbientAlias;    // Check.Soft instead of Assert.Soft
-
-await Check.That(order.Id).IsGreaterThan(0);
-await Check.Soft.That(order.Total).IsGreaterThan(0m);
+[assembly: Catchy.NUnit.AmbientAssertions]   // or [AmbientAssertions] on a fixture
 ```
+
+Every test then gets its own ambient asserter, flushed after the test, as with `AmbientTestBase`.
 
 > **Pre-1.0 — API will change.**
 > [Full docs](https://github.com/olesme/catchy) · [Usage guide](https://github.com/olesme/catchy/blob/main/docs/USAGE_GUIDE.md)

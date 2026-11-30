@@ -307,10 +307,10 @@ verify.Revert(cp);
 
 Auto-flush patterns are typically provided by integration packages/hooks:
 
-- xUnit: `CatchyTestBase.DisposeAsync()` flushes soft state.
-- NUnit: `AmbientNUnitBase` tear-down flushes soft state.
-- MSTest: `AmbientMSTestBase` cleanup flushes soft state.
-- TUnit: `CatchyHooks.After` flushes soft state.
+- xUnit: `AmbientTestBase.DisposeAsync()` flushes soft state.
+- NUnit: `AmbientTestBase` tear-down, or `[assembly: AmbientAssertions]` without a base class, flushes soft state.
+- MSTest: `AmbientTestBase` cleanup flushes soft state.
+- TUnit: `AmbientHooks.After` flushes soft state.
 - Reqnroll: a flush step generated after the last step of each scenario fails it with the aggregated soft failures.
 
 ## Stateful Asserter: hooks, wrappers, logging/reporting/screenshot flows
@@ -585,10 +585,10 @@ scenario container, flushed as the scenario's last step.
 
 The runner packages keep the asserter for you behind `using static Catchy.Ambient` / `Catchy.AmbientSoft`:
 
-- `Catchy.XUnit` (provider + `CatchyTestBase` / `CatchyFixture`)
-- `Catchy.NUnit` (provider + `AmbientNUnitBase`)
-- `Catchy.MSTest` (provider + `AmbientMSTestBase`)
-- `Catchy.TUnit` (provider + global hooks `CatchyHooks`)
+- `Catchy.XUnit` (provider + `AmbientTestBase` / `AmbientFixture`)
+- `Catchy.NUnit` (provider + `AmbientTestBase`, or `[assembly: AmbientAssertions]` without a base class)
+- `Catchy.MSTest` (provider + `AmbientTestBase`)
+- `Catchy.TUnit` (provider + global hooks `AmbientHooks`)
 - `Catchy.ReqnrollPlugin` (runtime + generator plugin: provider, the asserter in the scenario container, and the
   generated end-of-scenario flush step)
 

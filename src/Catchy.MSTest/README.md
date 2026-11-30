@@ -14,15 +14,15 @@ This package keeps an ambient asserter per test for you. Without it, an `Assert`
 
 ## Setup
 
-Derive your test class from `AmbientMSTestBase`:
+Derive your test class from `AmbientTestBase`:
 
 ```csharp
 using Catchy;
 using Catchy.MSTest;
-using static Catchy.Ambient;
+using static Catchy.AmbientAlias;  // Check: the ambient Assert, named so it doesn't clash with MSTest's Assert
 
 [TestClass]
-public class OrderTests : AmbientMSTestBase
+public class OrderTests : AmbientTestBase
 {
     [TestMethod]
     public async Task Order_is_valid()
@@ -30,28 +30,16 @@ public class OrderTests : AmbientMSTestBase
         var order = GetOrder();
 
         // Hard — throws immediately on failure
-        await Assert.That(order.Id).IsGreaterThan(0);
+        await Check.That(order.Id).IsGreaterThan(0);
 
         // Soft — accumulates, flushed automatically at end of test
-        await Assert.Soft.That(order.Total).IsGreaterThan(0m);
-        await Assert.Soft.That(order.Status).IsNotEmpty();
+        await Check.Soft.That(order.Total).IsGreaterThan(0m);
+        await Check.Soft.That(order.Status).IsNotEmpty();
     }
 }
 ```
 
-`AmbientMSTestBase` uses `TestContext.Properties` for scope and flushes accumulated soft failures in cleanup. No extra configuration needed.
-
-## Conflict-free alias
-
-MSTest ships its own `Assert`. Use the built-in alias when both are in scope:
-
-```csharp
-using static Catchy.StatelessAlias;  // Check instead of Assert
-using static Catchy.AmbientAlias;    // Check.Soft instead of Assert.Soft
-
-await Check.That(order.Id).IsGreaterThan(0);
-await Check.Soft.That(order.Total).IsGreaterThan(0m);
-```
+`AmbientTestBase` uses `TestContext.Properties` for scope and flushes accumulated soft failures in cleanup. No extra configuration needed.
 
 > **Pre-1.0 — API will change.**
 > [Full docs](https://github.com/olesme/catchy) · [Usage guide](https://github.com/olesme/catchy/blob/main/docs/USAGE_GUIDE.md)

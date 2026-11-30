@@ -9,7 +9,7 @@ namespace PlaywrightAbstractionsDemo.Support;
 // Base class for tests that want each assertion result visible in the Playwright trace.
 //
 // Setup order per test (TUnit runs [BeforeEvery] before [Before]):
-//   1. CatchyHooks.[BeforeEvery(Test), Order=MinValue]  — creates the per-test ambient asserter
+//   1. AmbientHooks.[BeforeEvery(Test), Order=MinValue]  — creates the per-test ambient asserter
 //   2. TracingTestBase.[Before(Test)]                   — opens context, starts tracing,
 //                                                         wires OnAssertion → IBrowserContext
 //
