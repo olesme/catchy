@@ -2,101 +2,34 @@ using OpenQA.Selenium;
 
 namespace Catchy.Sdk
 {
-    /// <summary>Slots the Selenium assertions keep on the pipeline.</summary>
-    public static class SeleniumSlots
-    {
-        /// <summary>How long waiting checks poll before they fail; 5 seconds when not set.</summary>
-        public static readonly SlotKey<TimeSpan?> Timeout = new();
-    }
-
     /// <summary>
-    /// Selenium has no built-in waiting in its assertions, so these checks poll: the condition is read every 50 ms until
-    /// it holds or the timeout passes. Exceptions while reading (a stale or missing element) count as "not yet" and are
-    /// reported to <see cref="AssertionSettings.OnInterimError"/>; the last one is part of the failure message.
+    /// The Selenium part of the waiting checks; the polling itself is <see cref="Polling"/>. Each read is a separate
+    /// request to the browser, and an element can go stale or be missing between two of them, so WebDriver errors mean
+    /// "not yet" and the next poll reads again.
     /// </summary>
     public static class SeleniumChecks
     {
-        public static readonly TimeSpan DefaultTimeout = TimeSpan.FromSeconds(5);
-        private static readonly TimeSpan Interval = TimeSpan.FromMilliseconds(50);
+        /// <summary>WebDriver errors (a stale or missing element) are retried by the next poll.</summary>
+        public static bool IsTransient(Exception ex) => ex is WebDriverException;
 
-        public static TimeSpan GetTimeout(AssertionPipeline pipeline)
-            => pipeline.Slots.TryGet(SeleniumSlots.Timeout, out TimeSpan? timeout) && timeout is { } t ? t : DefaultTimeout;
-
-        /// <summary>
-        /// A check that polls <paramref name="read"/> until <paramref name="holds"/> accepts what it returns.
-        /// <paramref name="describe"/> builds the failure from the last value read (default when none was read).
-        /// </summary>
+        /// <summary>A waiting check over a value read from the browser.</summary>
         public static CheckOperation Poll<T>(Func<T> read, Func<T, bool> holds, Func<T?, string> describe,
             AssertionPipeline pipeline, bool isSkipped)
-        {
-            T? last = default;
-            Exception? lastError = null;
-            var timeout = TimeSpan.Zero;
-
-            return CheckOperation.Async(
-                async () =>
-                {
-                    timeout = GetTimeout(pipeline);
-                    var deadline = DateTime.UtcNow + timeout;
-                    while (true)
-                    {
-                        try
-                        {
-                            last = read();
-                            lastError = null;
-                            if (holds(last)) return true;
-                        }
-                        catch (WebDriverException ex)
-                        {
-                            lastError = ex;
-                            await ReportInterimAsync(ex, pipeline).ConfigureAwait(false);
-                        }
-
-                        var remaining = deadline - DateTime.UtcNow;
-                        if (remaining <= TimeSpan.Zero) return false;
-                        await Task.Delay(remaining < Interval ? remaining : Interval).ConfigureAwait(false);
-                    }
-                },
-                () => describe(last) + Within(timeout) + (lastError is null ? "" : $" (last error: {lastError.GetType().Name}: {FirstLine(lastError.Message)})"),
-                isSkipped);
-        }
+            => Polling.Check(read, holds, describe, pipeline, isSkipped, IsTransient);
 
         /// <summary>
-        /// Finds the element for <paramref name="by"/>, waiting up to the pipeline's timeout for it to appear. Throws
-        /// <see cref="NoSuchElementException"/> when none does; read while a check runs, the pipeline reports that as the
-        /// check's failure.
+        /// Finds the element for <paramref name="by"/>, waiting for it to appear; throws <see cref="NoSuchElementException"/>
+        /// when none does within the timeout.
         /// </summary>
         public static IWebElement FindWithin(ISearchContext context, By by, AssertionPipeline pipeline)
         {
-            var timeout = GetTimeout(pipeline);
-            var deadline = DateTime.UtcNow + timeout;
-            while (true)
+            try
             {
-                try { return context.FindElement(by); }
-                catch (NoSuchElementException) when (DateTime.UtcNow < deadline) { }
-                catch (NoSuchElementException ex)
-                {
-                    throw new NoSuchElementException($"No element found for {by}{Within(timeout)}", ex);
-                }
-                Thread.Sleep(Interval);
+                return Polling.Until(() => context.FindElement(by), pipeline, ex => ex is NoSuchElementException);
             }
-        }
-
-        private static string Within(TimeSpan timeout)
-            => timeout > TimeSpan.Zero ? $" within {timeout.TotalMilliseconds:0} ms" : "";
-
-        private static string FirstLine(string message)
-        {
-            var end = message.IndexOfAny(['\r', '\n']);
-            return end < 0 ? message : message.Substring(0, end);
-        }
-
-        private static async Task ReportInterimAsync(Exception ex, AssertionPipeline pipeline)
-        {
-            foreach (var callback in pipeline.Settings.OnInterimError)
+            catch (NoSuchElementException ex)
             {
-                try { await callback(ex, pipeline).ConfigureAwait(false); }
-                catch { /* a failing diagnostics callback must not change the check's outcome */ }
+                throw new NoSuchElementException($"No element found for {by}{Polling.Within(Polling.GetTimeout(pipeline))}", ex);
             }
         }
     }

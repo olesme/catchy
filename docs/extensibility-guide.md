@@ -117,6 +117,28 @@ public static ValueAssertions<Order> IsPersisted(this ValueAssertions<Order> a, 
 }
 ```
 
+### Waiting assertions
+
+For a value that changes outside the test (a page, a queue, a file), `Polling.Check` reads it, checks it and reads again
+every `DefaultPollingInterval` until the condition holds or the timeout passes (`DefaultPollingTimeout`, or the chain's
+`PollingSlots.Timeout`). `retryOn` names the exceptions that mean "not yet"; they go to `OnInterimError`, and the
+failure shows the last value read and the last such error:
+
+```csharp
+public static ValueAssertions<Inbox> HasUnread(this ValueAssertions<Inbox> a, int expected)
+{
+    a.Link("HasUnread", expected.ToString());
+    return a.Op(x => Polling.Check(
+        read:     () => x.GetValue().ReadUnread(),
+        holds:    n => n == expected,
+        describe: n => $"Expected {expected} unread, but there were {n}",
+        x.GetPipeline(), x.IsSkipped(),
+        retryOn:  ex => ex is TimeoutException));
+}
+```
+
+`Polling.Until` waits for a value a chain continues from, for example an element that has to appear first.
+
 ---
 
 ## 2. Delegating to an existing assertion

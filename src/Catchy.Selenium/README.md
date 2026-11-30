@@ -24,7 +24,7 @@ await Assert.That(element).HasAttribute("aria-busy", "false").And().HasClass("re
 await Assert.ThatEachOf(driver.FindElements(By.CssSelector(".item"))).IsVisible();
 ```
 
-Checks wait. Each one polls until it holds or the timeout passes, 5 seconds by default:
+Checks wait. Each one polls until it holds or the timeout passes, the asserter's `DefaultPollingTimeout` (5 seconds) unless the chain sets one:
 
 ```csharp
 await Assert.That(driver).WithTimeout(TimeSpan.FromSeconds(10)).Element(By.Id("toast")).HasText("Saved");

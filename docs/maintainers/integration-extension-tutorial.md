@@ -28,9 +28,15 @@ Project references in repo development:
 
 - `ProjectReference` to `src/Catchy/Catchy.csproj`
 - a `ProjectReference` to `src/Catchy.SourceGenerator` as a private analyzer (`OutputItemType="Analyzer"`,
-  `ReferenceOutputAssembly="false"`, `PrivateAssets="all"`) only when the package uses generation, for example the quantified
-  entries generated from an entry that starts a nullable chain (`That(IFrame?)` in `Catchy.Playwright`); the package
-  does not depend on `Catchy.SourceGenerator`
+  `ReferenceOutputAssembly="false"`, `PrivateAssets="all"`) when the package relies on what the generator emits for
+  any project, as a user's project would (`Catchy.Playwright`: the quantified entries over `IFrame`); the package does
+  not depend on `Catchy.SourceGenerator`
+
+An integration is what a user could write for the same library: assertions on the SDK (`Link`, `Op`, `For`,
+`Polling`) and the generator's existing attributes and conventions, without engines of its own for general concerns.
+When the package needs something general that core lacks, it goes into core first, for the package and for users.
+A mechanism of the library itself stays the library's: Playwright's `Expect` waits inside the browser and is used as
+it is, while Selenium, where every read is a separate request, waits with `Polling`.
 
 NuGet consumer behavior should follow the explicit model:
 `Catchy` for precompiled integration/core APIs,

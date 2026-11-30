@@ -20,11 +20,11 @@ namespace Catchy
 
     public static class SeleniumDriverAssertionsExtensions
     {
-        /// <summary>Sets how long the waiting checks after it poll before they fail (5 seconds by default).</summary>
+        /// <summary>Sets how long the waiting checks after it poll before they fail (<see cref="AssertionSettings.DefaultPollingTimeout"/> by default, 5 seconds).</summary>
         public static ValueAssertions<IWebDriver> WithTimeout(this ValueAssertions<IWebDriver> a, TimeSpan timeout,
             [CallerArgumentExpression(nameof(timeout))] string? expr = null)
         {
-            a.GetPipeline().Slots.Set(SeleniumSlots.Timeout, timeout);
+            a.GetPipeline().Slots.Set(PollingSlots.Timeout, timeout);
             a.Link("WithTimeout", expr);
             return a;
         }

@@ -19,16 +19,16 @@ namespace Catchy
     }
 
     /// <summary>
-    /// Element checks wait: each polls the element until the condition holds or the timeout (5 seconds, see
+    /// Element checks wait: each polls the element until the condition holds or the timeout (the settings' default, see
     /// <see cref="WithTimeout"/>) passes, so they work on pages that are still updating.
     /// </summary>
     public static class SeleniumElementAssertionsExtensions
     {
-        /// <summary>Sets how long the checks after it poll before they fail (5 seconds by default).</summary>
+        /// <summary>Sets how long the checks after it poll before they fail (<see cref="AssertionSettings.DefaultPollingTimeout"/> by default, 5 seconds).</summary>
         public static ValueAssertions<IWebElement> WithTimeout(this ValueAssertions<IWebElement> a, TimeSpan timeout,
             [CallerArgumentExpression(nameof(timeout))] string? expr = null)
         {
-            a.GetPipeline().Slots.Set(SeleniumSlots.Timeout, timeout);
+            a.GetPipeline().Slots.Set(PollingSlots.Timeout, timeout);
             a.Link("WithTimeout", expr);
             return a;
         }
