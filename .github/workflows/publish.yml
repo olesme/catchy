@@ -53,19 +53,29 @@ jobs:
           $ErrorActionPreference = 'Stop'
 
           # Every package under src/: its id, project name, group (first folder under src/) and in-repo dependencies.
+          # A project with <IsPackable>false</IsPackable> is not a package; one that a package references with
+          # ReferenceOutputAssembly="false" ships inside that package (Catchy.Analyzers inside Catchy), so its folder
+          # counts as part of that package when deciding whether the package changed.
           $srcRoot = (Resolve-Path src).Path
+          $csprojs = @(Get-ChildItem src -Recurse -Filter *.csproj | Where-Object { $_.FullName -notmatch '[\\/](bin|obj)[\\/]' })
+          $notPackable = @($csprojs | Where-Object { ([xml](Get-Content $_.FullName -Raw)).Project.PropertyGroup.IsPackable -contains 'false' } | ForEach-Object FullName)
           $projects = @{}
-          foreach ($file in Get-ChildItem src -Recurse -Filter *.csproj | Where-Object { $_.FullName -notmatch '[\\/](bin|obj)[\\/]' }) {
+          foreach ($file in $csprojs) {
+            if ($notPackable -contains $file.FullName) { continue }
             $xml = [xml](Get-Content $file.FullName -Raw)
             $id = $xml.Project.PropertyGroup.PackageId | Where-Object { $_ } | Select-Object -First 1
             if (-not $id) { $id = $file.BaseName }
-            $refs = @($xml.Project.ItemGroup.ProjectReference | Where-Object { $_ -and $_.Include -and $_.Include -notmatch '\$\(' -and $_.ReferenceOutputAssembly -ne 'false' -and $_.PrivateAssets -ne 'all' } |
+            $projectRefs = @($xml.Project.ItemGroup.ProjectReference | Where-Object { $_ -and $_.Include -and $_.Include -notmatch '\$\(' })
+            $refs = @($projectRefs | Where-Object { $_.ReferenceOutputAssembly -ne 'false' -and $_.PrivateAssets -ne 'all' } |
               ForEach-Object { [System.IO.Path]::GetFullPath((Join-Path $file.DirectoryName $_.Include)) })
+            $embedded = @($projectRefs | ForEach-Object { [System.IO.Path]::GetFullPath((Join-Path $file.DirectoryName $_.Include)) } |
+              Where-Object { $notPackable -contains $_ })
             $projects[$file.FullName] = [pscustomobject]@{
               Id = $id
               Name = $file.BaseName
               Group = $file.FullName.Substring($srcRoot.Length + 1).Split([char[]]'\/')[0]
               Refs = $refs
+              Embedded = $embedded
             }
           }
           $allIds = @($projects.Values | ForEach-Object Id)
@@ -115,9 +125,10 @@ jobs:
             $commit = Get-SourceCommit $id $ver
             if (-not $commit) { throw "$id $ver on NuGet.org records no source commit, so it cannot be compared with this one." }
             # Forward slashes and a trailing slash: "src/Catchy" alone would also match "src/Catchy.Reqnroll".
-            $dir = [System.IO.Path]::GetRelativePath((Get-Location).Path, (Split-Path $key -Parent)).Replace('\', '/') + '/'
+            $dirs = @(@($key) + $projects[$key].Embedded | ForEach-Object {
+              [System.IO.Path]::GetRelativePath((Get-Location).Path, (Split-Path $_ -Parent)).Replace('\', '/') + '/' })
             # Documentation (*.md, the package README included) does not change what depends on the package.
-            git diff --quiet $commit HEAD -- $dir @shared ':(exclude,glob)**/*.md'
+            git diff --quiet $commit HEAD -- @dirs @shared ':(exclude,glob)**/*.md'
             if ($LASTEXITCODE -ne 0) { return $false }
             return (Test-CentralVersionsUnchanged $key $commit)
           }
@@ -270,6 +281,7 @@ jobs:
           dotnet build tests/NuGetPackageSmoke/NuGetPackageSmoke.csproj -c Release -m:1 `
             -p:RestoreAdditionalProjectSources="${{ github.workspace }}/artifacts/publish" `
             -p:RestoreNoCache=true `
+            -p:CatchyVerifyPackageContents=true `
             -p:CatchyPackageVersion=${{ steps.version.outputs.version }}
           if ($LASTEXITCODE -ne 0) { throw 'NuGet smoke build failed.' }
 

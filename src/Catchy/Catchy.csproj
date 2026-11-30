@@ -31,6 +31,12 @@
 
   <ItemGroup>
 	<ProjectReference Include="..\Catchy.SourceGenerator\Catchy.SourceGenerator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+	<!-- Built before packing; shipped below as the package's analyzer (CATCHY001: an assertion chain must be awaited). -->
+	<ProjectReference Include="..\Catchy.Analyzers\Catchy.Analyzers.csproj" ReferenceOutputAssembly="false" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+	<None Include="..\Catchy.Analyzers\bin\$(Configuration)\netstandard2.0\Catchy.Analyzers.dll" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
   </ItemGroup>
 
   <ItemGroup>

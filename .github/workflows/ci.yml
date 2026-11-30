@@ -24,6 +24,10 @@ jobs:
 
   build-and-smoke:
     runs-on: windows-latest
+    # The version of the packages packed below and of the ones NuGetPackageSmoke restores. NuGet.org doesn't have it,
+    # so the smoke test can only resolve the packages built from this commit.
+    env:
+      CatchyPackageVersion: 0.0.0-ci
 
     steps:
       - name: Checkout
@@ -41,14 +45,15 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Path artifacts/smoke-pack -Force | Out-Null
-          dotnet pack src/Catchy.SourceGenerator/Catchy.SourceGenerator.csproj -c Release -o artifacts/smoke-pack -m:1
-          dotnet pack src/Catchy/Catchy.csproj                                  -c Release -o artifacts/smoke-pack -m:1
-          dotnet pack src/Catchy.Cecil/Catchy.Cecil.csproj                      -c Release -o artifacts/smoke-pack -m:1
-          dotnet pack src/Catchy.Playwright/Catchy.Playwright.csproj            -c Release -o artifacts/smoke-pack -m:1
-          dotnet pack src/Catchy.Playwright.Visual/Catchy.Playwright.Visual.csproj -c Release -o artifacts/smoke-pack -m:1
+          $v = "-p:PackageVersion=$env:CatchyPackageVersion"
+          dotnet pack src/Catchy.SourceGenerator/Catchy.SourceGenerator.csproj -c Release -o artifacts/smoke-pack -m:1 $v
+          dotnet pack src/Catchy/Catchy.csproj                                  -c Release -o artifacts/smoke-pack -m:1 $v
+          dotnet pack src/Catchy.Cecil/Catchy.Cecil.csproj                      -c Release -o artifacts/smoke-pack -m:1 $v
+          dotnet pack src/Catchy.Playwright/Catchy.Playwright.csproj            -c Release -o artifacts/smoke-pack -m:1 $v
+          dotnet pack src/Catchy.Playwright.Visual/Catchy.Playwright.Visual.csproj -c Release -o artifacts/smoke-pack -m:1 $v
 
       - name: Restore solution
-        run: dotnet restore CatchyAssertions.slnx -p:RestoreAdditionalProjectSources="${{ github.workspace }}/artifacts/smoke-pack" -p:CatchyPackageVersion=0.0.0
+        run: dotnet restore CatchyAssertions.slnx -p:RestoreAdditionalProjectSources="${{ github.workspace }}/artifacts/smoke-pack"
 
       - name: Build solution
         run: dotnet build CatchyAssertions.slnx -c Release --no-restore -m:1
@@ -75,4 +80,4 @@ jobs:
           }
 
       - name: Verify NuGet smoke builds from local feed
-        run: dotnet build tests/NuGetPackageSmoke/NuGetPackageSmoke.csproj -c Release --no-restore -m:1
+        run: dotnet build tests/NuGetPackageSmoke/NuGetPackageSmoke.csproj -c Release --no-restore -m:1 -p:CatchyVerifyPackageContents=true

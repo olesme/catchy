@@ -16,4 +16,12 @@
 	<PackageReference Include="Catchy.Playwright" Version="$(CatchyPackageVersion)" />
 	<PackageReference Include="Catchy.Playwright.Visual" Version="$(CatchyPackageVersion)" />
   </ItemGroup>
+
+  <!-- The Catchy package must bring its analyzer (CATCHY001: an assertion chain must be awaited) to consumers.
+       Checked when building against freshly packed packages (CI and publish pass CatchyVerifyPackageContents=true);
+       a plain local build may restore an older package from the cache. -->
+  <Target Name="CheckCatchyAnalyzerIsDelivered" BeforeTargets="CoreCompile" Condition="'$(CatchyVerifyPackageContents)' == 'true'">
+	<Error Condition="'@(Analyzer->AnyHaveMetadataValue('Filename', 'Catchy.Analyzers'))' != 'true'"
+		   Text="The Catchy package did not deliver Catchy.Analyzers as an analyzer." />
+  </Target>
 </Project>

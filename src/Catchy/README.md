@@ -30,6 +30,8 @@ await Assert.That(order.Total).IsGreaterThan(0m).Because("free orders go through
 await Assert.That(tags).Contains("urgent").And().HasCount(3);
 ```
 
+Every chain must be awaited; the analyzer in the package warns (CATCHY001) when one isn't.
+
 ## Soft assertions — all failures collected, reported together
 
 ```csharp

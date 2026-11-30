@@ -15,7 +15,7 @@ This document defines the intended repository layout so the Git tree itself is t
 - `Catchy` — core assertion library.
 - `Catchy.SourceGenerator` — Roslyn source generator package.
 - `Catchy.*` integrations — framework/package-specific extensions (NUnit, MSTest, TUnit, XUnit, Playwright, Cecil, Reqnroll, etc.).
-- `Catchy.Analyzers` — analyzer project space.
+- `Catchy.Analyzers` — Roslyn analyzers, shipped inside the `Catchy` package.
 
 ## `tests/` organization
 
