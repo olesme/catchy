@@ -1,5 +1,6 @@
 using Catchy;
 using PlaywrightAbstractionsDemo.Support;
+using static Catchy.AmbientAlias;
 
 namespace PlaywrightAbstractionsDemo.Tests;
 
@@ -12,9 +13,9 @@ public sealed class TracingDemoTests : TracingTestBase
     {
         var page = EnsurePage();
 
-        await Ambient.Assert.That(page.Locator("h1")).HasText("Catchy Demo");
-        await Ambient.Assert.That(page.Locator("#search")).IsVisible();
-        await Ambient.Assert.That(page.Locator("#submit")).IsEnabled();
+        await Check.That(page.Locator("h1")).HasText("Catchy Demo");
+        await Check.That(page.Locator("#search")).IsVisible();
+        await Check.That(page.Locator("#submit")).IsEnabled();
     }
 
     [Test]
@@ -24,10 +25,10 @@ public sealed class TracingDemoTests : TracingTestBase
 
         // OnAssertion fires immediately when each soft assertion resolves —
         // the browser is still showing the failure state when TraceError is called.
-        await Ambient.Assert.Soft.That(page.Locator("#result")).IsVisible();  // fails → ❌ in trace
-        await Ambient.Assert.Soft.That(page.Locator("#search")).IsVisible();  // passes → ✔ in trace
+        await Check.Soft.That(page.Locator("#result")).IsVisible();  // fails → ❌ in trace
+        await Check.Soft.That(page.Locator("#search")).IsVisible();  // passes → ✔ in trace
 
-        Ambient.Assert.Soft.Clear();
+        Check.Soft.Clear();
     }
 
     [Test]
@@ -35,9 +36,9 @@ public sealed class TracingDemoTests : TracingTestBase
     {
         var page = EnsurePage();
 
-        await Ambient.Assert.That(page.Locator("h1")).IsVisible();
-        await Ambient.Assert.Soft.That(page.Locator("#search")).HasAttribute("placeholder", "Search...");
-        await Ambient.Assert.Soft.That(page.Locator("#submit")).IsEnabled();
-        await Ambient.Assert.That(page.Locator("#result")).IsHidden();
+        await Check.That(page.Locator("h1")).IsVisible();
+        await Check.Soft.That(page.Locator("#search")).HasAttribute("placeholder", "Search...");
+        await Check.Soft.That(page.Locator("#submit")).IsEnabled();
+        await Check.That(page.Locator("#result")).IsHidden();
     }
 }

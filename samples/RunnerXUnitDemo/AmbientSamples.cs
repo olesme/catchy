@@ -75,23 +75,23 @@ public sealed class AmbientSamples : CatchyTestBase
     [Fact]
     public async Task Manual_soft_flush_example_with_assertion_style()
     {
-        var customSoftAssert = Asserter.NewSoft();
+        var verify = Asserter.NewSoft();
 
-        await customSoftAssert.That("test").IsNotEmpty();
-        await customSoftAssert.That(42).IsGreaterThan(0);
+        await verify.That("test").IsNotEmpty();
+        await verify.That(42).IsGreaterThan(0);
 
         // Manual assertion-style flush
-        await Stateless.Assert.That(customSoftAssert.SoftState).HasNoErrors();
+        await Check.That(verify).HasNoErrors();
     }
 
     [Fact]
-    public async Task Using_Stateless_for_validation()
+    public async Task Collection_validation()
     {
         var items = new[] { 1, 2, 3, 4, 5 };
 
-        await Stateless.Assert.That(items).HasCount(5);
-        await Stateless.Assert.That(items).Contains(3);
-        await Stateless.Assert.That(items[0]).Is(1);
+        await Check.That(items).HasCount(5);
+        await Check.That(items).Contains(3);
+        await Check.That(items[0]).Is(1);
     }
 }
 

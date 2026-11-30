@@ -6,8 +6,8 @@ namespace Catchy
 {
     public static partial class AsserterExtensions
     {
-        /// <summary>Starts assertions for a <see cref="SoftAsserter"/> state.</summary>
-        public static global::Catchy.ValueAssertions<SoftState> That(this StatelessAsserter a, SoftAsserter softAssert,
+        /// <summary>Starts assertions for a <see cref="SoftAsserter"/> state, from any asserter (e.g. <c>await Assert.That(verify).HasNoErrors()</c>).</summary>
+        public static global::Catchy.ValueAssertions<SoftState> That(this Asserter a, SoftAsserter softAssert,
             __._ _ = default,
             [CallerArgumentExpression(nameof(a))] string? aExpr = null,
             [CallerArgumentExpression(nameof(softAssert))] string? vExpr = null,
@@ -22,7 +22,7 @@ namespace Catchy
         }
 
         /// <summary>Starts assertions for an existing <see cref="SoftState"/> instance.</summary>
-        public static global::Catchy.ValueAssertions<SoftState> That(this StatelessAsserter a, SoftState state,
+        public static global::Catchy.ValueAssertions<SoftState> That(this Asserter a, SoftState state,
             __._ _ = default,
             [CallerArgumentExpression(nameof(a))] string? aExpr = null,
             [CallerArgumentExpression(nameof(state))] string? vExpr = null,

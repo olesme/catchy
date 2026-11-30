@@ -2,19 +2,20 @@ using Catchy;
 using Catchy.Configuration;
 using Catchy.Tracing;
 using Microsoft.Playwright;
+using static Catchy.AmbientAlias;
 
 namespace PlaywrightAbstractionsDemo.Support;
 
 // Base class for tests that want each assertion result visible in the Playwright trace.
 //
 // Setup order per test (TUnit runs [BeforeEvery] before [Before]):
-//   1. CatchyTUnitHooks.[BeforeEvery(Test), Order=MinValue]  — creates the per-test ambient asserter
-//   2. TracingTestBase.[Before(Test)]                        — opens context, starts tracing,
-//                                                              wires OnAssertion → IBrowserContext
+//   1. CatchyHooks.[BeforeEvery(Test), Order=MinValue]  — creates the per-test ambient asserter
+//   2. TracingTestBase.[Before(Test)]                   — opens context, starts tracing,
+//                                                         wires OnAssertion → IBrowserContext
 //
-// Why Ambient.Assert and not Stateless.Assert:
-//   Stateless.Assert is a shared singleton; its settings are global and permanent.
-//   Ambient.Assert (via Catchy.TUnit) is scoped to the current test and safe for parallel runs.
+// Why the ambient asserter (Check, the alias of the ambient Assert) and not the stateless one:
+//   the stateless asserter is a shared singleton on the global settings; the ambient one (via Catchy.TUnit) belongs to
+//   the current test, so a hook added to its settings stays with that test.
 //
 // Why capture IBrowserContext in the closure:
 //   Each test has its own Context instance — closing over `ctx` ensures parallel tests
@@ -37,9 +38,9 @@ public abstract class TracingTestBase
         await Context.Tracing.StartAsync(new() { Screenshots = true, Snapshots = true });
 
         var ctx = Context;
-        Ambient.Assert.Settings().OnAssertion.Add(async info =>
+        Check.Settings().OnAssertion.Add(async info =>
         {
-            var label = string.Join(" → ", info.Links);
+            var label = info.Chain;
             await (info.Status switch
             {
                 AssertionStatus.Passed  => ctx.TraceSuccess(label),

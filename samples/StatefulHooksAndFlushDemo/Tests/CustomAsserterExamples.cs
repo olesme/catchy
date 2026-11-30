@@ -4,7 +4,7 @@ using static Catchy.StatelessAlias;
 namespace StatefulHooksAndFlushDemo.Tests;
 
 /// <summary>
-/// Real-world examples showing custom asserter configuration with hooks and manual flush.
+/// Real-world examples showing custom assert configuration with hooks and manual flush.
 /// Demonstrates practical scenarios where you need fine-grained control over assertion lifecycle.
 /// </summary>
 public class CustomAsserterExamples
@@ -14,17 +14,17 @@ public class CustomAsserterExamples
     {
         var log = new List<string>();
 
-        var asserter = Asserter.NewStateful(cfg =>
+        var assert = Asserter.NewStateful(cfg =>
             cfg.OnAssertion = [info =>
             {
-                log.Add($"[{info.Status}] {string.Join(" -> ", info.Links)}");
+                log.Add($"[{info.Status}] {info.Chain}");
                 return ValueTask.CompletedTask;
             }]);
 
         var user = new { Name = "Alice", Age = 30 };
 
-        await asserter.That(user.Name).IsNotEmpty();
-        await asserter.That(user.Age).IsGreaterThan(18);
+        await assert.That(user.Name).IsNotEmpty();
+        await assert.That(user.Age).IsGreaterThan(18);
 
         // Verify logging worked
         await Check.That(log).HasCount(2);
@@ -37,7 +37,7 @@ public class CustomAsserterExamples
     {
         var timings = new List<TimeSpan>();
 
-        var asserter = Asserter.NewStateful(cfg =>
+        var assert = Asserter.NewStateful(cfg =>
             cfg.OnExecution = [async (pipeline, next) =>
             {
                 var sw = System.Diagnostics.Stopwatch.StartNew();
@@ -45,8 +45,8 @@ public class CustomAsserterExamples
                 timings.Add(sw.Elapsed);
             }]);
 
-        await asserter.That("test").IsNotEmpty();
-        await asserter.That(42).Is(42);
+        await assert.That("test").IsNotEmpty();
+        await assert.That(42).Is(42);
 
         // Verify we captured timings
         await Check.That(timings).HasCount(2);
@@ -88,7 +88,7 @@ public class CustomAsserterExamples
         await verify.That(product.Price).IsGreaterThan(0);
 
         // Manual flush - assertion style
-        await Check.That(verify.SoftState).HasNoErrors();
+        await Check.That(verify).HasNoErrors();
     }
 
     [Test]
@@ -101,51 +101,51 @@ public class CustomAsserterExamples
         // This will throw because there are errors
         try
         {
-            await Check.That(verify.SoftState).HasNoErrors();
+            await Check.That(verify).HasNoErrors();
             throw new InvalidOperationException("Should have thrown!");
         }
-        catch (Exception ex) when (ex.Message.Contains("softAssert assertion"))
+        catch (Exception ex) when (ex.Message.Contains("soft assertion"))
         {
-            // Expected - softAssert state has errors
+            // Expected - verify state has errors
         }
     }
 
     [Test]
     public async Task Checkpoint_and_revert_for_staged_validation()
     {
-        var softAssert = Asserter.NewSoft();
+        var verify = Asserter.NewSoft();
 
         // First stage - validate basics
-        await softAssert.That(1).Is(2); // Fails
-        var checkpoint = softAssert.Checkpoint();
+        await verify.That(1).Is(2); // Fails
+        var checkpoint = verify.Checkpoint();
 
         // Second stage - add more checks
-        await softAssert.That(3).Is(4); // Also fails
+        await verify.That(3).Is(4); // Also fails
 
         // Revert to checkpoint - only first failure remains
-        softAssert.Revert(checkpoint);
+        verify.Revert(checkpoint);
 
-        await Check.That(softAssert).Errors().HasCount(1);
+        await Check.That(verify).Errors().HasCount(1);
     }
 
     [Test]
     public async Task OnFlush_hook_for_custom_error_reporting()
     {
-        var softAssert = Asserter.NewSoft();
+        var verify = Asserter.NewSoft();
         var errorReport = "";
 
-        softAssert.SoftState.OnFlush = [aggregate =>
+        verify.SoftState.OnFlush = [aggregate =>
         {
             errorReport = $"Total failures: {aggregate.InnerExceptions.Count}";
             return Task.CompletedTask;
         }];
 
-        await softAssert.That(1).Is(2);
-        await softAssert.That(3).Is(4);
+        await verify.That(1).Is(2);
+        await verify.That(3).Is(4);
 
         try
         {
-            await softAssert.SoftState.FlushIfNeeded();
+            await verify.SoftState.FlushIfNeeded();
         }
         catch
         {
@@ -158,19 +158,19 @@ public class CustomAsserterExamples
     [Test]
     public async Task Multiple_custom_asserters_with_different_configs()
     {
-        var loggedAssert = Asserter.NewStateful(cfg =>
+        var assert = Asserter.NewStateful(cfg =>
             cfg.OnAssertion = [info =>
             {
                 Console.WriteLine($"Logged: {info.Status}");
                 return ValueTask.CompletedTask;
             }]);
 
-        var softAssert = Asserter.NewSoft();
+        var verify = Asserter.NewSoft();
 
-        // Use different asserters for different purposes
-        await loggedAssert.That("production").IsNotEmpty(); // Logged
-        await softAssert.That(0).IsGreaterThan(0); // Accumulated
+        // Different asserters for different purposes
+        await assert.That("production").IsNotEmpty(); // Logged
+        await verify.That(0).IsGreaterThan(0); // Accumulated
 
-        await Check.That(softAssert).Errors().HasCount(1);
+        await Check.That(verify).Errors().HasCount(1);
     }
 }

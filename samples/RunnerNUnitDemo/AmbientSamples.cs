@@ -72,21 +72,21 @@ public sealed class AmbientSamples : AmbientNUnitBase
     {
         var numbers = new List<int> { 10, 20, 30, 40, 50 };
 
-        await Stateless.Assert.That(numbers).HasCount(5);
-        await Stateless.Assert.That(numbers[0]).Is(10);
-        await Stateless.Assert.That(numbers).Contains(30);
+        await Check.That(numbers).HasCount(5);
+        await Check.That(numbers[0]).Is(10);
+        await Check.That(numbers).Contains(30);
     }
 
     [Test]
     public async Task Manual_flush_with_custom_soft_asserter()
     {
-        var customSoft = Asserter.NewSoft();
+        var verify = Asserter.NewSoft();
 
-        await customSoft.That(5).Is(5);
-        await customSoft.That("test").IsNotEmpty();
+        await verify.That(5).Is(5);
+        await verify.That("test").IsNotEmpty();
 
         // Assertion-style manual flush
-        await Stateless.Assert.That(customSoft.SoftState).HasNoErrors();
+        await Check.That(verify).HasNoErrors();
     }
 }
 

@@ -42,15 +42,17 @@ in the Playwright Trace Viewer:
 
 ```csharp
 using Catchy;
+using Catchy.Configuration;
 using Catchy.Tracing;
+using static Catchy.AmbientAlias; // Check: the ambient Assert, without clashing with the test runner's Assert
 
 // In your [Before(Test)] / SetUp — after IBrowserContext is created:
 await context.Tracing.StartAsync(new() { Screenshots = true, Snapshots = true });
 
 var ctx = context; // capture in closure; each test has its own IBrowserContext
-Ambient.Assert.Settings().OnAssertion.Add(async info =>
+Check.Settings().OnAssertion.Add(async info =>
 {
-    var label = string.Join(" → ", info.Links);
+    var label = info.Chain;
     await (info.Status switch
     {
         AssertionStatus.Passed  => ctx.TraceSuccess(label),
@@ -77,7 +79,7 @@ If you prefer an explicit asserter instead of the ambient one:
 var assert = Asserter.NewStateful(cfg =>
     cfg.OnAssertion.Add(async info =>
     {
-        var label = string.Join(" → ", info.Links);
+        var label = info.Chain;
         await (info.Status switch
         {
             AssertionStatus.Passed  => ctx.TraceSuccess(label),

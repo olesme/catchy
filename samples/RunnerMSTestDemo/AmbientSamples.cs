@@ -73,13 +73,13 @@ public sealed class AmbientSamples : AmbientMSTestBase
     [TestMethod]
     public async Task Manual_flush_with_custom_soft()
     {
-        var localAsserter = Asserter.NewSoft();
+        var verify = Asserter.NewSoft();
 
-        await localAsserter.That("demo").IsNotEmpty();
-        await localAsserter.That(100).Is(100);
+        await verify.That("demo").IsNotEmpty();
+        await verify.That(100).Is(100);
 
         // Assertion-style flush
-        await Stateless.Assert.That(localAsserter).HasNoErrors();
+        await Check.That(verify).HasNoErrors();
     }
 
     [TestMethod]

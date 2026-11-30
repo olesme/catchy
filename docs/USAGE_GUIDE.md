@@ -57,9 +57,11 @@ await Check.Soft.That(other).Is(123);      // Ambient alias
 If you want custom naming style, create your own entry wrapper in test project:
 
 ```csharp
+using static Catchy.Stateless;
+
 public static class MyEntry
 {
-    public static StatelessAsserter Ensure => Catchy.Stateless.Assert;
+    public static StatelessAsserter Ensure => Assert;
 }
 ```
 
@@ -69,34 +71,35 @@ using static MyEntry;
 await Ensure.That(total).IsGreaterThan(0);
 ```
 
-If `using static` creates ambiguity, use type alias instead:
+#### Explicit instances
+
+The ambient entry points above are the usual way. When an asserter is created explicitly (custom settings, detached
+work), name the instance after the command it stands for, in lowercase:
 
 ```csharp
-using C = Catchy.StatelessAlias;
-
-await C.Check.That(value).Is(expected);
+// Hard and soft, with custom settings
+var assert = Asserter.NewStateful(s => s.OnAssertion = [myLogger]);
+await assert.That(x).Is(1);
+await assert.Soft.That(y).Is(2);
 ```
 
-#### Explicit instantiation
-
 ```csharp
-// Hard asserter with custom settings
-var hard = Asserter.NewStateful(s => s.OnAssertion = [myLogger]);
-await hard.That(x).Is(1);
-
-// Soft asserter with custom settings
+// Soft only, with custom settings
 var verify = Asserter.NewSoft(s =>
     s.OnSoftFailure = [async info => await CaptureScreenshot(info)]);
 await verify.That(y).Is(2);
+```
 
-// Typed soft asserter (catches only specific exceptions)
-var typedSoft = Asserter.NewSoft<AssertionException>();
+```csharp
+// Soft only, catching only specific exception types
+var verify = Asserter.NewSoft<AssertionException>();
 ```
 
 An asserter takes a copy of its settings when it is created: of `AssertionSettings.Global`, of the settings passed in,
 or of `Global` changed by the configure callback. Later changes to `Global` reach only asserters created afterwards,
-and a change through `asserter.Settings()` reaches only that asserter (and its `Soft`). The ambient asserter is created
-per test, so configure `Global` once at startup. `Stateless.Assert` is the exception: it uses `Global` itself.
+and a change through `assert.Settings()` reaches only that asserter (and its `Soft`). The ambient asserter is created
+per test, so configure `Global` once at startup. The stateless `Assert` (`using static Catchy.Stateless`) is the
+exception: it uses `Global` itself.
 
 ## Soft Assertions
 
@@ -110,10 +113,10 @@ per test, so configure `Global` once at startup. `Stateless.Assert` is the excep
    await Assert.Soft.That(y).Is(2);
 
    // Option A: explicit flush
-   await Ambient.Assert.Soft.SoftState.FlushIfNeeded();
+   await Assert.Soft.SoftState.FlushIfNeeded();
 
    // Option B: assertion-style check
-   await Stateless.Assert.That(Ambient.Assert.Soft.SoftState).HasNoErrors();
+   await Assert.That(Assert.Soft).HasNoErrors();
    ```
 
    Provider details by framework package:
@@ -154,11 +157,11 @@ per test, so configure `Global` once at startup. `Stateless.Assert` is the excep
 
    ```csharp
    var state = new SoftState();
-   await Stateless.Assert.That(x).Is(1).With(state);
-   await Stateless.Assert.That(y).Is(2).With(state);
+   await Assert.That(x).Is(1).With(state);
+   await Assert.That(y).Is(2).With(state);
 
    // Flush
-   await Stateless.Assert.That(state).HasNoErrors();
+   await Assert.That(state).HasNoErrors();
    ```
 
 ### Failures within one chain
@@ -458,7 +461,7 @@ await Assert.That(value).Is(1).WhenNot(isDisabled);
 Wrappers provide cross-cutting concerns around assertion execution:
 
 ```csharp
-var myAsserter = Asserter.NewStateful(cfg =>
+var assert = Asserter.NewStateful(cfg =>
 {
     // Telemetry wrapper
     cfg.OnExecution = [
@@ -477,7 +480,7 @@ var myAsserter = Asserter.NewStateful(cfg =>
     ];
 });
 
-await myAsserter.That(x).Is(y);
+await assert.That(x).Is(y);
 ```
 
 ## Provider-Backed Assertions
@@ -623,7 +626,7 @@ var verify = Asserter.NewSoft(s =>
     ]);
 
 // Execution wrappers for telemetry, evidence capture
-var asserter = Asserter.NewStateful(cfg =>
+var assert = Asserter.NewStateful(cfg =>
     cfg.OnExecution = [telemetryWrapper]);
 ```
 

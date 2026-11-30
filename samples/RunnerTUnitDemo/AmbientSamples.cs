@@ -70,13 +70,13 @@ public sealed class AmbientSamples
     [Test]
     public async Task Manual_soft_flush_with_assertion_style()
     {
-        var customSoft = Asserter.NewSoft();
+        var verify = Asserter.NewSoft();
 
-        await customSoft.That("test").IsNotEmpty();
-        await customSoft.That(42).IsGreaterThan(0);
+        await verify.That("test").IsNotEmpty();
+        await verify.That(42).IsGreaterThan(0);
 
         // Assertion-style flush
-        await Stateless.Assert.That(customSoft.SoftState).HasNoErrors();
+        await Check.That(verify).HasNoErrors();
     }
 
     [Test]
