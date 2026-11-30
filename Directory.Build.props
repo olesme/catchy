@@ -3,6 +3,9 @@
        the smoke test agree. CI and the publish workflow pass the real version on the command line. -->
   <PropertyGroup>
 	<CatchyPackageVersion Condition="'$(CatchyPackageVersion)' == ''">0.0.0</CatchyPackageVersion>
+	<!-- The Playwright version Catchy.Playwright is built and tested with. The scheduled "Playwright latest" workflow
+	     overrides it with the newest release to find changes in the internal API Catchy.Playwright binds to. -->
+	<PlaywrightVersion Condition="'$(PlaywrightVersion)' == ''">1.61.0</PlaywrightVersion>
   </PropertyGroup>
 
   <PropertyGroup Condition="($([System.String]::Copy('$(MSBuildProjectDirectory)').Contains('\src\')) or $([System.String]::Copy('$(MSBuildProjectDirectory)').Contains('/src/'))) and '$(IsPackable)' != 'false'">

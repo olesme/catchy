@@ -11,7 +11,7 @@
   <ItemGroup>
 	<PackageReference Include="TUnit" Version="1.62.0" />
 	<PackageReference Include="TUnit.Assertions" Version="1.62.0" />
-	<PackageReference Include="Microsoft.Playwright" Version="1.61.0" />
+	<PackageReference Include="Microsoft.Playwright" Version="$(PlaywrightVersion)" />
   </ItemGroup>
 
   <ItemGroup>
