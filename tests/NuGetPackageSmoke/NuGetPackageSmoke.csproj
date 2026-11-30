@@ -16,6 +16,7 @@
 	<PackageReference Include="Catchy.Playwright" Version="$(CatchyPackageVersion)" />
 	<PackageReference Include="Catchy.Playwright.Visual" Version="$(CatchyPackageVersion)" />
 	<PackageReference Include="Catchy.Selenium" Version="$(CatchyPackageVersion)" />
+	<PackageReference Include="Catchy.Puppeteer" Version="$(CatchyPackageVersion)" />
   </ItemGroup>
 
   <!-- The Catchy package must bring its analyzer (CATCHY001: an assertion chain must be awaited) to consumers.

@@ -120,7 +120,6 @@ A package is done when:
 
 Current high-value candidates:
 
-- `Catchy.PuppeteerSharp`
 - `Catchy.RestSharp`
 
 Keep this list as implementation guidance only.

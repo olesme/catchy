@@ -8,16 +8,9 @@ This catalog lists candidate integration packages and intended initial scope.
 - `Catchy.Playwright.Visual`
 - `Catchy.Cecil`
 - `Catchy.Selenium`
+- `Catchy.Puppeteer`
 
 ## Candidate integrations
-
-### `Catchy.PuppeteerSharp`
-
-Initial scope:
-
-- page/element assertions,
-- text/attribute/value checks,
-- async-first checks for browser/page operations.
 
 ### `Catchy.RestSharp`
 
