@@ -53,25 +53,15 @@ jobs:
       - name: Build solution
         run: dotnet build CatchyAssertions.slnx -c Release --no-restore -m:1
 
-      - name: Targeted tests (core + source generator + TUnit integration)
+      - name: Targeted tests (core + source generator)
         run: |
           dotnet test tests/CatchyCoreTests/CatchyCoreTests.csproj       -c Release --no-build
           dotnet test tests/CatchySourceGenTests/CatchySourceGenTests.csproj -c Release --no-build
-          dotnet test tests/Ambient/AmbientTUnitTests/AmbientTUnitTests.csproj -c Release --no-build
 
-      # The Reqnroll suites are VSTest-based (MTP rejects them in `dotnet test`), so they run through `dotnet vstest`.
-      - name: Reqnroll plugin tests
+      # Every runner integration: the ambient suites must pass, and every test of each XFAIL twin must fail.
+      - name: Runner integration tests (xUnit v3, TUnit, NUnit, MSTest, Reqnroll)
         shell: pwsh
-        run: |
-          dotnet vstest tests/Ambient/AmbientReqnrollTests/bin/Release/net8.0/AmbientReqnrollTests.dll
-          if ($LASTEXITCODE -ne 0) { throw "AmbientReqnrollTests failed" }
-          # The XFAIL twin must fail every scenario: each one proves a soft failure is reported.
-          dotnet vstest tests/XFAIL_Ambient/XFAIL_AmbientReqnrollTests/bin/Release/net8.0/XFAIL_AmbientReqnrollTests.dll --logger:"trx;LogFileName=xfail.trx" --ResultsDirectory:artifacts/xfail-reqnroll
-          [xml]$trx = Get-Content (Get-ChildItem artifacts/xfail-reqnroll -Recurse -Filter xfail.trx | Select-Object -First 1).FullName
-          $c = $trx.TestRun.ResultSummary.Counters
-          if ([int]$c.total -eq 0 -or [int]$c.passed -ne 0) { throw "XFAIL_AmbientReqnrollTests: expected every scenario to fail, got $($c.passed) passed of $($c.total)" }
-          Write-Host "XFAIL_AmbientReqnrollTests: all $($c.total) scenarios failed as expected"
-          $global:LASTEXITCODE = 0  # the expected failures above set it to 1, and Actions would fail the step on it
+        run: ./scripts/test-integrations.ps1
 
       - name: Docs sanity check (no legacy/status snapshot references)
         shell: pwsh

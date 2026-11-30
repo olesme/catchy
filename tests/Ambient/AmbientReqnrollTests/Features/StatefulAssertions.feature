@@ -1,4 +1,5 @@
-﻿Feature: Stateful Assertions feature
+﻿@serial
+Feature: Stateful Assertions feature
   In order to be able to use stateful assertions in Catchy
   As a user of Catchy
   I want to be able to use stateful assertions in my tests

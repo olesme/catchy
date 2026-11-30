@@ -1,3 +1,4 @@
+@serial
 Feature: Combination Tests for Stateless, Stateful, and Soft Assertions
   In order to verify that different assertion modes work correctly together
   As a developer testing Catchy

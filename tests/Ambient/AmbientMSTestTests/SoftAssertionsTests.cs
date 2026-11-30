@@ -5,6 +5,7 @@ using CatchyTestHelpers;
 namespace AmbientMSTestTests
 {
     [TestClass]
+    [DoNotParallelize]
     public class SoftAssertionsTests : AmbientMSTestBase
     {
         [TestMethod]

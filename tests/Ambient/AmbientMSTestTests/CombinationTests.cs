@@ -9,6 +9,7 @@ namespace AmbientMSTestTests
     /// Ensures that different asserter modes don't interfere with each other and settings are isolated.
     /// </summary>
     [TestClass]
+    [DoNotParallelize]
     public class CombinationTests : AmbientMSTestBase
     {
         /// <summary>

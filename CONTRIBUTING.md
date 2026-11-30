@@ -107,3 +107,7 @@ Manual local gate runner (same core checks as hooks):
 
 - `powershell -ExecutionPolicy Bypass -File ./scripts/quality-local.ps1`
 - optional flags: `-SkipBuild`, `-SkipTests`, `-SkipMarkdown`
+
+Runner integrations (xUnit v3, TUnit, NUnit, MSTest, Reqnroll), after a Release build; CI runs the same:
+
+- `pwsh ./scripts/test-integrations.ps1`

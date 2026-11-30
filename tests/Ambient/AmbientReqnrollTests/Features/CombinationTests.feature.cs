@@ -18,6 +18,7 @@ namespace AmbientReqnrollTests.Features
     [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Reqnroll", "3.0.0.0")]
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
     [global::Microsoft.VisualStudio.TestTools.UnitTesting.TestClassAttribute()]
+    [global::Microsoft.VisualStudio.TestTools.UnitTesting.DoNotParallelizeAttribute()]
     public partial class CombinationTestsForStatelessStatefulAndSoftAssertionsFeature
     {
         
@@ -25,7 +26,8 @@ namespace AmbientReqnrollTests.Features
         
         private Microsoft.VisualStudio.TestTools.UnitTesting.TestContext _testContext;
         
-        private static string[] featureTags = ((string[])(null));
+        private static string[] featureTags = new string[] {
+                "serial"};
         
         private static global::Reqnroll.FeatureInfo featureInfo = new global::Reqnroll.FeatureInfo(new global::System.Globalization.CultureInfo("en-US"), "Features", "Combination Tests for Stateless, Stateful, and Soft Assertions", "  In order to verify that different assertion modes work correctly together\r\n  As" +
                 " a developer testing Catchy\r\n  I want to ensure stateless hard, stateful hard, a" +
@@ -122,9 +124,10 @@ namespace AmbientReqnrollTests.Features
             return new global::Reqnroll.Formatters.RuntimeSupport.FeatureLevelCucumberMessages("Features/CombinationTests.feature.ndjson", 9);
         }
         
-        [global::Microsoft.VisualStudio.TestTools.UnitTesting.TestMethodAttribute(callerLineNumber: 10, DisplayName="Stateless and stateful and soft assertions all work together")]
+        [global::Microsoft.VisualStudio.TestTools.UnitTesting.TestMethodAttribute(callerLineNumber: 11, DisplayName="Stateless and stateful and soft assertions all work together")]
         [global::Microsoft.VisualStudio.TestTools.UnitTesting.DescriptionAttribute("Stateless and stateful and soft assertions all work together")]
         [global::Microsoft.VisualStudio.TestTools.UnitTesting.TestPropertyAttribute("FeatureTitle", "Combination Tests for Stateless, Stateful, and Soft Assertions")]
+        [global::Microsoft.VisualStudio.TestTools.UnitTesting.TestCategoryAttribute("serial")]
         public async global::System.Threading.Tasks.Task StatelessAndStatefulAndSoftAssertionsAllWorkTogether()
         {
             string[] tagsOfScenario = ((string[])(null));
@@ -133,7 +136,7 @@ namespace AmbientReqnrollTests.Features
             global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("Stateless and stateful and soft assertions all work together", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
             string[] tagsOfRule = ((string[])(null));
             global::Reqnroll.RuleInfo ruleInfo = new global::Reqnroll.RuleInfo("Combination scenarios with ambient asserter", null, tagsOfRule);
-#line 10
+#line 11
 this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line hidden
             if ((global::Reqnroll.TagHelper.ContainsIgnoreTag(scenarioInfo.CombinedTags) || global::Reqnroll.TagHelper.ContainsIgnoreTag(featureTags)))
@@ -143,19 +146,19 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
             else
             {
                 await this.ScenarioStartAsync();
-#line 8
+#line 9
  await testRunner.GivenAsync("asserter source is Ambient", ((string)(null)), ((global::Reqnroll.Table)(null)), "Given ");
 #line hidden
-#line 11
+#line 12
  await testRunner.WhenAsync("I perform stateless hard assertion that passes", ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
 #line hidden
-#line 12
+#line 13
  await testRunner.AndAsync("I perform stateful hard assertion that passes", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
 #line hidden
-#line 13
+#line 14
  await testRunner.AndAsync("I perform soft assertion that passes", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
 #line hidden
-#line 14
+#line 15
  await testRunner.ThenAsync("no errors should have occurred", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
 #line hidden
 await global::Catchy.ReqnrollPlugin.SoftFlush.RunIfNeededAsync(testRunner);
@@ -163,9 +166,10 @@ await global::Catchy.ReqnrollPlugin.SoftFlush.RunIfNeededAsync(testRunner);
             await this.ScenarioCleanupAsync();
         }
         
-        [global::Microsoft.VisualStudio.TestTools.UnitTesting.TestMethodAttribute(callerLineNumber: 16, DisplayName="Soft failures do not affect hard assertions")]
+        [global::Microsoft.VisualStudio.TestTools.UnitTesting.TestMethodAttribute(callerLineNumber: 17, DisplayName="Soft failures do not affect hard assertions")]
         [global::Microsoft.VisualStudio.TestTools.UnitTesting.DescriptionAttribute("Soft failures do not affect hard assertions")]
         [global::Microsoft.VisualStudio.TestTools.UnitTesting.TestPropertyAttribute("FeatureTitle", "Combination Tests for Stateless, Stateful, and Soft Assertions")]
+        [global::Microsoft.VisualStudio.TestTools.UnitTesting.TestCategoryAttribute("serial")]
         public async global::System.Threading.Tasks.Task SoftFailuresDoNotAffectHardAssertions()
         {
             string[] tagsOfScenario = ((string[])(null));
@@ -174,7 +178,7 @@ await global::Catchy.ReqnrollPlugin.SoftFlush.RunIfNeededAsync(testRunner);
             global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("Soft failures do not affect hard assertions", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
             string[] tagsOfRule = ((string[])(null));
             global::Reqnroll.RuleInfo ruleInfo = new global::Reqnroll.RuleInfo("Combination scenarios with ambient asserter", null, tagsOfRule);
-#line 16
+#line 17
 this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line hidden
             if ((global::Reqnroll.TagHelper.ContainsIgnoreTag(scenarioInfo.CombinedTags) || global::Reqnroll.TagHelper.ContainsIgnoreTag(featureTags)))
@@ -184,19 +188,19 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
             else
             {
                 await this.ScenarioStartAsync();
-#line 8
+#line 9
  await testRunner.GivenAsync("asserter source is Ambient", ((string)(null)), ((global::Reqnroll.Table)(null)), "Given ");
 #line hidden
-#line 17
+#line 18
  await testRunner.WhenAsync("I perform soft assertion that passes", ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
 #line hidden
-#line 18
+#line 19
  await testRunner.AndAsync("I perform hard assertion that passes", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
 #line hidden
-#line 19
+#line 20
  await testRunner.ThenAsync("soft should have no failures", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
 #line hidden
-#line 20
+#line 21
  await testRunner.AndAsync("hard assertion should have passed", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
 #line hidden
 await global::Catchy.ReqnrollPlugin.SoftFlush.RunIfNeededAsync(testRunner);
@@ -204,9 +208,10 @@ await global::Catchy.ReqnrollPlugin.SoftFlush.RunIfNeededAsync(testRunner);
             await this.ScenarioCleanupAsync();
         }
         
-        [global::Microsoft.VisualStudio.TestTools.UnitTesting.TestMethodAttribute(callerLineNumber: 22, DisplayName="Multiple soft errors accumulate correctly")]
+        [global::Microsoft.VisualStudio.TestTools.UnitTesting.TestMethodAttribute(callerLineNumber: 23, DisplayName="Multiple soft errors accumulate correctly")]
         [global::Microsoft.VisualStudio.TestTools.UnitTesting.DescriptionAttribute("Multiple soft errors accumulate correctly")]
         [global::Microsoft.VisualStudio.TestTools.UnitTesting.TestPropertyAttribute("FeatureTitle", "Combination Tests for Stateless, Stateful, and Soft Assertions")]
+        [global::Microsoft.VisualStudio.TestTools.UnitTesting.TestCategoryAttribute("serial")]
         public async global::System.Threading.Tasks.Task MultipleSoftErrorsAccumulateCorrectly()
         {
             string[] tagsOfScenario = ((string[])(null));
@@ -215,7 +220,7 @@ await global::Catchy.ReqnrollPlugin.SoftFlush.RunIfNeededAsync(testRunner);
             global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("Multiple soft errors accumulate correctly", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
             string[] tagsOfRule = ((string[])(null));
             global::Reqnroll.RuleInfo ruleInfo = new global::Reqnroll.RuleInfo("Combination scenarios with ambient asserter", null, tagsOfRule);
-#line 22
+#line 23
 this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line hidden
             if ((global::Reqnroll.TagHelper.ContainsIgnoreTag(scenarioInfo.CombinedTags) || global::Reqnroll.TagHelper.ContainsIgnoreTag(featureTags)))
@@ -225,13 +230,13 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
             else
             {
                 await this.ScenarioStartAsync();
-#line 8
+#line 9
  await testRunner.GivenAsync("asserter source is Ambient", ((string)(null)), ((global::Reqnroll.Table)(null)), "Given ");
 #line hidden
-#line 23
+#line 24
  await testRunner.WhenAsync("I perform multiple soft assertions that all pass", ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
 #line hidden
-#line 24
+#line 25
  await testRunner.ThenAsync("soft should have no errors", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
 #line hidden
 await global::Catchy.ReqnrollPlugin.SoftFlush.RunIfNeededAsync(testRunner);
@@ -239,9 +244,10 @@ await global::Catchy.ReqnrollPlugin.SoftFlush.RunIfNeededAsync(testRunner);
             await this.ScenarioCleanupAsync();
         }
         
-        [global::Microsoft.VisualStudio.TestTools.UnitTesting.TestMethodAttribute(callerLineNumber: 26, DisplayName="Interleaved hard and soft assertions work together")]
+        [global::Microsoft.VisualStudio.TestTools.UnitTesting.TestMethodAttribute(callerLineNumber: 27, DisplayName="Interleaved hard and soft assertions work together")]
         [global::Microsoft.VisualStudio.TestTools.UnitTesting.DescriptionAttribute("Interleaved hard and soft assertions work together")]
         [global::Microsoft.VisualStudio.TestTools.UnitTesting.TestPropertyAttribute("FeatureTitle", "Combination Tests for Stateless, Stateful, and Soft Assertions")]
+        [global::Microsoft.VisualStudio.TestTools.UnitTesting.TestCategoryAttribute("serial")]
         public async global::System.Threading.Tasks.Task InterleavedHardAndSoftAssertionsWorkTogether()
         {
             string[] tagsOfScenario = ((string[])(null));
@@ -250,7 +256,7 @@ await global::Catchy.ReqnrollPlugin.SoftFlush.RunIfNeededAsync(testRunner);
             global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("Interleaved hard and soft assertions work together", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
             string[] tagsOfRule = ((string[])(null));
             global::Reqnroll.RuleInfo ruleInfo = new global::Reqnroll.RuleInfo("Combination scenarios with ambient asserter", null, tagsOfRule);
-#line 26
+#line 27
 this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line hidden
             if ((global::Reqnroll.TagHelper.ContainsIgnoreTag(scenarioInfo.CombinedTags) || global::Reqnroll.TagHelper.ContainsIgnoreTag(featureTags)))
@@ -260,22 +266,22 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
             else
             {
                 await this.ScenarioStartAsync();
-#line 8
+#line 9
  await testRunner.GivenAsync("asserter source is Ambient", ((string)(null)), ((global::Reqnroll.Table)(null)), "Given ");
 #line hidden
-#line 27
+#line 28
  await testRunner.WhenAsync("I perform hard assertion that passes", ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
 #line hidden
-#line 28
- await testRunner.AndAsync("I perform soft assertion that passes", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
-#line hidden
 #line 29
- await testRunner.AndAsync("I perform hard assertion that passes", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
+ await testRunner.AndAsync("I perform soft assertion that passes", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
 #line hidden
 #line 30
- await testRunner.AndAsync("I perform soft assertion that passes", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
+ await testRunner.AndAsync("I perform hard assertion that passes", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
 #line hidden
 #line 31
+ await testRunner.AndAsync("I perform soft assertion that passes", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
+#line hidden
+#line 32
  await testRunner.ThenAsync("soft should have no failures", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
 #line hidden
 await global::Catchy.ReqnrollPlugin.SoftFlush.RunIfNeededAsync(testRunner);
@@ -283,9 +289,10 @@ await global::Catchy.ReqnrollPlugin.SoftFlush.RunIfNeededAsync(testRunner);
             await this.ScenarioCleanupAsync();
         }
         
-        [global::Microsoft.VisualStudio.TestTools.UnitTesting.TestMethodAttribute(callerLineNumber: 33, DisplayName="Stateful soft returns same instance")]
+        [global::Microsoft.VisualStudio.TestTools.UnitTesting.TestMethodAttribute(callerLineNumber: 34, DisplayName="Stateful soft returns same instance")]
         [global::Microsoft.VisualStudio.TestTools.UnitTesting.DescriptionAttribute("Stateful soft returns same instance")]
         [global::Microsoft.VisualStudio.TestTools.UnitTesting.TestPropertyAttribute("FeatureTitle", "Combination Tests for Stateless, Stateful, and Soft Assertions")]
+        [global::Microsoft.VisualStudio.TestTools.UnitTesting.TestCategoryAttribute("serial")]
         public async global::System.Threading.Tasks.Task StatefulSoftReturnsSameInstance()
         {
             string[] tagsOfScenario = ((string[])(null));
@@ -294,7 +301,7 @@ await global::Catchy.ReqnrollPlugin.SoftFlush.RunIfNeededAsync(testRunner);
             global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("Stateful soft returns same instance", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
             string[] tagsOfRule = ((string[])(null));
             global::Reqnroll.RuleInfo ruleInfo = new global::Reqnroll.RuleInfo("Combination scenarios with ambient asserter", null, tagsOfRule);
-#line 33
+#line 34
 this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line hidden
             if ((global::Reqnroll.TagHelper.ContainsIgnoreTag(scenarioInfo.CombinedTags) || global::Reqnroll.TagHelper.ContainsIgnoreTag(featureTags)))
@@ -304,22 +311,22 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
             else
             {
                 await this.ScenarioStartAsync();
-#line 8
+#line 9
  await testRunner.GivenAsync("asserter source is Ambient", ((string)(null)), ((global::Reqnroll.Table)(null)), "Given ");
 #line hidden
-#line 34
+#line 35
  await testRunner.WhenAsync("I access soft assertion instance", ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
 #line hidden
-#line 35
+#line 36
  await testRunner.AndAsync("I perform soft assertion that passes", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
 #line hidden
-#line 36
+#line 37
  await testRunner.AndAsync("I access soft assertion instance again", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
 #line hidden
-#line 37
+#line 38
  await testRunner.ThenAsync("soft instances should be the same", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
 #line hidden
-#line 38
+#line 39
  await testRunner.AndAsync("soft error count should be 0", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
 #line hidden
 await global::Catchy.ReqnrollPlugin.SoftFlush.RunIfNeededAsync(testRunner);
@@ -327,9 +334,10 @@ await global::Catchy.ReqnrollPlugin.SoftFlush.RunIfNeededAsync(testRunner);
             await this.ScenarioCleanupAsync();
         }
         
-        [global::Microsoft.VisualStudio.TestTools.UnitTesting.TestMethodAttribute(callerLineNumber: 40, DisplayName="Soft state inspection doesnt flush")]
+        [global::Microsoft.VisualStudio.TestTools.UnitTesting.TestMethodAttribute(callerLineNumber: 41, DisplayName="Soft state inspection doesnt flush")]
         [global::Microsoft.VisualStudio.TestTools.UnitTesting.DescriptionAttribute("Soft state inspection doesnt flush")]
         [global::Microsoft.VisualStudio.TestTools.UnitTesting.TestPropertyAttribute("FeatureTitle", "Combination Tests for Stateless, Stateful, and Soft Assertions")]
+        [global::Microsoft.VisualStudio.TestTools.UnitTesting.TestCategoryAttribute("serial")]
         public async global::System.Threading.Tasks.Task SoftStateInspectionDoesntFlush()
         {
             string[] tagsOfScenario = ((string[])(null));
@@ -338,7 +346,7 @@ await global::Catchy.ReqnrollPlugin.SoftFlush.RunIfNeededAsync(testRunner);
             global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("Soft state inspection doesnt flush", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
             string[] tagsOfRule = ((string[])(null));
             global::Reqnroll.RuleInfo ruleInfo = new global::Reqnroll.RuleInfo("Combination scenarios with ambient asserter", null, tagsOfRule);
-#line 40
+#line 41
 this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line hidden
             if ((global::Reqnroll.TagHelper.ContainsIgnoreTag(scenarioInfo.CombinedTags) || global::Reqnroll.TagHelper.ContainsIgnoreTag(featureTags)))
@@ -348,16 +356,16 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
             else
             {
                 await this.ScenarioStartAsync();
-#line 8
+#line 9
  await testRunner.GivenAsync("asserter source is Ambient", ((string)(null)), ((global::Reqnroll.Table)(null)), "Given ");
 #line hidden
-#line 41
+#line 42
  await testRunner.WhenAsync("I perform soft assertion that passes", ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
 #line hidden
-#line 42
+#line 43
  await testRunner.ThenAsync("soft should have no failures", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
 #line hidden
-#line 43
+#line 44
  await testRunner.AndAsync("soft error count should be 0", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
 #line hidden
 await global::Catchy.ReqnrollPlugin.SoftFlush.RunIfNeededAsync(testRunner);
@@ -365,9 +373,10 @@ await global::Catchy.ReqnrollPlugin.SoftFlush.RunIfNeededAsync(testRunner);
             await this.ScenarioCleanupAsync();
         }
         
-        [global::Microsoft.VisualStudio.TestTools.UnitTesting.TestMethodAttribute(callerLineNumber: 45, DisplayName="Custom stateful soft accumulates but no auto flush")]
+        [global::Microsoft.VisualStudio.TestTools.UnitTesting.TestMethodAttribute(callerLineNumber: 46, DisplayName="Custom stateful soft accumulates but no auto flush")]
         [global::Microsoft.VisualStudio.TestTools.UnitTesting.DescriptionAttribute("Custom stateful soft accumulates but no auto flush")]
         [global::Microsoft.VisualStudio.TestTools.UnitTesting.TestPropertyAttribute("FeatureTitle", "Combination Tests for Stateless, Stateful, and Soft Assertions")]
+        [global::Microsoft.VisualStudio.TestTools.UnitTesting.TestCategoryAttribute("serial")]
         public async global::System.Threading.Tasks.Task CustomStatefulSoftAccumulatesButNoAutoFlush()
         {
             string[] tagsOfScenario = ((string[])(null));
@@ -376,7 +385,7 @@ await global::Catchy.ReqnrollPlugin.SoftFlush.RunIfNeededAsync(testRunner);
             global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("Custom stateful soft accumulates but no auto flush", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
             string[] tagsOfRule = ((string[])(null));
             global::Reqnroll.RuleInfo ruleInfo = new global::Reqnroll.RuleInfo("Combination scenarios with ambient asserter", null, tagsOfRule);
-#line 45
+#line 46
 this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line hidden
             if ((global::Reqnroll.TagHelper.ContainsIgnoreTag(scenarioInfo.CombinedTags) || global::Reqnroll.TagHelper.ContainsIgnoreTag(featureTags)))
@@ -386,16 +395,16 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
             else
             {
                 await this.ScenarioStartAsync();
-#line 8
+#line 9
  await testRunner.GivenAsync("asserter source is Ambient", ((string)(null)), ((global::Reqnroll.Table)(null)), "Given ");
 #line hidden
-#line 46
+#line 47
  await testRunner.WhenAsync("I create a custom stateful asserter", ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
 #line hidden
-#line 47
+#line 48
  await testRunner.AndAsync("I perform soft assertion failures with custom asserter", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
 #line hidden
-#line 48
+#line 49
  await testRunner.ThenAsync("custom stateful error count should be 2", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
 #line hidden
 await global::Catchy.ReqnrollPlugin.SoftFlush.RunIfNeededAsync(testRunner);
