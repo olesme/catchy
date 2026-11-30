@@ -1,6 +1,7 @@
 using Catchy;
 using CatchyPlaywrightTests.Support;
 using CatchyTestHelpers;
+using static Catchy.StatelessAlias;
 
 namespace CatchyPlaywrightTests.Assertions
 {
@@ -10,24 +11,24 @@ namespace CatchyPlaywrightTests.Assertions
         public async Task InnerTextIs()
         {
             var page = EnsurePage();
-            await Stateless.Assert.That(page.Locator("h1")).InnerText().Is("todos");
+            await Check.That(page.Locator("h1")).InnerText().Is("todos");
             var message = await TestHelpers.ShouldFailWithMessageAsync(async () =>
-            await Stateless.Assert.That(page.Locator("h1")).InnerText().Is("wrong")
+            await Check.That(page.Locator("h1")).InnerText().Is("wrong")
             );
-            await Stateless.Assert.That(message).Contains("Expected \"todos\" to equal \"wrong\"");
-            await Stateless.Assert.That(message).Contains("InnerText");
+            await Check.That(message).Contains("Expected \"todos\" to equal \"wrong\"");
+            await Check.That(message).Contains("InnerText");
         }
 
         [Test]
         public async Task InnerTextContains()
         {
             var page = EnsurePage();
-            await Stateless.Assert.That(page.Locator("h1")).InnerText().Contains("odo");
+            await Check.That(page.Locator("h1")).InnerText().Contains("odo");
             var message = await TestHelpers.ShouldFailWithMessageAsync(async () =>
-            await Stateless.Assert.That(page.Locator("h1")).InnerText().Contains("dod")
+            await Check.That(page.Locator("h1")).InnerText().Contains("dod")
             );
-            await Stateless.Assert.That(message).Contains("Expected \"todos\" to contain \"dod\"");
-            await Stateless.Assert.That(message).Contains("InnerText");
+            await Check.That(message).Contains("Expected \"todos\" to contain \"dod\"");
+            await Check.That(message).Contains("InnerText");
         }
     }
 }

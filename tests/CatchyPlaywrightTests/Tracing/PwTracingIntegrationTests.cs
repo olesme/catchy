@@ -2,12 +2,13 @@ using Catchy;
 using Catchy.Configuration;
 using Catchy.Tracing;
 using CatchyPlaywrightTests.Support;
+using static Catchy.AmbientAlias;
 
 namespace CatchyPlaywrightTests.Tracing
 {
     // Wires OnAssertion to the Playwright trace via IBrowserContext.TraceSuccess/TraceError.
     //
-    // Why not Stateless.Assert: global singleton, no per-test identity, can't carry a context ref.
+    // Why not Check: global singleton, no per-test identity, can't carry a context ref.
     //
     // Why not a global [BeforeEvery(Test)] hook: has no access to the IBrowserContext that lives
     // in the test class instance — parallel tests would race on a shared reference.
@@ -30,9 +31,9 @@ namespace CatchyPlaywrightTests.Tracing
             // Capture this test's IBrowserContext in the closure.
             // TracingExtensions (Catchy.Tracing) call IBrowserContext.Tracing.GroupAsync internally.
             var ctx = Context!;
-            Ambient.Assert.Settings().OnAssertion.Add(async info =>
+            Check.Settings().OnAssertion.Add(async info =>
             {
-                var label = string.Join(" → ", info.Links);
+                var label = info.Chain;
                 await (info.Status switch
                 {
                     AssertionStatus.Passed  => ctx.TraceSuccess(label),
@@ -54,8 +55,8 @@ namespace CatchyPlaywrightTests.Tracing
         {
             var page = EnsurePage();
 
-            await Ambient.Assert.That(page.Locator("#todo-input")).IsVisible();
-            await Ambient.Assert.That(page.Locator("#todo-input")).IsEnabled();
+            await Check.That(page.Locator("#todo-input")).IsVisible();
+            await Check.That(page.Locator("#todo-input")).IsEnabled();
         }
 
         [Test]
@@ -66,11 +67,11 @@ namespace CatchyPlaywrightTests.Tracing
             // OnAssertion fires per-assertion before any flush — the browser is still
             // in the failure state when TraceError is called, so a screenshot hook
             // on OnSoftFailure would capture exactly the right moment.
-            await Ambient.Assert.Soft.That(page.Locator("#todo-input")).IsChecked(); // fails → TraceError
-            await Ambient.Assert.Soft.That(page.Locator("#todo-input")).IsVisible(); // passes → TraceSuccess
+            await Check.Soft.That(page.Locator("#todo-input")).IsChecked(); // fails → TraceError
+            await Check.Soft.That(page.Locator("#todo-input")).IsVisible(); // passes → TraceSuccess
 
-            await Stateless.Assert.That(Ambient.Assert.Soft.ErrorCount).Is(1);
-            Ambient.Assert.Soft.Clear();
+            await Check.That(Check.Soft.ErrorCount).Is(1);
+            Check.Soft.Clear();
         }
     }
 }

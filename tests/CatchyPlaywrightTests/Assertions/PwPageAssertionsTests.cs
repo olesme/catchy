@@ -1,6 +1,7 @@
 using Catchy;
 using CatchyPlaywrightTests.Support;
 using CatchyTestHelpers;
+using static Catchy.StatelessAlias;
 
 namespace CatchyPlaywrightTests.Assertions
 {
@@ -11,7 +12,7 @@ namespace CatchyPlaywrightTests.Assertions
         {
             var page = EnsurePage();
             var title = await page.TitleAsync();
-            await Stateless.Assert.That(title).Is("Playwright Test Page");
+            await Check.That(title).Is("Playwright Test Page");
         }
 
         [Test]
@@ -21,17 +22,17 @@ namespace CatchyPlaywrightTests.Assertions
             var title = await page.TitleAsync();
 
             var message = await TestHelpers.ShouldFailWithMessageAsync(async () =>
-                await Stateless.Assert.That(title).Is("wrong-title"));
+                await Check.That(title).Is("wrong-title"));
 
-            await Stateless.Assert.That(message).Contains("Expected \"Playwright Test Page\" to equal \"wrong-title\"");
-            await Stateless.Assert.That(message).Contains("wrong-title");
+            await Check.That(message).Contains("Expected \"Playwright Test Page\" to equal \"wrong-title\"");
+            await Check.That(message).Contains("wrong-title");
         }
 
         [Test]
         public async Task TitleContains_Positive()
         {
             var page = EnsurePage();
-            await Stateless.Assert.That(page).Title().Contains("Playwright");
+            await Check.That(page).Title().Contains("Playwright");
         }
 
         [Test]
@@ -40,10 +41,10 @@ namespace CatchyPlaywrightTests.Assertions
             var page = EnsurePage();
 
             var message = await TestHelpers.ShouldFailWithMessageAsync(async () =>
-                await Stateless.Assert.That(page).Title().Contains("missing-substring"));
+                await Check.That(page).Title().Contains("missing-substring"));
 
-            await Stateless.Assert.That(message).Contains("Expected \"Playwright Test Page\" to contain \"missing-substring\"");
-            await Stateless.Assert.That(message).Contains("missing-substring");
+            await Check.That(message).Contains("Expected \"Playwright Test Page\" to contain \"missing-substring\"");
+            await Check.That(message).Contains("missing-substring");
         }
     }
 }

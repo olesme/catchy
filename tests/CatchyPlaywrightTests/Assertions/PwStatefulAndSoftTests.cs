@@ -1,5 +1,6 @@
 using Catchy;
 using CatchyPlaywrightTests.Support;
+using static Catchy.StatelessAlias;
 
 namespace CatchyPlaywrightTests.Assertions
 {
@@ -9,12 +10,12 @@ namespace CatchyPlaywrightTests.Assertions
         public async Task StatefulAsserter_Chaining_MultipleAssertions()
         {
             var page = EnsurePage();
-            var stateful = Asserter.NewStateful();
+            var assert = Asserter.NewStateful();
 
             var title = await page.TitleAsync();
-            await stateful.That(title).Is("Playwright Test Page");
-            await stateful.That(page.Locator("#todo-input")).IsVisible();
-            await stateful.That(page.Locator("#todo-input")).IsEnabled();
+            await assert.That(title).Is("Playwright Test Page");
+            await assert.That(page.Locator("#todo-input")).IsVisible();
+            await assert.That(page.Locator("#todo-input")).IsEnabled();
         }
 
         [Test]
@@ -27,7 +28,7 @@ namespace CatchyPlaywrightTests.Assertions
             await verify.That(page.Locator("#todo-input")).IsEnabled();
             await verify.That(page.Locator("#todo-input")).IsChecked();
 
-            await Stateless.Assert.That(verify.ErrorCount).Is(1);
+            await Check.That(verify.ErrorCount).Is(1);
         }
 
         [Test]
@@ -40,7 +41,7 @@ namespace CatchyPlaywrightTests.Assertions
             await verify.That(page.Locator("h1")).IsEditable();
             await verify.That(page.Locator("#todo-input")).IsVisible();
 
-            await Stateless.Assert.That(verify.ErrorCount).Is(2);
+            await Check.That(verify.ErrorCount).Is(2);
         }
     }
 }
