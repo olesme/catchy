@@ -48,5 +48,10 @@ namespace Catchy
     public partial class StatelessAsserter : Asserter
     {
         internal StatelessAsserter(AssertionSettings? settings = null) : base(settings) { }
+
+        private StatelessAsserter(AssertionSettings shared, bool _) : base(shared, softState: null) { }
+
+        /// <summary>The asserter of <see cref="AssertionSettings.Global"/> itself (no copy).</summary>
+        internal static StatelessAsserter OnGlobalSettings() => new(AssertionSettings.Global, true);
     }
 }

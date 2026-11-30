@@ -93,6 +93,11 @@ await verify.That(y).Is(2);
 var typedSoft = Asserter.NewSoft<AssertionException>();
 ```
 
+An asserter takes a copy of its settings when it is created: of `AssertionSettings.Global`, of the settings passed in,
+or of `Global` changed by the configure callback. Later changes to `Global` reach only asserters created afterwards,
+and a change through `asserter.Settings()` reaches only that asserter (and its `Soft`). The ambient asserter is created
+per test, so configure `Global` once at startup. `Stateless.Assert` is the exception: it uses `Global` itself.
+
 ## Soft Assertions
 
 ### Models

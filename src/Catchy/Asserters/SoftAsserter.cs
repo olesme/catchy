@@ -11,10 +11,12 @@ namespace Catchy
         public int ErrorCount => SoftState.ErrorCount;
         public IReadOnlyList<Exception> Errors => SoftState.Errors;
 
-        public SoftAsserter() : this(AssertionSettings.Global, new()) { }
-        public SoftAsserter(SoftState softState) : this(AssertionSettings.Global, softState) { }
-        public SoftAsserter(AssertionSettings settings) : this(settings, new()) { }
+        public SoftAsserter() : this(AssertionSettings.Global.Clone(), new()) { }
+        public SoftAsserter(SoftState softState) : this(AssertionSettings.Global.Clone(), softState) { }
+        public SoftAsserter(AssertionSettings settings) : this(settings.Clone(), new()) { }
         public SoftAsserter(Action<AssertionSettings> configure) : this(Configured(configure), new()) { }
+
+        /// <summary>Uses <paramref name="settings"/> as given (a stateful asserter's Soft shares the parent's).</summary>
         internal SoftAsserter(AssertionSettings settings, SoftState softState)
             : base(settings, softState) { _softState = softState; }
 

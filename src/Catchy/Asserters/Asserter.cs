@@ -18,8 +18,13 @@ namespace Catchy
         internal SoftState? _softState = null;
         internal bool _isSoftMode = false;
 
+        // Settings rule: an asserter takes a copy of its settings when it is created (of the given settings, or of
+        // AssertionSettings.Global), so later changes to Global or to the object passed in don't reach it, and changes
+        // through asserter.Settings() reach only that asserter. Two asserters share settings on purpose: the global
+        // DefaultStateless, which is the asserter of AssertionSettings.Global itself, and a stateful asserter's Soft.
+
         protected Asserter(AssertionSettings? settings = null)
-            => _settings = settings ?? AssertionSettings.Global;
+            => _settings = (settings ?? AssertionSettings.Global).Clone();
 
         protected Asserter(Action<AssertionSettings> configure)
         {
@@ -28,6 +33,7 @@ namespace Catchy
             _settings = s;
         }
 
+        /// <summary>Uses <paramref name="settings"/> as given, without a copy.</summary>
         protected Asserter(AssertionSettings settings, SoftState? softState = null, bool isNoOp = false)
         {
             _settings = settings;
@@ -36,11 +42,12 @@ namespace Catchy
         }
 
         /// <summary>
-        /// Global singleton stateless hard asserter.
+        /// Global singleton stateless hard asserter. It uses <see cref="AssertionSettings.Global"/> itself, so it sees
+        /// the global settings as they are when each assertion runs.
         /// Thread-safe for read-only verification chains.
         /// See <see cref="StatefulAsserter"/> documentation for thread-safety guidelines.
         /// </summary>
-        public static StatelessAsserter DefaultStateless { get; } = new();
+        public static StatelessAsserter DefaultStateless { get; } = StatelessAsserter.OnGlobalSettings();
         public static StatefulAsserter NewStateful(AssertionSettings? settings = null) => new(settings);
         public static StatefulAsserter NewStateful(Action<AssertionSettings> configure) => new(configure);
 
