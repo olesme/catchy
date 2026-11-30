@@ -36,7 +36,35 @@ namespace Catchy
         internal readonly TValue _value;
         internal readonly Func<Task<TValue?>>? _asyncProvider;
 
-        internal virtual TValue GetValue() => _value;
+        // A projected value (For, DelegateTo, ThatHas): computed on first use, which is when a check runs, so a failing
+        // projection fails inside the pipeline (soft capture, hooks) and a skipped chain never computes it.
+        private readonly Func<TValue>? _deferredValue;
+        private bool _deferredResolved;
+        private TValue _deferredResult = default!;
+
+        internal virtual TValue GetValue()
+        {
+            if (_deferredValue is null) return _value;
+            if (!_deferredResolved)
+            {
+                _deferredResult = _deferredValue();
+                _deferredResolved = true;
+            }
+            return _deferredResult;
+        }
+
+        /// <summary>True when the value is only known when the checks run (an async provider or a projection).</summary>
+        internal bool HasDeferredValue => _asyncProvider is not null || _deferredValue is not null;
+
+        /// <summary>True for a projected value (For, DelegateTo, ThatHas).</summary>
+        internal bool IsProjected => _deferredValue is not null;
+
+        internal ValueAssertions(AssertionPipeline pipeline, Func<TValue> deferredValue, bool deferred)
+            : base(pipeline)
+        {
+            _value = default!;
+            _deferredValue = deferredValue;
+        }
 
         public ValueAssertions(AssertionPipeline pipeline)
             : base(pipeline)
@@ -243,6 +271,11 @@ namespace Catchy
 
         protected ValueAssertions(AssertionPipeline pipeline, Func<Task<TValue?>> asyncProvider)
             : base(pipeline, asyncProvider)
+        {
+        }
+
+        private protected ValueAssertions(AssertionPipeline pipeline, Func<TValue> deferredValue, bool deferred)
+            : base(pipeline, deferredValue, deferred)
         {
         }
 

@@ -50,5 +50,15 @@ namespace Catchy.Sdk
 
         internal CheckOperation WithActual(object? actual)
             => new(PassesSync, PassesAsync, FailBody, IsSkipped, IsOr, actual, ExpectedObject, HintsFactory, InnerExceptionsFactory);
+
+        /// <summary>
+        /// Set for an operation whose real check is created only when it runs (a check on a projected value, which
+        /// must not be computed while the chain is built). The pipeline creates it inside the same error handling as
+        /// the check itself.
+        /// </summary>
+        internal Func<CheckOperation>? CreateAtRun { get; private init; }
+
+        internal static CheckOperation Deferred(Func<CheckOperation> create)
+            => new(null, null, () => string.Empty, false, false, null, null, null, null) { CreateAtRun = create };
     }
 }

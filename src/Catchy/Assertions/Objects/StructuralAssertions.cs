@@ -8,7 +8,7 @@ namespace Catchy
     [GenerateQuantifiedEntryPoints]
     public class StructuralAssertions<T> : ValueAssertions<StructuralAssertions<T>, T>
     {
-        internal bool _isNull => _value is null;
+        internal bool _isNull => GetValue() is null;
 
         public StructuralAssertions([AllowNull] T value, AssertionPipeline pipeline)
             : base(pipeline, value!) { }
@@ -18,6 +18,10 @@ namespace Catchy
         /// </summary>
         public StructuralAssertions(AssertionPipeline pipeline, [AllowNull] T value)
             : base(pipeline, value!) { }
+
+        /// <summary>A projected value, computed when the checks run (see <c>ThatHas</c>).</summary>
+        internal StructuralAssertions(AssertionPipeline pipeline, Func<T> deferredValue)
+            : base(pipeline, deferredValue, deferred: true) { }
     }
 
     public static partial class AsserterExtensions
@@ -164,8 +168,7 @@ namespace Catchy
             [CallerArgumentExpression(nameof(project))] string? expr = null)
         {
             a.Link("ThatHas", expr);
-            var projected = !a.GetIsNull() ? project(a.GetValue()) : default;
-            return new StructuralAssertions<TValue>(projected, a.GetPipeline());
+            return new StructuralAssertions<TValue>(a.GetPipeline(), () => a.GetIsNull() ? default! : project(a.GetValue()));
         }
 
         /// <summary>Alias for ThatHas — projects to a property/field for further assertions.</summary>

@@ -34,10 +34,17 @@ namespace Catchy.Sdk
                 return a;
             }
 
+            // Checks read the value when they are created; for a projected value that must wait until the chain runs.
+            if (a.IsProjected)
+            {
+                ((IAssertions)a).AddOp(CheckOperation.Deferred(() => opFactory(a)));
+                return a;
+            }
+
             var op = opFactory(a);
-            // Hooks see the value under test as AssertionInfo.Actual. A provider-backed value (e.g. Playwright) is only
+            // Hooks see the value under test as AssertionInfo.Actual. A provider-backed or projected value is only
             // known when the check runs, so it is left to the check.
-            if (op.ActualObject is null && a._asyncProvider is null)
+            if (op.ActualObject is null && !a.HasDeferredValue)
                 op = op.WithActual(a.GetValue());
             ((IAssertions)a).AddOp(op);
             return a;
@@ -164,8 +171,14 @@ namespace Catchy.Sdk
         {
             if (propertyName is not null)
                 a.Link(propertyName);
-            return new ValueAssertions<TValue>(a.GetPipeline(), select(a.GetValue())!);
+            return new ValueAssertions<TValue>(a.GetPipeline(), Projection(a, select), deferred: true);
         }
+
+        // The projected value is computed when a check reads it, not while the chain is built; a null parent gives
+        // default, as a missing member would.
+        private static Func<TValue> Projection<TSelf, TValue>(ValueAssertions<TSelf> a, Func<TSelf, TValue> select)
+            where TSelf : notnull
+            => () => a.GetValue() is { } parent ? select(parent) : default!;
 
         /// <summary>
         /// Delegates to assertions for a projected sub-value while keeping the outer chain clean.
@@ -193,7 +206,7 @@ namespace Catchy.Sdk
 
             try
             {
-                delegated(new ValueAssertions<TValue>(pipeline, select(a.GetValue())!));
+                delegated(new ValueAssertions<TValue>(pipeline, Projection(a, select), deferred: true));
             }
             finally
             {

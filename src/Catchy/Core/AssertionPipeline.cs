@@ -381,6 +381,8 @@ namespace Catchy.Sdk
             {
                 try
                 {
+                    // A check on a projected value is created now, so a failing projection is handled like a failing check.
+                    if (op.CreateAtRun is { } create) op = create();
                     passes = op.IsAsync
                         ? await op.PassesAsync!().ConfigureAwait(false)
                         : op.PassesSync!();

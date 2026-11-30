@@ -135,6 +135,10 @@ await Assert.That<Product>(product).HasValidSku();
 
 Visible chain stays 1:1 with the user call site while delegated checks still execute and contribute failures.
 
+The selector runs when the checks run, not while the chain is built: an exception in it (or a null parent, which gives
+`default`) is handled like any failing check, collected in soft mode, and a chain skipped with `When(false)` never runs it.
+The same holds for `For(...)` and `ThatHas(...)`.
+
 ### Delegating to logic in `[AssertFor]` methods
 
 Define reusable boolean checks in `[AssertFor]` classes and compose them without
