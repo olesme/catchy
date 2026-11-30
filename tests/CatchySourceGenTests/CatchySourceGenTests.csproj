@@ -6,6 +6,8 @@
 		<Nullable>enable</Nullable>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<IsTestProject>true</IsTestProject>
+		<!-- A quantified entry over a user type must start the chain the user's entry declares (QuantifiedEntryGeneratorTests). -->
+		<WarningsAsErrors>$(WarningsAsErrors);CS8620</WarningsAsErrors>
 	</PropertyGroup>
 
 	<ItemGroup>

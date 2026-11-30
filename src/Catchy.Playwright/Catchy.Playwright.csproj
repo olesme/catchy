@@ -15,6 +15,8 @@
   </ItemGroup>
 	<ItemGroup>
 		<ProjectReference Include="..\Catchy\Catchy.csproj" />
+		<!-- Generates the quantified entries (ThatEachOf over IFrame, ILocator, ...) from this package's That(...) entries. -->
+		<ProjectReference Include="..\Catchy.SourceGenerator\Catchy.SourceGenerator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="all" />
 	</ItemGroup>
   <ItemGroup>
 	<None Include="README.md" Pack="true" PackagePath="\" />

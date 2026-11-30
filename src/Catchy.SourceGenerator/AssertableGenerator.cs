@@ -1033,6 +1033,7 @@ namespace Catchy.SourceGenerator
             string MethodName,
             string ReturnType,
             string SelfType,
+            string SelfParamName,
             string ElementType,
             string TargetParamName,
             string? TargetCaeParamName,
@@ -1040,9 +1041,15 @@ namespace Catchy.SourceGenerator
             ImmutableArray<string> MethodTypeParameters,
             ImmutableArray<string> MethodConstraints,
             int From,
-            int To);
+            int To,
+            // The element type that decides the parameter shape (the __._ separator). A typed overload of a generic
+            // template takes the template's type parameter here, so both have the same parameters with T substituted
+            // and overload resolution prefers the typed one instead of reporting an ambiguity.
+            string? ShapeElementType = null);
 
-        private sealed record ExtraParam(string Type, string Name, string? Default, string? CaeTarget);
+        // CallerInfo: CallerFilePath, CallerLineNumber or CallerMemberName, re-emitted on the overload so the
+        // compiler fills it at the user's call site rather than leaving the default.
+        private sealed record ExtraParam(string Type, string Name, string? Default, string? CaeTarget, string? CallerInfo);
 
         private static ArityMethodModel? GetArityModel(
             GeneratorAttributeSyntaxContext ctx, System.Threading.CancellationToken ct)
@@ -1103,7 +1110,8 @@ namespace Catchy.SourceGenerator
                     p.Type.ToDisplayString(),
                     p.Name,
                     p.HasExplicitDefaultValue ? FormatDefault(p.ExplicitDefaultValue) : null,
-                    GetCallerExpressionTarget(p)))
+                    GetCallerExpressionTarget(p),
+                    GetCallerInfo(p)))
                 .ToImmutableArray();
 
             var containingType = method.ContainingType;
@@ -1126,6 +1134,7 @@ namespace Catchy.SourceGenerator
                 method.Name,
                 method.ReturnType.ToDisplayString(),
                 allParams[0].Type.ToDisplayString(),
+                allParams[0].Name,
                 elemType,
                 target,
                 targetCaePName,
@@ -1189,13 +1198,18 @@ namespace Catchy.SourceGenerator
         {
             var vPs = string.Join(", ", Enumerable.Range(1, n).Select(i => $"{model.ElementType} {c}{i}"));
             var otherStr = BuildOtherParamString(nonCae);
-            var sep = BuildSeparatorString(model.ElementType, nonCae);
+            var sep = BuildSeparatorString(model.ShapeElementType ?? model.ElementType, nonCae);
             var caeParams = string.Join(", ",
                 Enumerable.Range(1, n).Select(i => $"[CallerArgumentExpression(nameof({c}{i}))] string? _e{i} = null"));
             var otherCaePart = BuildOtherCaeString(nonCae, caeMap);
+            // The receiver's expression (Check in Check.ThatEachOf(x, y)) is captured here and passed on; otherwise the
+            // forwarded call would capture the overload's own parameter name and render the chain as a.ThatEachOf(...).
+            var selfCae = caeMap.TryGetValue(model.SelfParamName, out var sc) ? sc : null;
+            var selfCaePart = selfCae is null ? "" : $", [CallerArgumentExpression(nameof(a))] string? {selfCae.Name} = null";
             var otherFwd = nonCae.Count > 0
                 ? ", " + string.Join(", ", nonCae.Select(p => $"{p.Name}: {p.Name}"))
                 : "";
+            if (selfCae is not null) otherFwd += $", {selfCae.Name}: {selfCae.Name}";
             var vals = string.Join(", ", Enumerable.Range(1, n).Select(i => $"{c}{i}"));
             var targetCaeArg = BuildTargetCaeArg(model, nonCae, n);
 
@@ -1203,7 +1217,7 @@ namespace Catchy.SourceGenerator
                 ? $"<{string.Join(", ", model.MethodTypeParameters)}>": string.Empty;
             AppendGeneratedSummary(sb, 2, $"Convenience overload for {model.MethodName} with {n} values.");
             sb.AppendLine("        [DebuggerHidden, StackTraceHidden, AssertionMethod]");
-            sb.AppendLine($"        public static {model.ReturnType} {model.MethodName}{genericSuffix}(this {model.SelfType} a, {vPs}{sep}{otherStr}, {caeParams}{otherCaePart})");
+            sb.AppendLine($"        public static {model.ReturnType} {model.MethodName}{genericSuffix}(this {model.SelfType} a, {vPs}{sep}{otherStr}, {caeParams}{otherCaePart}{selfCaePart})");
             foreach (var constraint in model.MethodConstraints)
                 sb.AppendLine($"            {constraint}");
             sb.AppendLine("        {");
@@ -1214,7 +1228,11 @@ namespace Catchy.SourceGenerator
 
         private static string BuildOtherParamString(List<ExtraParam> nonCae)
             => nonCae.Count > 0
-                ? ", " + string.Join(", ", nonCae.Select(p => { var s = $"{p.Type} {p.Name}"; return p.Default is not null ? s + " = " + p.Default : s; }))
+                ? ", " + string.Join(", ", nonCae.Select(p =>
+                {
+                    var s = $"{(p.CallerInfo is null ? "" : $"[{p.CallerInfo}] ")}{p.Type} {p.Name}";
+                    return p.Default is not null ? s + " = " + p.Default : s;
+                }))
                 : "";
 
         private static void AppendGeneratedSummary(StringBuilder sb, int indentLevel, string summary)
@@ -1361,6 +1379,19 @@ namespace Catchy.SourceGenerator
                     && s == targetName) return true;
             }
             return false;
+        }
+
+        private static string? GetCallerInfo(IParameterSymbol p)
+        {
+            foreach (var attr in p.GetAttributes())
+            {
+                var name = attr.AttributeClass?.ToDisplayString();
+                if (name is "System.Runtime.CompilerServices.CallerFilePathAttribute"
+                    or "System.Runtime.CompilerServices.CallerLineNumberAttribute"
+                    or "System.Runtime.CompilerServices.CallerMemberNameAttribute")
+                    return name.Substring("System.Runtime.CompilerServices.".Length, name.Length - "System.Runtime.CompilerServices.".Length - "Attribute".Length);
+            }
+            return null;
         }
 
         private static string? GetCallerExpressionTarget(IParameterSymbol p)

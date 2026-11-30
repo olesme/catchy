@@ -75,6 +75,12 @@ namespace Catchy.SourceGenerator
 
             context.RegisterSourceOutput(assertViaModels,
                 static (spc, models) => EmitAssertVias(spc, models));
+
+            var quantifiedEntries = context.CompilationProvider
+                .Select(static (compilation, _) => DiscoverQuantifiedEntries(compilation));
+
+            context.RegisterSourceOutput(quantifiedEntries,
+                static (spc, model) => EmitQuantifiedEntries(spc, model));
         }
     }
 }

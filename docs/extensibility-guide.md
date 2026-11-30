@@ -31,6 +31,11 @@ For package-level implementation flow and delivery requirements, see [integratio
 - Source generation is optional and requires explicit `Catchy.SourceGenerator` package reference in your project.
 - When `Catchy.SourceGenerator` is referenced, it auto-registers itself as an analyzer via package assets (`analyzers` + `buildTransitive`).
 - If you do not use generation attributes (`[AssertFor]`, `[Assertable]`, `[GenerateTypedOverloads]`), do not add `Catchy.SourceGenerator`.
+- An entry of your own that starts the chain with a nullable value type, `That(this Asserter a, Widget? value)` returning
+  `ValueAssertions<Widget?>` (or `That(Money value)` returning `ValueAssertions<Money?>` for a struct), also gets
+  `ThatEachOf`, `ThatAnyOf` and `ThatNoneOf` over `Widget` items that start the same chain, so assertions declared on
+  `ValueAssertions<Widget?>` apply to each item. The built-in entries (`string`, `Uri`, `DateTime`, `bool`, ...) work
+  the same way.
 
 Minimal package setup:
 

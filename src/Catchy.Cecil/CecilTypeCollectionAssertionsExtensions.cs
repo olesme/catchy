@@ -44,8 +44,8 @@ namespace Catchy
         /// Each/Any/None semantics automatically — no special quantified overload needed.
         /// </summary>
         [DebuggerHidden, StackTraceHidden, AssertionMethod]
-        public static ValueAssertions<Type> DoNotHaveDependencyOnIL(
-            this ValueAssertions<Type> a,
+        public static ValueAssertions<Type?> DoNotHaveDependencyOnIL(
+            this ValueAssertions<Type?> a,
             string namespaceOrAssemblyName,
             [CallerArgumentExpression(nameof(namespaceOrAssemblyName))] string? expr = null)
         {
@@ -55,8 +55,9 @@ namespace Catchy
             a.Op(a => CheckOperation.Sync(
                 () =>
                 {
+                    if (a.GetValue() is not { } type) { failure = "Expected a type, but was null"; return false; }
                     var op = CecilDependencyChecks.NoneHaveDependencyOn(
-                        [a.GetValue()], namespaceOrAssemblyName, a.IsSkipped());
+                        [type], namespaceOrAssemblyName, a.IsSkipped());
                     var ok = op.PassesSync!();
                     if (!ok) failure = op.FailBecause();
                     return ok;
@@ -67,8 +68,8 @@ namespace Catchy
         }
 
         [DebuggerHidden, StackTraceHidden, AssertionMethod]
-        public static ValueAssertions<Type> HaveDependencyOnIL(
-            this ValueAssertions<Type> a,
+        public static ValueAssertions<Type?> HaveDependencyOnIL(
+            this ValueAssertions<Type?> a,
             string namespaceOrAssemblyName,
             [CallerArgumentExpression(nameof(namespaceOrAssemblyName))] string? expr = null)
         {
@@ -78,8 +79,9 @@ namespace Catchy
             a.Op(a => CheckOperation.Sync(
                 () =>
                 {
+                    if (a.GetValue() is not { } type) { failure = "Expected a type, but was null"; return false; }
                     var op = CecilDependencyChecks.AllHaveDependencyOn(
-                        [a.GetValue()], namespaceOrAssemblyName, a.IsSkipped());
+                        [type], namespaceOrAssemblyName, a.IsSkipped());
                     var ok = op.PassesSync!();
                     if (!ok) failure = op.FailBecause();
                     return ok;
