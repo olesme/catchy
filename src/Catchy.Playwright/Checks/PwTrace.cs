@@ -21,6 +21,23 @@ namespace Catchy.Sdk
         /// <summary>Throws when the installed Playwright lacks the API zone; for a test that guards the binding.</summary>
         public static void EnsureAvailable() => _ = Bound.Value;
 
+        /// <summary>Whether <paramref name="target"/> is an object of Playwright's, whose calls a trace records.</summary>
+        public static bool CanName(object? target) => target is not null && Bound.Value.IsPlaywrightObject(target);
+
+        /// <summary>
+        /// Runs the chain of <paramref name="pipeline"/> in a zone titled with its text and located at its source, so
+        /// every Playwright call its checks make on <paramref name="target"/> appears under it in the trace. A target
+        /// that is not Playwright's own (an implementation of the interface written for a test) has no trace, so the
+        /// chain runs as it is.
+        /// </summary>
+        public static void NameChain(AssertionPipeline pipeline, object? target)
+        {
+            if (!CanName(target)) return;
+            pipeline.AddExecutionWrapper(async (p, next) =>
+                await InZoneAsync(target!, ChainRenderer.Render(p.Links, int.MaxValue).chain, p.Source,
+                    async () => { await next().ConfigureAwait(false); return true; }).ConfigureAwait(false));
+        }
+
         /// <summary>
         /// Runs <paramref name="action"/> with the Playwright calls it makes on <paramref name="target"/> (a page, frame,
         /// locator or browser context) titled <paramref name="title"/> at <paramref name="source"/>. Inside a zone that
@@ -108,6 +125,12 @@ namespace Catchy.Sdk
                     FrameLine = P(frame, "Line"),
                     FrameFunction = P(frame, "Function"),
                 };
+            }
+
+            public bool IsPlaywrightObject(object target)
+            {
+                var owner = target is ILocator locator ? locator.Page : target;
+                return owner is not null && ConnectionField.DeclaringType!.IsInstanceOfType(owner);
             }
 
             public ZoneSlot ZonesOf(object target)

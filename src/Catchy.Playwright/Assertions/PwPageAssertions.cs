@@ -18,6 +18,7 @@ namespace Catchy
         {
             var p = a.NewPipeline(asserterExpr: aExpr, methodName: "That",
                 valueExpr: vExpr, file: file, line: line, member: member);
+            PwTrace.NameChain(p, value); // its Playwright calls appear in the trace under the chain, at this call site
             return new ValueAssertions<IPage>(p, value);
         }
     }

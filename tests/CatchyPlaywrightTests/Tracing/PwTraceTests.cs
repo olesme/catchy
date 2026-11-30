@@ -50,6 +50,32 @@ namespace CatchyPlaywrightTests.Tracing
             await Check.That(stacks).Contains("Outer.cs").And().DoesNotContain("Inner.cs");
         }
 
+        // A plain Catchy chain: its entry names it, so the Playwright calls of an Expect-based check and of a polled one
+        // appear under the chain's text at the line of this test that wrote it.
+        [Test]
+        public async Task A_chain_is_named_in_the_trace_at_its_line()
+        {
+            var page = EnsurePage();
+            var traceFile = Path.Combine(Path.GetTempPath(), $"catchy-trace-{Guid.NewGuid():N}.zip");
+            await Context!.Tracing.StartAsync(new() { Snapshots = false });
+
+            var visibleLine = Line(); await Check.That(page.Locator("#todo-input")).IsVisible();
+            var uniqueLine = Line(); await Check.That(page.Locator("#todo-input")).IsUnique();
+
+            await Context.Tracing.StopAsync(new() { Path = traceFile });
+            var trace = ReadTrace(traceFile, ".trace");
+            var stacks = ReadTrace(traceFile, ".stacks");
+            File.Delete(traceFile);
+
+            await Check.That(trace).Contains("\"title\":\"Check.That(page.Locator(\\\"#todo-input\\\")).IsVisible()\"")
+                .And().Contains("\"title\":\"Check.That(page.Locator(\\\"#todo-input\\\")).IsUnique()\"");
+            await Check.That(stacks).Contains(nameof(PwTraceTests) + ".cs")
+                .And().Contains($",{visibleLine},0,\"{nameof(A_chain_is_named_in_the_trace_at_its_line)}\"]")
+                .And().Contains($",{uniqueLine},0,\"{nameof(A_chain_is_named_in_the_trace_at_its_line)}\"]");
+        }
+
+        private static int Line([System.Runtime.CompilerServices.CallerLineNumber] int line = 0) => line;
+
         // Calls are in *.trace; their stacks (file names, lines) in trace.stacks.
         private static string ReadTrace(string zip, string extension)
         {

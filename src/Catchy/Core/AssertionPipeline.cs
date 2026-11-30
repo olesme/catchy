@@ -190,6 +190,29 @@ namespace Catchy.Sdk
 
         internal void AddResolver(Func<Task> resolve) => (_resolvers ??= []).Add(resolve);
 
+        private List<Func<AssertionPipeline, Func<ValueTask>, ValueTask>>? _chainWrappers;
+
+        /// <summary>
+        /// Adds a wrapper around this chain's run, with the contract of <see cref="AssertionSettings.OnExecution"/> (call
+        /// <c>next</c> to run the checks) but for this chain only: an integration's entry can run its chains in a scope
+        /// of the library it integrates (Catchy.Playwright names them in the Playwright trace). Runs inside the
+        /// settings' wrappers.
+        /// </summary>
+        public void AddExecutionWrapper(Func<AssertionPipeline, Func<ValueTask>, ValueTask> wrapper)
+            => (_chainWrappers ??= []).Add(wrapper);
+
+        private Func<ValueTask> Wrap(Func<ValueTask> inner, IReadOnlyList<Func<AssertionPipeline, Func<ValueTask>, ValueTask>> wrappers)
+        {
+            var next = inner;
+            for (int w = wrappers.Count - 1; w >= 0; w--)
+            {
+                var wrapper = wrappers[w];
+                var curNext = next;
+                next = () => wrapper(this, curNext);
+            }
+            return next;
+        }
+
         internal int ResolverCount => _resolvers?.Count ?? 0;
 
         internal async Task ResolveAsync(int count)
@@ -227,16 +250,12 @@ namespace Catchy.Sdk
             }
 
             Func<ValueTask> next = core;
+            // The chain's own wrappers run closest to the checks, the settings' wrappers around them; in each list the
+            // first added runs outermost.
+            if (!_bypassExecutionWrappersAndHooks && _chainWrappers is { Count: > 0 })
+                next = Wrap(next, _chainWrappers);
             if (wrappers.Count > 0)
-            {
-                // Build wrapper chain: last added wrapper executes outermost.
-                for (int w = wrappers.Count - 1; w >= 0; w--)
-                {
-                    var wrapper = wrappers[w];
-                    var curNext = next;
-                    next = () => wrapper(this, curNext);
-                }
-            }
+                next = Wrap(next, wrappers);
 
             try
             {

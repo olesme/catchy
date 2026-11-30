@@ -88,7 +88,8 @@ namespace CatchyPlaywrightTests.Assertions
                     .WithTimeout(50)); // Much shorter to avoid race
 
             await Check.That(failMessage).Contains("Locator expected to have text 'stable-title'");
-            await Check.That(failMessage).Contains(@"Expect ""ToHaveTextAsync"" with timeout 50ms");
+            // Playwright's call log names the call after the chain (its trace zone) and shows the timeout it used.
+            await Check.That(failMessage).Contains(@"Check.That(title).HasText(""stable-title"").WithTimeout(50) with timeout 50ms");
 
             // Now with sufficient timeout - should pass
             await Check.That(title)
