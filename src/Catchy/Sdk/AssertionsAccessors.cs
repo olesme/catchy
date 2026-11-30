@@ -43,6 +43,35 @@ namespace Catchy.Sdk
             return a;
         }
 
+        /// <summary>
+        /// Adds a custom assertion to the chain: renders it as <c>.{name}(args)</c> and checks <paramref name="passes"/>
+        /// against the value when the chain runs, with <paramref name="failBody"/> as the failure message. Soft or
+        /// hard mode, hooks, <c>Because</c>, <c>When</c> and quantified entries (<c>ThatEachOf</c>) apply as to a
+        /// built-in assertion. A provider-backed value is awaited once.
+        /// </summary>
+        /// <example>
+        /// <code>
+        /// public static ValueAssertions&lt;Order&gt; IsShippable(this ValueAssertions&lt;Order&gt; a)
+        ///     => a.Assertion("IsShippable", o => o.Status == OrderStatus.Confirmed,
+        ///                    o => $"Expected order {o.Id} to be shippable, but it is {o.Status}");
+        /// </code>
+        /// </example>
+        public static ValueAssertions<T> Assertion<T>(this ValueAssertions<T> a, string name,
+            Func<T, bool> passes, Func<T, string> failBody, params string?[] args)
+        {
+            a.Link(name, args);
+            return a.Op(x =>
+            {
+                if (x._asyncProvider is null)
+                    return CheckOperation.Sync(() => passes(x.GetValue()), () => failBody(x.GetValue()));
+
+                T value = default!;
+                return CheckOperation.Async(
+                    async () => { value = (await x.GetValueAsync().ConfigureAwait(false))!; return passes(value); },
+                    () => failBody(value));
+            });
+        }
+
         public static bool IsSkipped<TAssert>(this TAssert a)
             where TAssert : IAssertions
             => ((IAssertions)a).IsSkipped();

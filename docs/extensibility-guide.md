@@ -14,6 +14,15 @@ cross-type structural comparison rules.
 
 ## Overview of extensibility mechanisms
 
+Where to start:
+
+- With `Catchy.SourceGenerator`: [`[AssertFor]`](#3-assertfor--assertion-class). Each assertion is a
+  `static bool` method; the generator adds the entry point and the fluent methods.
+- Without it: [a plain extension method](#1-plain-extension-method) with `a.Assertion(...)`, one call per assertion.
+
+Either way the custom assertion works like a built-in one: hard or soft, with `Because`, `When`, the asserter's hooks
+and quantified entries (`ThatEachOf`).
+
 For package-level implementation flow and delivery requirements, see [integration-extension-tutorial.md](integration-extension-tutorial.md).
 
 ## Source generator package usage (opt-in)
@@ -49,39 +58,51 @@ Minimal package setup:
 
 ## 1. Plain extension method
 
-The most straightforward approach: write a static extension method on
-`ValueAssertions<T>` for any `T`.
+A static extension method on `ValueAssertions<T>`, built with `a.Assertion(name, passes, failBody, args)`. The
+lambdas receive the value; `name` and `args` are how the call appears in the failure chain.
 
 ```csharp
+using System.Runtime.CompilerServices;
 using Catchy;
 using Catchy.Sdk;
 
 public static class OrderAssertions
 {
-    /// <summary>Asserts that the order is in a shippable state.</summary>
     public static ValueAssertions<Order> IsShippable(this ValueAssertions<Order> a)
-    {
-        a.Link("IsShippable");
-        a.Op(_ => CheckOperation.Sync(
-            passes:    () => a.GetValue().Status == OrderStatus.Confirmed
-                         && a.GetValue().Items.Count > 0,
-            failBody:  () => $"Expected order {a.GetValue().Id} to be shippable " +
-                             $"(status={a.GetValue().Status}, items={a.GetValue().Items.Count}).",
-            isSkipped: a.IsSkipped()));
-        return a;
-    }
+        => a.Assertion("IsShippable",
+            o => o.Status == OrderStatus.Confirmed && o.Items.Count > 0,
+            o => $"Expected order {o.Id} to be shippable (status={o.Status}, items={o.Items.Count})");
+
+    public static ValueAssertions<Order> HasStatus(this ValueAssertions<Order> a, OrderStatus status,
+        [CallerArgumentExpression(nameof(status))] string? statusExpr = null)
+        => a.Assertion("HasStatus", o => o.Status == status,
+            o => $"Expected status {status}, but was {o.Status}", statusExpr);
 }
 ```
 
 Usage:
 
 ```csharp
-await Assert.That<Order>(order).IsShippable();
+await Assert.That<Order>(order).IsShippable().And().HasStatus(OrderStatus.Confirmed);
 ```
 
 `Assert.That(order)` alone starts from `object`; `That<Order>(...)`, or an entry generated with `[AssertFor]` or
-`[Assertable]`, gives the typed surface the extension is written for. The custom assertion then works like a built-in
-one: hard or soft, with `Because`, `When` and the asserter's hooks.
+`[Assertable]`, gives the typed surface the extension is written for.
+
+### Advanced: `Link` and `Op`
+
+`a.Assertion(...)` is `a.Link(...)` (the chain text) plus `a.Op(...)` (the check). Use them directly when a check needs
+more than a predicate, for example an async check, hints or inner failures in the message:
+
+```csharp
+public static ValueAssertions<Order> IsPersisted(this ValueAssertions<Order> a, IOrderStore store)
+{
+    a.Link("IsPersisted");
+    return a.Op(x => CheckOperation.Async(
+        passesAsync: async () => await store.ExistsAsync(x.GetValue().Id),
+        failBody:    () => $"Expected order {x.GetValue().Id} to be stored"));
+}
+```
 
 ---
 
@@ -374,15 +395,11 @@ public static partial class NumericAssertions
     // Generator clones this for float and decimal, substituting double→float/decimal
     [GenerateTypedOverloads(typeof(float), typeof(decimal))]
     public static ValueAssertions<double> IsApproximately(
-        this ValueAssertions<double> a, double expected, double tolerance = 1e-9)
-    {
-        a.Link("IsApproximately", expected.ToString());
-        a.Op(_ => CheckOperation.Sync(
-            passes:    () => Math.Abs(a.GetValue() - expected) <= tolerance,
-            failBody:  () => $"Expected ~{expected} (±{tolerance}) but found {a.GetValue()}.",
-            isSkipped: a.IsSkipped()));
-        return a;
-    }
+        this ValueAssertions<double> a, double expected, double tolerance)
+        => a.Assertion("IsApproximately",
+            v => Math.Abs(v - expected) <= tolerance,
+            v => $"Expected ~{expected} (±{tolerance}) but found {v}",
+            expected.ToString());
 }
 ```
 
@@ -449,25 +466,12 @@ public static class WorkflowStepAssertions
 {
     public static ValueAssertions<T> IsApproved<T>(this ValueAssertions<T> a)
         where T : WorkflowStep, IApprovable
-    {
-        a.Link("IsApproved");
-        a.Op(_ => CheckOperation.Sync(
-            passes:    () => a.GetValue().IsApproved,
-            failBody:  () => "Expected step to be approved.",
-            isSkipped: a.IsSkipped()));
-        return a;
-    }
+        => a.Assertion("IsApproved", s => s.IsApproved, s => $"Expected step {s.Name} to be approved");
 
     public static ValueAssertions<T> HasAssignee<T>(this ValueAssertions<T> a)
         where T : WorkflowStep, IAssignable
-    {
-        a.Link("HasAssignee");
-        a.Op(_ => CheckOperation.Sync(
-            passes:    () => !string.IsNullOrWhiteSpace(a.GetValue().Assignee),
-            failBody:  () => "Expected step to have an assignee.",
-            isSkipped: a.IsSkipped()));
-        return a;
-    }
+        => a.Assertion("HasAssignee", s => !string.IsNullOrWhiteSpace(s.Assignee),
+            s => $"Expected step {s.Name} to have an assignee");
 }
 ```
 
@@ -566,14 +570,8 @@ public static partial class PriceAssertions
     [GenerateTypedOverloads(typeof(float), typeof(decimal))]
     public static ValueAssertions<double> IsWithinBudget(
         this ValueAssertions<double> a, double budget)
-    {
-        a.Link("IsWithinBudget", budget.ToString());
-        a.Op(_ => CheckOperation.Sync(
-            passes:    () => a.GetValue() <= budget,
-            failBody:  () => $"Expected value ≤ {budget} but found {a.GetValue()}.",
-            isSkipped: a.IsSkipped()));
-        return a;
-    }
+        => a.Assertion("IsWithinBudget", v => v <= budget,
+            v => $"Expected value ≤ {budget} but found {v}", budget.ToString());
 }
 ```
 

@@ -33,26 +33,17 @@ the members marked `[AssertMember]`, and transitions such as `.Status()` to asse
 
 ```csharp
 using Catchy;
-using Catchy.Sdk;
 
 [AssertFor<Order>]
 public static partial class OrderAssertions
 {
-    [Assertion]
-    public static ValueAssertions<Order> IsPaid(this ValueAssertions<Order> a,
-        [CallerArgumentExpression(nameof(a))] string? expr = null)
-    {
-        a.Link("IsPaid", expr);
-        a.Op(a => CheckOperation.Sync(
-            () => a.GetValue().Status == "paid",
-            () => $"Expected order to be paid but was '{a.GetValue().Status}'",
-            a.IsSkipped()));
-        return a;
-    }
+    [Assertion("be paid")]
+    public static bool IsPaid(Order order) => order.Status == "paid";
 }
 ```
 
-The generator wires the method into the fluent chain automatically.
+The generator adds `Assert.That(order)` and the fluent `.IsPaid()`, which works hard or soft, with `Because`, `When`
+and the asserter's hooks.
 
 ## Typed overloads with `[GenerateTypedOverloads]`
 
