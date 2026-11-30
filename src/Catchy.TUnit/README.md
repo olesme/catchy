@@ -35,7 +35,9 @@ public class OrderTests
 }
 ```
 
-`CatchyTUnitHooks` registers before/after-test hooks globally. The ambient provider uses `ThreadLocal` (TUnit runs multiple async contexts per test). Soft failures are flushed automatically after each test.
+`CatchyHooks` registers before/after-test hooks globally, and soft failures are flushed after each test. The ambient
+asserter belongs to the test (it is kept in the test's `TestContext`), so parallel tests and code after an `await` on
+another thread always see their own.
 
 > **Pre-1.0 — API will change.**
 > [Full docs](https://github.com/olesme/catchy) · [Usage guide](https://github.com/olesme/catchy/blob/main/docs/USAGE_GUIDE.md)

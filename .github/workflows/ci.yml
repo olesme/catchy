@@ -53,10 +53,11 @@ jobs:
       - name: Build solution
         run: dotnet build CatchyAssertions.slnx -c Release --no-restore -m:1
 
-      - name: Targeted tests (core + source generator)
+      - name: Targeted tests (core + source generator + TUnit integration)
         run: |
           dotnet test tests/CatchyCoreTests/CatchyCoreTests.csproj       -c Release --no-build
           dotnet test tests/CatchySourceGenTests/CatchySourceGenTests.csproj -c Release --no-build
+          dotnet test tests/Ambient/AmbientTUnitTests/AmbientTUnitTests.csproj -c Release --no-build
 
       # The Reqnroll suites are VSTest-based (MTP rejects them in `dotnet test`), so they run through `dotnet vstest`.
       - name: Reqnroll plugin tests

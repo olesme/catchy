@@ -116,7 +116,7 @@ var typedSoft = Asserter.NewSoft<AssertionException>();
    - xUnit: `AsyncLocal` scope provider.
    - Reqnroll plugin default: `AsyncLocal` scenario provider.
    - MSTest: `TestContext.Properties` preferred, `AsyncLocal` fallback.
-   - TUnit: `ThreadLocal` provider (not `AsyncLocal`).
+   - TUnit: per-test provider keyed on `TestContext`.
 
    Reqnroll also supports non-`AsyncLocal` usage patterns in step code:
 
@@ -532,7 +532,7 @@ Nuances:
 - Ambient is convenient for regular test flow.
 - xUnit/Reqnroll ambient providers use `AsyncLocal`: good for normal awaited flow in one logical test context.
 - MSTest provider prefers `TestContext.Properties` (with `AsyncLocal` fallback), reducing context-loss risk in MSTest lifecycle.
-- TUnit provider uses `ThreadLocal` because `AsyncLocal` is not reliable for its multi-context per-test model.
+- TUnit provider keeps the asserter in the test's `TestContext`, so hooks, the test body and continuations on other threads share it.
 - For detached async/parallel work (`Task.Run`, `Parallel.ForEach`, background fire-and-forget), prefer explicit `SoftAsserter` / `StatefulAsserter` ownership.
 - Keep a single clear flush owner per test/scenario to avoid duplicate or missed flush.
 
