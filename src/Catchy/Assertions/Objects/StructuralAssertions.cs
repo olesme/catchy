@@ -22,7 +22,10 @@ namespace Catchy
 
     public static partial class AsserterExtensions
     {
-        /// <summary>Starts assertions for an object value, cast to <typeparamref name="T"/>. Falls back to <see langword="default"/> when the cast fails.</summary>
+        /// <summary>
+        /// Starts assertions for an object value, cast to <typeparamref name="T"/>. A non-null value of another type
+        /// fails the chain.
+        /// </summary>
         public static StructuralAssertions<T> That<T>(
             this Asserter a, object? value, __._ _ = default,
             [CallerArgumentExpression(nameof(a))] string? aExpr = null,
@@ -37,8 +40,14 @@ namespace Catchy
                         genericType: typeof(T),
                         valueExpr: vExpr,
                         file: file, line: line, member: member);
-            var typed = value is T t ? t : default;
-            return new StructuralAssertions<T>(typed, p);
+            if (value is null || value is T)
+                return new StructuralAssertions<T>(value is T t ? t : default, p);
+
+            var assertions = new StructuralAssertions<T>(default, p);
+            assertions.Op(_ => CheckOperation.Sync(
+                () => false,
+                () => $"Expected a value of type {TypeHelper.FriendlyName(typeof(T))}, but was {TypeHelper.FriendlyName(value.GetType())}"));
+            return assertions;
         }
 
         /// <summary>Starts assertions for an untyped object value.</summary>

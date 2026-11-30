@@ -683,6 +683,39 @@ public class StructuralAssertionsTests
         var p2 = new Person { Name = "Alice", Age = 30 };
         await Stateless.Assert.That<Person>(p1).IsNotSameReferenceAs(p2);
     }
+
+    // That<T>(object): a value of another type must fail the chain, not turn into default(T).
+    [Fact]
+    public async Task Object_TypedEntry_WrongRuntimeType_Fails()
+    {
+        object value = "text";
+        var msg = await Catch.FailureOf(async () => await Stateless.Assert.That<Person>(value).IsNull());
+        Assert.Contains("Expected a value of type Person, but was string", msg);
+    }
+
+    [Fact]
+    public async Task Object_TypedEntry_WrongRuntimeType_IsCollectedAsSoftFailure()
+    {
+        var verify = new SoftAsserter();
+        object value = 42;
+        await verify.That<Person>(value).IsNull();
+        Assert.Equal(1, verify.ErrorCount);
+        Assert.Contains("Expected a value of type Person, but was int", verify.Errors[0].Message);
+    }
+
+    [Fact]
+    public async Task Object_TypedEntry_Null_StaysNull()
+    {
+        object? value = null;
+        await Stateless.Assert.That<Person>(value).IsNull();
+    }
+
+    [Fact]
+    public async Task Object_TypedEntry_DerivedRuntimeType_Passes()
+    {
+        object value = new DerivedClass();
+        await Stateless.Assert.That<BaseClass>(value).IsNotNull();
+    }
 }
 
 
