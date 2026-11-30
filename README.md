@@ -76,11 +76,12 @@ so direction is agreed first. Issues and PRs are very welcome.
 - [Usage guide](docs/USAGE_GUIDE.md)
 - [Extensibility guide](docs/extensibility-guide.md)
 - [Samples](samples/README.md)
+- [Benchmarks](tests/CatchyBenchmarks/README.md) against FluentAssertions, Shouldly, NUnit and xUnit
 - [Contributing](CONTRIBUTING.md), with the architecture and maintainer docs in [docs/maintainers](docs/maintainers)
 
 ## Repository layout
 
 - `src/` — production packages
-- `tests/` — automated tests and NuGet smoke validation
+- `tests/` — automated tests, NuGet smoke validation and benchmarks
 - `samples/` — runnable example projects
 - `docs/` — canonical documentation
