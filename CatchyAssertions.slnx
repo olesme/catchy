@@ -39,6 +39,7 @@
     <Project Path="src/Catchy.SourceGenerator/Catchy.SourceGenerator.csproj" />
     <Project Path="src/Catchy.TUnit/Catchy.TUnit.csproj" />
     <Project Path="src/Catchy.XUnit/Catchy.XUnit.csproj" />
+    <Project Path="src/Catchy.XUnit2/Catchy.XUnit2.csproj" />
     <Project Path="src/Catchy/Catchy.csproj" />
   </Folder>
   <Folder Name="/tests/">
@@ -58,6 +59,7 @@
     <Project Path="tests/Ambient/AmbientReqnrollTests/AmbientReqnrollTests.csproj" />
     <Project Path="tests/Ambient/AmbientTUnitTests/AmbientTUnitTests.csproj" />
     <Project Path="tests/Ambient/AmbientXUnitTests/AmbientXUnitTests.csproj" />
+    <Project Path="tests/Ambient/AmbientXUnit2Tests/AmbientXUnit2Tests.csproj" />
   </Folder>
   <Folder Name="/tests/XFAIL_Ambient/">
     <Project Path="tests/XFAIL_Ambient/XFAIL_AmbientMSTestTests/XFAIL_AmbientMSTestTests.csproj" />
@@ -65,5 +67,6 @@
     <Project Path="tests/XFAIL_Ambient/XFAIL_AmbientReqnrollTests/XFAIL_AmbientReqnrollTests.csproj" />
     <Project Path="tests/XFAIL_Ambient/XFAIL_AmbientTUnitTests/XFAIL_AmbientTUnitTests.csproj" />
     <Project Path="tests/XFAIL_Ambient/XFAIL_AmbientXUnitTests/XFAIL_AmbientXUnitTests.csproj" />
+    <Project Path="tests/XFAIL_Ambient/XFAIL_AmbientXUnit2Tests/XFAIL_AmbientXUnit2Tests.csproj" />
   </Folder>
 </Solution>

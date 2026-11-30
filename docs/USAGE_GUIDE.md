@@ -98,7 +98,7 @@ var verify = Asserter.NewSoft<AssertionException>();
 
 #### Ambient integrations
 
-If you'd rather not set this up, the runner packages (`Catchy.XUnit`, `Catchy.NUnit`, `Catchy.MSTest`, `Catchy.TUnit`,
+If you'd rather not set this up, the runner packages (`Catchy.XUnit`, `Catchy.XUnit2`, `Catchy.NUnit`, `Catchy.MSTest`, `Catchy.TUnit`,
 `Catchy.ReqnrollPlugin`) keep a stateful asserter per test for you, behind `using static` entry points, and flush it:
 
 ```csharp
@@ -590,6 +590,7 @@ scenario container, flushed as the scenario's last step.
 The runner packages keep the asserter for you behind `using static Catchy.Ambient` / `Catchy.AmbientSoft`:
 
 - `Catchy.XUnit` (provider + `AmbientTestBase` / `AmbientFixture`)
+- `Catchy.XUnit2` for xUnit v2 (`AmbientTestBase`; the asserter lives in the test's async flow)
 - `Catchy.NUnit` (provider + `AmbientTestBase`, or `[assembly: AmbientAssertions]` without a base class)
 - `Catchy.MSTest` (provider + `AmbientTestBase`)
 - `Catchy.TUnit` (provider + global hooks `AmbientHooks`)

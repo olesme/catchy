@@ -11,7 +11,7 @@ observability hooks, and source-generator-powered typed surfaces.
 
 ```sh
 dotnet add package Catchy
-dotnet add package Catchy.XUnit   # or .NUnit / .MSTest / .TUnit / .Reqnroll
+dotnet add package Catchy.XUnit   # or .XUnit2 (xUnit v2) / .NUnit / .MSTest / .TUnit / .Reqnroll
 ```
 
 ## Quick look
@@ -46,7 +46,7 @@ await Assert.Soft.That(order.Total).IsGreaterThan(0m);  // soft: reported with t
 await Assert.Soft.That(order.Status).IsNotEmpty();
 ```
 
-The runner packages (`Catchy.XUnit`, `.NUnit`, `.MSTest`, `.TUnit`, `.ReqnrollPlugin`) keep this asserter per test
+The runner packages (`Catchy.XUnit`, `.XUnit2`, `.NUnit`, `.MSTest`, `.TUnit`, `.ReqnrollPlugin`) keep this asserter per test
 and flush it. For full control without them, the [usage guide](docs/USAGE_GUIDE.md#2-entry-points) shows the
 asserter as a property on a base test class.
 

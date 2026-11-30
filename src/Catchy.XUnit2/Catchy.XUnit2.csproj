@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFrameworks>netstandard2.0;net8.0</TargetFrameworks>
+		<LangVersion>14</LangVersion>
+		<Nullable>enable</Nullable>
+		<ImplicitUsings>disable</ImplicitUsings>
+		<AllowUnsafeBlocks>false</AllowUnsafeBlocks>
+		<AssemblyName>Catchy.XUnit2</AssemblyName>
+		<!-- The same namespace as Catchy.XUnit (v3), so moving to xUnit v3 is a package swap. -->
+		<RootNamespace>Catchy.XUnit</RootNamespace>
+		<PackageId>Catchy.XUnit2</PackageId>
+		<Description>Catchy integration package for xUnit v2: per-test ambient asserter with soft failures flushed after the test.</Description>
+		<PackageReadmeFile>README.md</PackageReadmeFile>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="xunit.extensibility.core" Version="2.9.3" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\Catchy\Catchy.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<None Include="README.md" Pack="true" PackagePath="\" />
+	</ItemGroup>
+
+</Project>

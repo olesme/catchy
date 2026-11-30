@@ -4,7 +4,7 @@ Runs the test-runner integration suites against an existing Release build.
 Each runner has an ambient suite, which must pass, and an XFAIL twin, in which every test must fail: each failing
 test there proves that a soft failure is reported to that runner.
 
-xUnit v3 and TUnit run on Microsoft.Testing.Platform (`dotnet test`); NUnit, MSTest and Reqnroll (on MSTest) run
+xUnit v3 and TUnit run on Microsoft.Testing.Platform (`dotnet test`); xUnit v2, NUnit, MSTest and Reqnroll (on MSTest) run
 on VSTest (`dotnet vstest`), because the repository's global.json makes `dotnet test` reject VSTest projects.
 
 Usage: ./scripts/test-integrations.ps1   (after `dotnet build CatchyAssertions.slnx -c Release`)
@@ -56,6 +56,8 @@ $bin = "bin/$Configuration/net8.0"
 $suites = @(
     @('xUnit v3',        'mtp',    'tests/Ambient/AmbientXUnitTests/AmbientXUnitTests.csproj',                         $false),
     @('xUnit v3 XFAIL',  'mtp',    'tests/XFAIL_Ambient/XFAIL_AmbientXUnitTests/XFAIL_AmbientXUnitTests.csproj',       $true),
+    @('xUnit v2',        'vstest', "tests/Ambient/AmbientXUnit2Tests/$bin/AmbientXUnit2Tests.dll",                     $false),
+    @('xUnit v2 XFAIL',  'vstest', "tests/XFAIL_Ambient/XFAIL_AmbientXUnit2Tests/$bin/XFAIL_AmbientXUnit2Tests.dll",   $true),
     @('TUnit',           'mtp',    'tests/Ambient/AmbientTUnitTests/AmbientTUnitTests.csproj',                         $false),
     @('TUnit XFAIL',     'mtp',    'tests/XFAIL_Ambient/XFAIL_AmbientTUnitTests/XFAIL_AmbientTUnitTests.csproj',       $true),
     @('NUnit',           'vstest', "tests/Ambient/AmbientNUnitTests/$bin/AmbientNUnitTests.dll",                       $false),
