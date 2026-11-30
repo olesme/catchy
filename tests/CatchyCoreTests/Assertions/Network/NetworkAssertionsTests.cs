@@ -24,7 +24,7 @@ public class NetworkAssertionsTests
     public async Task HttpResponseMessage_StatusCode_IsSuccessStatusCode_Passes()
     {
         using var response = new HttpResponseMessage(HttpStatusCode.OK);
-        await Check.That(response).IsSuccessfull();
+        await Check.That(response).IsSuccessful();
     }
 
     [Fact]
@@ -33,7 +33,7 @@ public class NetworkAssertionsTests
         await Assert.ThrowsAsync<AssertionException>(async () =>
         {
         using var response = new HttpResponseMessage(HttpStatusCode.NotFound);
-        await Check.That(response).IsSuccessfull();
+        await Check.That(response).IsSuccessful();
         });
     }
 
@@ -441,10 +441,10 @@ public class NetworkAssertionsTests
     }
 
     [Fact]
-    public async Task HttpResponseMessage_IsNotSuccessfull_Passes()
+    public async Task HttpResponseMessage_IsNotSuccessful_Passes()
     {
         using var response = new HttpResponseMessage(HttpStatusCode.NotFound);
-        await Check.That(response).IsNotSuccessfull();
+        await Check.That(response).IsNotSuccessful();
     }
 
     [Fact]
@@ -820,10 +820,10 @@ public class NetworkAssertionsTests
     }
 
     [Fact]
-    public async Task HttpResponseMessage_IsSuccessfull_Throws_when_not_success()
+    public async Task HttpResponseMessage_IsSuccessful_Throws_when_not_success()
     {
         using var response = new HttpResponseMessage(HttpStatusCode.NotFound);
-        var msg = await Catch.FailureOf(async () => await Check.That(response).IsSuccessfull());
+        var msg = await Catch.FailureOf(async () => await Check.That(response).IsSuccessful());
         Assert.Contains("success", msg.ToLowerInvariant());
     }
 
@@ -959,10 +959,10 @@ public class NetworkAssertionsTests
     }
 
     [Fact]
-    public async Task HttpResponseMessage_IsNotSuccessfull_Throws_when_successful()
+    public async Task HttpResponseMessage_IsNotSuccessful_Throws_when_successful()
     {
         using var response = new HttpResponseMessage(HttpStatusCode.OK);
-        var msg = await Catch.FailureOf(async () => await Check.That(response).IsNotSuccessfull());
+        var msg = await Catch.FailureOf(async () => await Check.That(response).IsNotSuccessful());
         Assert.Contains("success", msg.ToLowerInvariant());
     }
     [Fact]

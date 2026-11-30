@@ -44,13 +44,13 @@ namespace Catchy
 
         /// <summary>Asserts that the response indicates success (status code 200-299).</summary>
         [DebuggerHidden, StackTraceHidden, AssertionMethod]
-        public static ValueAssertions<HttpResponseMessage?> IsSuccessfull(this ValueAssertions<HttpResponseMessage?> a)
-        { a.Link("IsSuccessfull"); a.Op(a => HttpResponseChecks.IsSuccessful(a.GetValue(), a.IsSkipped())); return a; }
+        public static ValueAssertions<HttpResponseMessage?> IsSuccessful(this ValueAssertions<HttpResponseMessage?> a)
+        { a.Link("IsSuccessful"); a.Op(a => HttpResponseChecks.IsSuccessful(a.GetValue(), a.IsSkipped())); return a; }
 
         /// <summary>Asserts that the response does not indicate success.</summary>
         [DebuggerHidden, StackTraceHidden, AssertionMethod]
-        public static ValueAssertions<HttpResponseMessage?> IsNotSuccessfull(this ValueAssertions<HttpResponseMessage?> a)
-        { a.Link("IsNotSuccessfull"); a.Op(a => HttpResponseChecks.IsNotSuccessful(a.GetValue(), a.IsSkipped())); return a; }
+        public static ValueAssertions<HttpResponseMessage?> IsNotSuccessful(this ValueAssertions<HttpResponseMessage?> a)
+        { a.Link("IsNotSuccessful"); a.Op(a => HttpResponseChecks.IsNotSuccessful(a.GetValue(), a.IsSkipped())); return a; }
 
         /// <summary>Asserts that the response indicates a redirect (status code 300-399).</summary>
         [DebuggerHidden, StackTraceHidden, AssertionMethod]
@@ -154,8 +154,40 @@ namespace Catchy
         public static ValueAssertions<HttpContent?> Content(this ValueAssertions<HttpResponseMessage?> a)
         {
             a.Link("Content");
-            return new ValueAssertions<HttpContent?>(a.GetPipeline(), a.GetValue()?.Content);
+            return new ValueAssertions<HttpContent?>(a.GetPipeline(), () => a.GetValue()?.Content, deferred: true);
         }
+
+        /// <summary>
+        /// Projects the response body as a string, read when the checks run: <c>.Body().Contains("success")</c>.
+        /// </summary>
+        [DebuggerHidden, StackTraceHidden]
+        public static ValueAssertions<string?> Body(this ValueAssertions<HttpResponseMessage?> a)
+        {
+            a.Link("Body");
+            return new ValueAssertions<string?>(a.GetPipeline(), () => ReadBody(a.GetValue()), deferred: true);
+        }
+
+        /// <summary>
+        /// Projects the response body as JSON (its root element), read and parsed when the checks run:
+        /// <c>.BodyJson().AtPath("id").Exists()</c>. A body that isn't JSON gives no element, so checks on it fail.
+        /// </summary>
+        [DebuggerHidden, StackTraceHidden]
+        public static ValueAssertions<System.Text.Json.JsonElement?> BodyJson(this ValueAssertions<HttpResponseMessage?> a)
+        {
+            a.Link("BodyJson");
+            var pipeline = a.GetPipeline();
+            return new ValueAssertions<System.Text.Json.JsonElement?>(pipeline, () =>
+            {
+                var body = ReadBody(a.GetValue()) ?? string.Empty;
+                pipeline.Slots.Set(JsonPathContextSlots.RawJson, body);   // so AtPath(...) continues from the root
+                pipeline.Slots.Set(JsonPathContextSlots.CurrentPath, "$");
+                return JsonPathNavigator.TryEvaluate(body, "$");
+            }, deferred: true);
+        }
+
+        // The content of a response from HttpClient is buffered, so reading it here completes without blocking on I/O.
+        private static string? ReadBody(HttpResponseMessage? response)
+            => response?.Content is { } content ? content.ReadAsStringAsync().ConfigureAwait(false).GetAwaiter().GetResult() : null;
 
         /// <summary>Projects the original HTTP request message.</summary>
         [DebuggerHidden, StackTraceHidden]

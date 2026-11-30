@@ -27,10 +27,14 @@ namespace Catchy
         {
             a.Link("AtJsonPath", expr);
             var pipeline = a.GetPipeline();
-            var rawJson = a.GetValue() ?? string.Empty;
-            pipeline.Slots.Set(JsonPathContextSlots.RawJson, rawJson);
-            pipeline.Slots.Set(JsonPathContextSlots.CurrentPath, path);
-            return new ValueAssertions<JsonElement?>(pipeline, JsonPathNavigator.TryEvaluate(rawJson, path));
+            // Evaluated when the checks run; it also sets the path context that AtPath(...) continues from.
+            return new ValueAssertions<JsonElement?>(pipeline, () =>
+            {
+                var rawJson = a.GetValue() ?? string.Empty;
+                pipeline.Slots.Set(JsonPathContextSlots.RawJson, rawJson);
+                pipeline.Slots.Set(JsonPathContextSlots.CurrentPath, path);
+                return JsonPathNavigator.TryEvaluate(rawJson, path);
+            }, deferred: true);
         }
     }
 
@@ -117,11 +121,15 @@ namespace Catchy
         {
             a.Link("AtPath", expr);
             var pipeline = a.GetPipeline();
-            var currentPath = JsonPathContextSlots.GetCurrentPath(pipeline);
-            var rawJson = JsonPathContextSlots.GetRawJson(pipeline);
-            var newPath = string.IsNullOrEmpty(currentPath) ? relativePath : $"{currentPath}.{relativePath}";
-            pipeline.Slots.Set(JsonPathContextSlots.CurrentPath, newPath);
-            return new ValueAssertions<JsonElement?>(pipeline, JsonPathNavigator.TryEvaluate(rawJson, newPath));
+            return new ValueAssertions<JsonElement?>(pipeline, () =>
+            {
+                _ = a.GetValue(); // evaluates the parent projection first, which sets the path context
+                var currentPath = JsonPathContextSlots.GetCurrentPath(pipeline);
+                var rawJson = JsonPathContextSlots.GetRawJson(pipeline);
+                var newPath = string.IsNullOrEmpty(currentPath) ? relativePath : $"{currentPath}.{relativePath}";
+                pipeline.Slots.Set(JsonPathContextSlots.CurrentPath, newPath);
+                return JsonPathNavigator.TryEvaluate(rawJson, newPath);
+            }, deferred: true);
         }
     }
 }
