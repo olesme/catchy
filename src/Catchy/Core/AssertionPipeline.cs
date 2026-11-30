@@ -238,6 +238,10 @@ namespace Catchy.Sdk
             {
                 throw;
             }
+            catch (HookException)
+            {
+                throw; // already reports the hook errors and the assertion's own failure; the hooks must not run again
+            }
             catch (Exception ex)
             {
                 // Final guardrail: never leak raw exceptions out of assertion await path.
@@ -549,9 +553,7 @@ namespace Catchy.Sdk
         public async Task NotifyAsync(AssertionInfo info)
         {
             if (_isNoOp || _bypassExecutionWrappersAndHooks) return;
-            var loggers = Settings.OnAssertion;
-            for (int i = 0; i < loggers.Count; i++)
-                await SafeInvokeAsync(loggers[i], info).ConfigureAwait(false);
+            await InvokeHooksAsync("OnAssertion", Settings.OnAssertion, info).ConfigureAwait(false);
         }
 
         public async Task NotifySoftFailAsync(CheckOperation op, IReadOnlyList<string> links, Exception ex)
@@ -560,14 +562,28 @@ namespace Catchy.Sdk
             var handlers = Settings.OnSoftFailure;
             if (handlers.Count == 0) return;
             var info = BuildInfo(op, links, AssertionStatus.Failed, ex, default);
-            for (int i = 0; i < handlers.Count; i++)
-                await SafeInvokeAsync(handlers[i], info).ConfigureAwait(false);
+            await InvokeHooksAsync("OnSoftFailure", handlers, info).ConfigureAwait(false);
         }
 
-        private static async Task SafeInvokeAsync(Func<AssertionInfo, ValueTask> fn, AssertionInfo info)
+        // Every hook runs. Their errors go to the OnHookError handlers; without handlers they are thrown as one
+        // HookException that also carries the assertion's own failure, so neither is lost.
+        private async Task InvokeHooksAsync(string hook, IReadOnlyList<Func<AssertionInfo, ValueTask>> hooks, AssertionInfo info)
         {
-            try { await fn(info).ConfigureAwait(false); }
-            catch (Exception ex) { Console.Error.WriteLine($"[CATCHY HOOK ERROR]: {ex.Message}"); }
+            List<Exception>? errors = null;
+            for (int i = 0; i < hooks.Count; i++)
+            {
+                try { await hooks[i](info).ConfigureAwait(false); }
+                catch (Exception ex) { (errors ??= []).Add(ex); }
+            }
+            if (errors is null) return;
+
+            var errorHandlers = Settings.OnHookError;
+            if (errorHandlers.Count == 0)
+                throw new HookException(hook, errors, info.Exception as AssertionException);
+
+            foreach (var error in errors)
+                for (int i = 0; i < errorHandlers.Count; i++)
+                    await errorHandlers[i](new HookError(hook, error, info)).ConfigureAwait(false);
         }
 
         private AssertionInfo BuildInfo(CheckOperation op, IReadOnlyList<string> links,

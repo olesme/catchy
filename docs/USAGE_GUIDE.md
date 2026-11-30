@@ -288,6 +288,22 @@ Hook roles:
 - `OnAssertion` — runs for assertion outcomes (logging/telemetry/reporting).
 - `OnSoftFailure` — runs when a soft failure is added to collection (screenshots, attachments, traces).
 - `OnExecution` — wrapper pipeline around execution (`next`) for cross-cutting behaviors.
+- `OnHookError` — receives exceptions thrown by `OnAssertion` and `OnSoftFailure` hooks.
+
+A hook that throws is not ignored. Every hook still runs; then, without `OnHookError` handlers, the errors are
+thrown as a `HookException`, which also carries the assertion's own failure (`AssertionFailure`). With handlers,
+they get each error and the assertion behaves as if the hook had not failed:
+
+```csharp
+var assert = Asserter.NewStateful(cfg =>
+{
+    cfg.OnAssertion = [SendToReport];
+    cfg.OnHookError = [error => { Log($"{error.Hook} failed: {error.Exception}"); return ValueTask.CompletedTask; }];
+});
+```
+
+An `OnFlush` callback that throws is reported the same way, after the flush: a `HookException` that carries the
+soft failures.
 
 Use wrappers for concerns like:
 

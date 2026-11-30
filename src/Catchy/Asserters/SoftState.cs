@@ -89,17 +89,24 @@ namespace Catchy
 
             var agg = GetAggregateAssertionException("[SOFT ASSERTIONS FLUSH]\n")!;
             AlreadyFlushed = true;
+            // Every OnFlush hook runs; their errors are thrown after the flush, together with the soft failures when
+            // the flush would throw them, so neither is lost.
+            List<Exception>? hookErrors = null;
             var notifiers = OnFlush;
             for (int i = 0; i < notifiers.Count; i++)
             {
                 try { await notifiers[i](agg).ConfigureAwait(false); }
-                catch (Exception ex) { Console.Error.WriteLine($"[CATCHY OnFlush ERROR]: {ex.Message}"); }
+                catch (Exception ex) { (hookErrors ??= []).Add(ex); }
             }
 
             if (FlushAction is not null)
+            {
                 await FlushAction(agg).ConfigureAwait(false);
-            else
-                throw agg;
+                if (hookErrors is not null) throw new HookException("OnFlush", hookErrors, null);
+                return;
+            }
+            if (hookErrors is not null) throw new HookException("OnFlush", hookErrors, agg);
+            throw agg;
         }
     }
 

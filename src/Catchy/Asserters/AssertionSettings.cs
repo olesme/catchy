@@ -75,6 +75,13 @@ namespace Catchy
         /// </summary>
         public List<Func<AssertionPipeline, Func<ValueTask>, ValueTask>> OnExecution { get; set; } = [];
 
+        /// <summary>
+        /// Handles exceptions thrown by <see cref="OnAssertion"/> and <see cref="OnSoftFailure"/> hooks. Without a
+        /// handler, a failing hook throws a <see cref="HookException"/> that also carries the assertion's own failure.
+        /// With handlers, they receive each error and the assertion goes on as if the hook had not failed.
+        /// </summary>
+        public List<Func<HookError, ValueTask>> OnHookError { get; set; } = [];
+
         public bool CatchAll { get; set; } = false;
         public List<Type> CaughtExceptionTypes { get; set; } = [];
         public double? DefaultFloatTolerance { get; set; }
@@ -150,6 +157,10 @@ namespace Catchy
 
                 OnExecution = this.OnExecution != null
                     ? [.. this.OnExecution]
+                    : [],
+
+                OnHookError = this.OnHookError != null
+                    ? [.. this.OnHookError]
                     : [],
 
                 CaughtExceptionTypes = this.CaughtExceptionTypes != null
