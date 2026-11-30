@@ -11,4 +11,10 @@ public class BindingTests
     [Fact]
     public void Playwright_has_the_internal_Expect_api()
         => PwExpect.EnsureAvailable();
+
+    // ChannelOwner._connection, Connection.ApiZone, ApiZone and StackFrame, which PwTrace uses to name a check's
+    // Playwright calls in the trace.
+    [Fact]
+    public void Playwright_has_the_internal_api_zone()
+        => PwTrace.EnsureAvailable();
 }
