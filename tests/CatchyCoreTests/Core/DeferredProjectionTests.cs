@@ -91,6 +91,17 @@ namespace CatchyCoreTests.Core
         }
 
         [Fact]
+        public void Sdk_reflection_ops_read_a_projected_value()
+        {
+            var basket = new Basket { Owner = "Ann" };
+            var projected = Stateless.Assert.That<Basket>(basket).ThatHas(b => b);
+
+            var op = ReflectionOps.ExprOp(projected, "Owner", (Basket b) => b.Owner, owner => owner == "Ann", _ => "no owner");
+
+            Assert.True(op.PassesSync!());
+        }
+
+        [Fact]
         public void Building_the_chain_does_not_compute_the_projection()
         {
             var calls = 0;

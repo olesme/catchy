@@ -206,11 +206,11 @@ namespace Catchy
                 StructuralAssertions<T> a, string memberName,
                 Func<object?, bool> check, Func<object?, string> failMsg)
             {
-                if (a._isNull)
+                if (a.GetIsNull())
                     return CheckOperation.Sync(() => false,
                         () => $"Expected a value to check '{memberName}', but was null", a.IsSkipped());
                 object? actual;
-                try { actual = ReflectionMemberCache.GetValue(typeof(T), memberName, (object?)a._value); }
+                try { actual = ReflectionMemberCache.GetValue(typeof(T), memberName, (object?)a.GetValue()); }
                 catch (Exception ex)
                 { return CheckOperation.Sync(() => false, () => $"Failed to access '{memberName}': {ex.Message}", a.IsSkipped()); }
                 return CheckOperation.Sync(() => check(actual), () => failMsg(actual), a.IsSkipped());
@@ -220,11 +220,11 @@ namespace Catchy
                 StructuralAssertions<T> a, string name, Func<T, TValue> getter,
                 Func<TValue, bool> check, Func<TValue, string> failMsg)
             {
-                if (a._isNull)
+                if (a.GetIsNull())
                     return CheckOperation.Sync(() => false,
                         () => $"Expected a value to check '{name}', but was null", a.IsSkipped());
                 TValue actual;
-                try { actual = getter(a._value); }
+                try { actual = getter(a.GetValue()); }
                 catch (Exception ex)
                 { return CheckOperation.Sync(() => false, () => $"Failed to access '{name}': {ex.Message}", a.IsSkipped()); }
                 return CheckOperation.Sync(() => check(actual), () => failMsg(actual), a.IsSkipped());
@@ -234,11 +234,11 @@ namespace Catchy
                 StructuralAssertions<T> a, MemberAccessor<T, TValue> accessor,
                 Func<TValue, bool> check, Func<TValue, string> failMsg)
             {
-                if (a._isNull)
+                if (a.GetIsNull())
                     return CheckOperation.Sync(() => false,
                         () => $"Expected a value to check '{accessor.MemberName}', but was null", a.IsSkipped());
                 TValue actual;
-                try { actual = accessor.Get(a._value); }
+                try { actual = accessor.Get(a.GetValue()); }
                 catch (Exception ex)
                 { return CheckOperation.Sync(() => false, () => $"Failed to access '{accessor.MemberName}': {ex.Message}", a.IsSkipped()); }
                 return CheckOperation.Sync(() => check(actual), () => failMsg(actual), a.IsSkipped());
