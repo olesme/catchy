@@ -1,4 +1,5 @@
-using Catchy;
+using Catchy;
+using static Catchy.StatelessAlias;
 
 namespace CatchyCoreTests.Core
 {
@@ -18,7 +19,7 @@ namespace CatchyCoreTests.Core
             try
             {
                 // Build chain (should not throw yet)
-                var assertion = Stateless.Assert.That(false).IsTrue();
+                var assertion = Check.That(false).IsTrue();
                 threwException = false;
 
                 // Await to trigger execution
@@ -31,7 +32,7 @@ namespace CatchyCoreTests.Core
             }
 
             // Verify - exception should occur during await
-            await Stateless.Assert.That(threwException).IsTrue();
+            await Check.That(threwException).IsTrue();
         }
 
         [Fact]
@@ -41,7 +42,7 @@ namespace CatchyCoreTests.Core
             bool? value = true;
 
             // Act
-            var assertion = Stateless.Assert.That(value)
+            var assertion = Check.That(value)
                 .IsTrue()
                 .And()
                 .IsNotNull();
@@ -58,7 +59,7 @@ namespace CatchyCoreTests.Core
             var value = false;
 
             // Act & Verify - should not throw because assertion is skipped
-            await Stateless.Assert.That(value)
+            await Check.That(value)
                 .When(false)  // Condition false => skipped
                 .IsTrue();    // Would fail if executed, but is skipped
         }

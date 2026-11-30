@@ -1,6 +1,7 @@
-﻿using Catchy;
+﻿using Catchy;
 using CatchyCoreTests.Core;
 using CatchyTestHelpers;
+using static Catchy.StatelessAlias;
 
 namespace CatchyCoreTests.Core
 {
@@ -14,7 +15,7 @@ namespace CatchyCoreTests.Core
             Catchy.Sdk.ValueFormatterRegistry.Register<Pt>(p => $"Pt({p.X},{p.Y})");
 
             var msg = await TestHelpers.ShouldFailWithMessageAsync(async () =>
-            await Stateless.Assert.That(new Pt(1, 2)).IsNull());
+            await Check.That(new Pt(1, 2)).IsNull());
             Assert.Contains("Pt(1,2)", msg);
         }
 

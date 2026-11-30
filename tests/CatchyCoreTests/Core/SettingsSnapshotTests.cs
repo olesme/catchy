@@ -1,9 +1,10 @@
 using Catchy;
 using Catchy.Configuration;
+using static Catchy.StatelessAlias;
 
 namespace CatchyCoreTests.Core
 {
-    // Every created asserter takes a copy of its settings when it is created. The global Stateless.Assert uses
+    // Every created asserter takes a copy of its settings when it is created. The global stateless Assert uses
     // AssertionSettings.Global itself; a stateful asserter's Soft shares its parent's settings.
     // These tests never change AssertionSettings.Global, which other tests running in parallel rely on.
     public class SettingsSnapshotTests
@@ -50,28 +51,28 @@ namespace CatchyCoreTests.Core
         [Fact]
         public void Asserters_created_from_Global_get_their_own_copy()
         {
-            var a = Asserter.NewStateful();
-            var b = new SoftAsserter();
+            var assert = Asserter.NewStateful();
+            var verify = new SoftAsserter();
 
-            Assert.NotSame(AssertionSettings.Global, a.Settings());
-            Assert.NotSame(AssertionSettings.Global, b.Settings());
+            Assert.NotSame(AssertionSettings.Global, assert.Settings());
+            Assert.NotSame(AssertionSettings.Global, verify.Settings());
         }
 
         [Fact]
         public void The_global_stateless_asserter_uses_Global_itself()
         {
-            Assert.Same(AssertionSettings.Global, Stateless.Assert.Settings());
+            Assert.Same(AssertionSettings.Global, Check.Settings());
         }
 
         [Fact]
         public void A_stateful_asserter_and_its_Soft_share_settings()
         {
-            var a = Asserter.NewStateful();
+            var assert = Asserter.NewStateful();
 
-            a.Settings().OnSoftFailure.Add(Noop);
+            assert.Settings().OnSoftFailure.Add(Noop);
 
-            Assert.Same(a.Settings(), a.Soft.Settings());
-            Assert.Single(a.Soft.Settings().OnSoftFailure);
+            Assert.Same(assert.Settings(), assert.Soft.Settings());
+            Assert.Single(assert.Soft.Settings().OnSoftFailure);
         }
     }
 }

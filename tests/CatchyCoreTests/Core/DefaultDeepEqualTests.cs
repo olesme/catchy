@@ -1,6 +1,7 @@
-using Catchy;
+using Catchy;
 
 using static CatchyCoreTests.AssertionMessageCapture;
+using static Catchy.StatelessAlias;
 
 namespace CatchyCoreTests.Core
 {
@@ -15,7 +16,7 @@ namespace CatchyCoreTests.Core
             var actual = new UserEntity(1, "Alice", "alice@test.com", 30);
             var expected = new UserEntity(1, "Alice", "alice@test.com", 30);
 
-            await Stateless.Assert.That<UserEntity>(actual).IsEquivalentTo(expected);
+            await Check.That<UserEntity>(actual).IsEquivalentTo(expected);
         }
 
         [Fact]
@@ -38,7 +39,7 @@ namespace CatchyCoreTests.Core
                 Shipping = new Address { Street = "Main St", City = "Kyiv", Zip = "01001" }
             };
 
-            await Stateless.Assert.That<Order>(actual).IsEquivalentTo(expected);
+            await Check.That<Order>(actual).IsEquivalentTo(expected);
         }
 
         [Fact]
@@ -47,7 +48,7 @@ namespace CatchyCoreTests.Core
             var actual = new Order { Id = 1, Customer = "Bob", Items = ["X", "Y", "Z"], Total = 0 };
             var expected = new Order { Id = 1, Customer = "Bob", Items = ["X", "Y", "Z"], Total = 0 };
 
-            await Stateless.Assert.That<Order>(actual).IsEquivalentTo(expected);
+            await Check.That<Order>(actual).IsEquivalentTo(expected);
         }
 
         [Fact]
@@ -56,7 +57,7 @@ namespace CatchyCoreTests.Core
             var actual = new Order { Id = 1, Customer = "Bob", Items = ["Z", "X", "Y"], Total = 0 };
             var expected = new Order { Id = 1, Customer = "Bob", Items = ["X", "Y", "Z"], Total = 0 };
 
-            await Stateless.Assert.That<Order>(actual).IsEquivalentTo(expected).With(opts => opts.IgnoreCollectionOrder = true);
+            await Check.That<Order>(actual).IsEquivalentTo(expected).With(opts => opts.IgnoreCollectionOrder = true);
         }
 
         [Fact]
@@ -65,7 +66,7 @@ namespace CatchyCoreTests.Core
             var actual = new UserEntity(1, "Alice", "alice@test.com", 30);
             var expected = new UserEntity(1, "Alice", "different@test.com", 30); // Email differs
 
-            await Stateless.Assert.That(actual).IsEquivalentTo(expected).With(opts => opts.ExcludedProperties.Add("Email"));
+            await Check.That(actual).IsEquivalentTo(expected).With(opts => opts.ExcludedProperties.Add("Email"));
         }
 
         [Fact]
@@ -74,7 +75,7 @@ namespace CatchyCoreTests.Core
             var actual = new ProductEntity { Id = 1, Name = "Widget", Price = 9.999 };
             var expected = new ProductEntity { Id = 1, Name = "Widget", Price = 10.0 };
 
-            await Stateless.Assert.That(actual).IsEquivalentTo(expected).With(opts => opts.FloatTolerance = 0.01);
+            await Check.That(actual).IsEquivalentTo(expected).With(opts => opts.FloatTolerance = 0.01);
         }
 
         [Fact]
@@ -83,7 +84,7 @@ namespace CatchyCoreTests.Core
             var actual = new UserEntity(1, "ALICE", "alice@test.com", 30);
             var expected = new UserEntity(1, "alice", "alice@test.com", 30);
 
-            await Stateless.Assert.That(actual).IsEquivalentTo(expected).With(opts => opts.StringComparison = StringComparison.OrdinalIgnoreCase);
+            await Check.That(actual).IsEquivalentTo(expected).With(opts => opts.StringComparison = StringComparison.OrdinalIgnoreCase);
         }
 
         [Fact]
@@ -93,7 +94,7 @@ namespace CatchyCoreTests.Core
             var expected = new UserEntity(1, "Bob", "alice@test.com", 30); // Name differs
 
             var msg = await CaptureFailureMessageAsync(async () =>
-                await Stateless.Assert.That(actual).IsEquivalentTo(expected));
+                await Check.That(actual).IsEquivalentTo(expected));
 
             Assert.NotNull(msg);
             Assert.Contains("Name", msg);
@@ -120,7 +121,7 @@ namespace CatchyCoreTests.Core
             };
 
             var msg = await CaptureFailureMessageAsync(async () =>
-                await Stateless.Assert.That(actual).IsEquivalentTo(expected));
+                await Check.That(actual).IsEquivalentTo(expected));
 
             Assert.NotNull(msg);
         }
@@ -132,7 +133,7 @@ namespace CatchyCoreTests.Core
             var expected = new Order { Id = 1, Customer = "A", Items = ["X", "Z"], Total = 0 };
 
             var msg = await CaptureFailureMessageAsync(async () =>
-                await Stateless.Assert.That(actual).IsEquivalentTo(expected));
+                await Check.That(actual).IsEquivalentTo(expected));
 
             Assert.NotNull(msg);
         }
@@ -144,7 +145,7 @@ namespace CatchyCoreTests.Core
             var expected = new ProductEntity { Id = 1, Name = "W", Price = 10.0 };
 
             var msg = await CaptureFailureMessageAsync(async () =>
-                await Stateless.Assert.That(actual).IsEquivalentTo(expected).With(opts => opts.FloatTolerance = 0.1));
+                await Check.That(actual).IsEquivalentTo(expected).With(opts => opts.FloatTolerance = 0.1));
 
             Assert.NotNull(msg);
         }
@@ -156,7 +157,7 @@ namespace CatchyCoreTests.Core
             var expected = new UserEntity(1, "Bob", "a@b.com", 30);
 
             var msg = await CaptureFailureMessageAsync(async () =>
-                await Stateless.Assert.That(actual).IsEquivalentTo(expected));
+                await Check.That(actual).IsEquivalentTo(expected));
 
             Assert.NotNull(msg);
             Assert.Contains("IsEquivalentTo", msg);
@@ -169,7 +170,7 @@ namespace CatchyCoreTests.Core
             var expected = new UserEntity(2, "Bob", "bob@b.com", 25);
 
             var msg = await CaptureFailureMessageAsync(async () =>
-                await Stateless.Assert.That(actual).IsEquivalentTo(expected));
+                await Check.That(actual).IsEquivalentTo(expected));
 
             Assert.NotNull(msg);
             // Message should show at least one differing field
@@ -185,7 +186,7 @@ namespace CatchyCoreTests.Core
             var expected = new UserEntity(1, "Alice", "a@b.com", 30);
 
             var msg = await CaptureFailureMessageAsync(async () =>
-                await Stateless.Assert.That(actual).IsEquivalentTo(expected));
+                await Check.That(actual).IsEquivalentTo(expected));
 
             Assert.NotNull(msg);
             Assert.Contains("null", msg, StringComparison.OrdinalIgnoreCase);

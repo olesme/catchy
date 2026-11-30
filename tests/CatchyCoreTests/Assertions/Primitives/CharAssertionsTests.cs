@@ -1,5 +1,6 @@
-using Catchy;
+using Catchy;
 using CatchyCoreTests.Helpers;
+using static Catchy.StatelessAlias;
 
 namespace CatchyCoreTests.Assertions.Primitives
 {
@@ -8,14 +9,14 @@ namespace CatchyCoreTests.Assertions.Primitives
         [Fact]
         public async Task Is_WithMatchingValue_Passes()
         {
-            await Stateless.Assert.That('a').Is('a');
+            await Check.That('a').Is('a');
         }
 
         [Fact]
         public async Task Is_WithDifferentValue_Fails()
         {
             var message = await Catch.FailureOf(async () =>
-                await Stateless.Assert.That('a').Is('b')
+                await Check.That('a').Is('b')
             );
 
             Assert.Contains("a", message.ToLower());
@@ -25,14 +26,14 @@ namespace CatchyCoreTests.Assertions.Primitives
         [Fact]
         public async Task IsDigit_WithDigit_Passes()
         {
-            await Stateless.Assert.That('7').IsDigit();
+            await Check.That('7').IsDigit();
         }
 
         [Fact]
         public async Task IsDigit_WithLetter_Fails()
         {
             var message = await Catch.FailureOf(async () =>
-                await Stateless.Assert.That('a').IsDigit()
+                await Check.That('a').IsDigit()
             );
 
             Assert.Contains("digit", message.ToLower());
@@ -41,68 +42,68 @@ namespace CatchyCoreTests.Assertions.Primitives
         [Fact]
         public async Task IsNotDigit_WithLetter_Passes()
         {
-            await Stateless.Assert.That('a').IsNotDigit();
+            await Check.That('a').IsNotDigit();
         }
 
         [Fact]
         public async Task IsLetter_WithLetter_Passes()
         {
-            await Stateless.Assert.That('x').IsLetter();
+            await Check.That('x').IsLetter();
         }
 
         [Fact]
         public async Task IsLetterOrDigit_WithDigit_Passes()
         {
-            await Stateless.Assert.That('9').IsLetterOrDigit();
+            await Check.That('9').IsLetterOrDigit();
         }
 
         [Fact]
         public async Task IsWhiteSpace_WithSpace_Passes()
         {
-            await Stateless.Assert.That(' ').IsWhiteSpace();
+            await Check.That(' ').IsWhiteSpace();
         }
 
         [Fact]
         public async Task IsUpper_WithUppercase_Passes()
         {
-            await Stateless.Assert.That('A').IsUpper();
+            await Check.That('A').IsUpper();
         }
 
         [Fact]
         public async Task IsLower_WithLowercase_Passes()
         {
-            await Stateless.Assert.That('z').IsLower();
+            await Check.That('z').IsLower();
         }
 
         [Fact]
         public async Task IsPunctuation_WithComma_Passes()
         {
-            await Stateless.Assert.That(',').IsPunctuation();
+            await Check.That(',').IsPunctuation();
         }
 
         [Fact]
         public async Task IsSymbol_WithPlus_Passes()
         {
-            await Stateless.Assert.That('+').IsSymbol();
+            await Check.That('+').IsSymbol();
         }
 
         [Fact]
         public async Task IsControl_WithNewLine_Passes()
         {
-            await Stateless.Assert.That('\n').IsControl();
+            await Check.That('\n').IsControl();
         }
 
         [Fact]
         public async Task IsAscii_WithAsciiCharacter_Passes()
         {
-            await Stateless.Assert.That('A').IsAscii();
+            await Check.That('A').IsAscii();
         }
 
         [Fact]
         public async Task IsAscii_WithNonAsciiCharacter_Fails()
         {
             var message = await Catch.FailureOf(async () =>
-                await Stateless.Assert.That('Ā').IsAscii()
+                await Check.That('Ā').IsAscii()
             );
 
             Assert.Contains("ascii", message.ToLower());
@@ -111,44 +112,44 @@ namespace CatchyCoreTests.Assertions.Primitives
         [Fact]
         public async Task IsSeparator_WithParagraphSeparator_Passes()
         {
-            await Stateless.Assert.That('\u2029').IsSeparator();
+            await Check.That('\u2029').IsSeparator();
         }
 
         [Fact]
         public async Task IsSurrogate_WithHighSurrogate_Passes()
         {
-            await Stateless.Assert.That('\uD83D').IsSurrogate();
+            await Check.That('\uD83D').IsSurrogate();
         }
 
         [Fact]
         public async Task IsHighSurrogate_WithHighSurrogate_Passes()
         {
-            await Stateless.Assert.That('\uD83D').IsHighSurrogate();
+            await Check.That('\uD83D').IsHighSurrogate();
         }
 
         [Fact]
         public async Task IsLowSurrogate_WithLowSurrogate_Passes()
         {
-            await Stateless.Assert.That('\uDE00').IsLowSurrogate();
+            await Check.That('\uDE00').IsLowSurrogate();
         }
 
         [Fact]
         public async Task IsSurrogatePairWith_WithMatchingPair_Passes()
         {
-            await Stateless.Assert.That('\uD83D').IsSurrogatePairWith('\uDE00');
+            await Check.That('\uD83D').IsSurrogatePairWith('\uDE00');
         }
 
         [Fact]
         public async Task IsInRange_WithValueInsideRange_Passes()
         {
-            await Stateless.Assert.That('m').IsInRange('a', 'z');
+            await Check.That('m').IsInRange('a', 'z');
         }
 
         [Fact]
         public async Task IsInRange_WithValueOutsideRange_Fails()
         {
             var message = await Catch.FailureOf(async () =>
-                await Stateless.Assert.That('0').IsInRange('a', 'z')
+                await Check.That('0').IsInRange('a', 'z')
             );
 
             Assert.Contains("range", message.ToLower());

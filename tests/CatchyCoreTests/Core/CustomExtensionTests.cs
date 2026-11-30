@@ -1,4 +1,5 @@
-using Catchy;
+using Catchy;
+using static Catchy.StatelessAlias;
 
 
 namespace CatchyCoreTests.Core
@@ -10,29 +11,29 @@ namespace CatchyCoreTests.Core
     {
         [Fact]
         public async Task Custom_IsFreezing_passes_below_zero()
-            => await Stateless.Assert.ThatTemperature(-5).IsFreezing();
+            => await Check.ThatTemperature(-5).IsFreezing();
 
         [Fact]
         public async Task Custom_IsFreezing_passes_at_zero()
-            => await Stateless.Assert.ThatTemperature(0).IsFreezing();
+            => await Check.ThatTemperature(0).IsFreezing();
 
         [Fact]
         public async Task Custom_IsBoiling_passes()
-            => await Stateless.Assert.ThatTemperature(100).IsBoiling();
+            => await Check.ThatTemperature(100).IsBoiling();
 
         [Fact]
         public async Task Custom_IsInComfortZone_passes()
-            => await Stateless.Assert.ThatTemperature(22).IsInComfortZone();
+            => await Check.ThatTemperature(22).IsInComfortZone();
 
         [Fact]
         public async Task Custom_chain_passes()
-            => await Stateless.Assert.ThatTemperature(-10).IsFreezing().And().IsFreezing();
+            => await Check.ThatTemperature(-10).IsFreezing().And().IsFreezing();
 
         [Fact]
         public async Task Custom_IsFreezing_fails_on_warm()
         {
             var message = await TestHelpers.ShouldFailWithMessageAsync(async () =>
-            await Stateless.Assert.ThatTemperature(20).IsFreezing());
+            await Check.ThatTemperature(20).IsFreezing());
             Assert.Contains("20", message);
             Assert.Contains("0°C", message);
         }
@@ -41,7 +42,7 @@ namespace CatchyCoreTests.Core
         public async Task Custom_IsBoiling_fails_on_cold()
         {
             var message = await TestHelpers.ShouldFailWithMessageAsync(async () =>
-            await Stateless.Assert.ThatTemperature(50).IsBoiling());
+            await Check.ThatTemperature(50).IsBoiling());
             Assert.Contains("50", message);
             Assert.Contains("100°C", message);
         }
@@ -49,7 +50,7 @@ namespace CatchyCoreTests.Core
         [Fact]
         public async Task Custom_error_contains_chain_link()
         {
-            var message = await TestHelpers.ShouldFailWithMessageAsync(async () => await Stateless.Assert.ThatTemperature(50).IsBoiling());
+            var message = await TestHelpers.ShouldFailWithMessageAsync(async () => await Check.ThatTemperature(50).IsBoiling());
             Assert.Contains("IsBoiling", message);
             Assert.Contains("ThatTemperature", message);
         }
@@ -58,7 +59,7 @@ namespace CatchyCoreTests.Core
         public async Task Custom_Because_works()
         {
             var message = await TestHelpers.ShouldFailWithMessageAsync(async () =>
-                await Stateless.Assert.ThatTemperature(50).IsBoiling().Because("boiling point required"));
+                await Check.ThatTemperature(50).IsBoiling().Because("boiling point required"));
             Assert.Contains("boiling point required", message);
         }
 
@@ -66,7 +67,7 @@ namespace CatchyCoreTests.Core
         public async Task Custom_With_SoftState_collects_failure()
         {
             var state = new SoftState();
-            await Stateless.Assert.ThatTemperature(50).IsBoiling().With(state);
+            await Check.ThatTemperature(50).IsBoiling().With(state);
             Assert.True(state.HasFailures);
         }
     }

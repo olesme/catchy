@@ -1,4 +1,5 @@
-using Catchy;
+using Catchy;
+using static Catchy.StatelessAlias;
 
 namespace CatchyCoreTests.Assertions.Primitives
 {
@@ -17,7 +18,7 @@ namespace CatchyCoreTests.Assertions.Primitives
             object? value = null;
 
             // Act & Verify
-            await Stateless.Assert.That(value).IsNull();
+            await Check.That(value).IsNull();
         }
 
         [Fact]
@@ -29,7 +30,7 @@ namespace CatchyCoreTests.Assertions.Primitives
             object? value = "not null";
 
             // Act
-            await Stateless.Assert.That(value).IsNull();
+            await Check.That(value).IsNull();
             });
         }
 
@@ -40,7 +41,7 @@ namespace CatchyCoreTests.Assertions.Primitives
             int? value = null;
 
             // Act & Verify
-            await Stateless.Assert.That(value).IsNull();
+            await Check.That(value).IsNull();
         }
 
         [Fact]
@@ -52,13 +53,13 @@ namespace CatchyCoreTests.Assertions.Primitives
             // Act
             try
             {
-                await Stateless.Assert.That(value).IsNull();
+                await Check.That(value).IsNull();
                 Assert.Fail("Expected AssertionException");
             }
             catch (AssertionException ex)
             {
                 // Expected
-                await Stateless.Assert.That(ex.Message).Contains("null");
+                await Check.That(ex.Message).Contains("null");
             }
         }
 
@@ -71,7 +72,7 @@ namespace CatchyCoreTests.Assertions.Primitives
             object? value = "not null";
 
             // Act & Verify
-            await Stateless.Assert.That(value).IsNotNull();
+            await Check.That(value).IsNotNull();
         }
 
         [Fact]
@@ -83,7 +84,7 @@ namespace CatchyCoreTests.Assertions.Primitives
             object? value = null;
 
             // Act
-            await Stateless.Assert.That(value).IsNotNull();
+            await Check.That(value).IsNotNull();
             });
         }
 
@@ -94,7 +95,7 @@ namespace CatchyCoreTests.Assertions.Primitives
             int? value = 42;
 
             // Act & Verify
-            await Stateless.Assert.That(value).IsNotNull();
+            await Check.That(value).IsNotNull();
         }
 
         [Fact]
@@ -106,8 +107,8 @@ namespace CatchyCoreTests.Assertions.Primitives
             // Act
             try
             {
-                await Stateless.Assert.That(value).IsNotNull();
-                await Stateless.Assert.Fail("Expected AssertionException");
+                await Check.That(value).IsNotNull();
+                await Check.Fail("Expected AssertionException");
             }
             catch (AssertionException)
             {
@@ -124,7 +125,7 @@ namespace CatchyCoreTests.Assertions.Primitives
             int? value = default;  // 0
 
             // Act & Verify
-            await Stateless.Assert.That(value).IsDefault();
+            await Check.That(value).IsDefault();
         }
 
         [Fact]
@@ -136,8 +137,8 @@ namespace CatchyCoreTests.Assertions.Primitives
             // Act
             try
             {
-                await Stateless.Assert.That(value).IsDefault();
-                await Stateless.Assert.Fail("Expected AssertionException");
+                await Check.That(value).IsDefault();
+                await Check.Fail("Expected AssertionException");
             }
             catch (AssertionException)
             {
@@ -152,7 +153,7 @@ namespace CatchyCoreTests.Assertions.Primitives
             string? value = default;  // null
 
             // Act & Verify
-            await Stateless.Assert.That(value).IsDefault();
+            await Check.That(value).IsDefault();
         }
 
         [Fact]
@@ -162,7 +163,7 @@ namespace CatchyCoreTests.Assertions.Primitives
             int? value = 42;
 
             // Act & Verify
-            await Stateless.Assert.That(value).HasValue();
+            await Check.That(value).HasValue();
         }
 
         [Fact]
@@ -174,7 +175,7 @@ namespace CatchyCoreTests.Assertions.Primitives
             // Act
             await Assert.ThrowsAsync<AssertionException>(async () =>
             {
-                await Stateless.Assert.That(value).HasValue();
+                await Check.That(value).HasValue();
             });
         }
 
@@ -187,7 +188,7 @@ namespace CatchyCoreTests.Assertions.Primitives
             // Act
             await Assert.ThrowsAsync<AssertionException>(async () =>
             {
-                await Stateless.Assert.That(value).IsDefault();
+                await Check.That(value).IsDefault();
             });
         }
 
@@ -200,7 +201,7 @@ namespace CatchyCoreTests.Assertions.Primitives
             int? value = 42;
 
             // Act & Verify
-            await Stateless.Assert.That(value)
+            await Check.That(value)
                 .IsNotNull()
                 .And()
                 .Is(42);
@@ -218,7 +219,7 @@ namespace CatchyCoreTests.Assertions.Primitives
             // Act
             try
             {
-                await Stateless.Assert.That(value).IsNull();
+                await Check.That(value).IsNull();
             }
             catch (AssertionException e)
             {
@@ -226,10 +227,10 @@ namespace CatchyCoreTests.Assertions.Primitives
             }
 
             // Verify
-            await Stateless.Assert.That(ex).IsNotNull();
-            await Stateless.Assert.That(ex!.Message).Contains("Expected");
-            await Stateless.Assert.That(ex.Message).Contains("IsNull");
-            await Stateless.Assert.That(ex.Message).Contains("null");
+            await Check.That(ex).IsNotNull();
+            await Check.That(ex!.Message).Contains("Expected");
+            await Check.That(ex.Message).Contains("IsNull");
+            await Check.That(ex.Message).Contains("null");
         }
     }
 }

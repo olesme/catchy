@@ -1,6 +1,7 @@
-﻿using Catchy;
+﻿using Catchy;
 using CatchyCoreTests.Core;
 using CatchyTestHelpers;
+using static Catchy.StatelessAlias;
 
 namespace CatchyCoreTests.Core
 {
@@ -13,28 +14,28 @@ namespace CatchyCoreTests.Core
         public async Task ThatHas_string_property_Is_passes()
         {
             var p = new Person("Alice", 30);
-            await Stateless.Assert.That<Person>(p).ThatHas(x => x.Name).Is("Alice");
+            await Check.That<Person>(p).ThatHas(x => x.Name).Is("Alice");
         }
 
         [Fact]
         public async Task ThatHas_numeric_via_Satisfies_passes()
         {
             var p = new Person("Alice", 30);
-            await Stateless.Assert.That<Person>(p).ThatHas(x => x.Age).Satisfies(age => age >= 18);
+            await Check.That<Person>(p).ThatHas(x => x.Age).Satisfies(age => age >= 18);
         }
 
         [Fact]
         public async Task ThatHas_numeric_out_pattern_gives_proper_chain()
         {
             var p = new Person("Alice", 30);
-            await Stateless.Assert.That<Person>(p).ThatHas(x => x.Age).Is(30);
+            await Check.That<Person>(p).ThatHas(x => x.Age).Is(30);
         }
 
         [Fact]
         public async Task ThatHas_chained_twice_passes()
         {
             var p = new Person("Alice", 30, new Address("Kyiv", "01001"));
-            await Stateless.Assert.That<Person>(p)
+            await Check.That<Person>(p)
                 .ThatHas(x => x.Address)
                 .ThatHas(a => a!.City)
                 .Is("Kyiv");
@@ -45,7 +46,7 @@ namespace CatchyCoreTests.Core
         {
             var p = new Person("Alice", 30);
             var msg = await TestHelpers.ShouldFailWithMessageAsync(async () =>
-                await Stateless.Assert.That<Person>(p)
+                await Check.That<Person>(p)
                     .ThatHas(x => x.Age)
                     .Satisfies(age => age >= 100)
                     .Because("must be a centenarian"));
@@ -57,7 +58,7 @@ namespace CatchyCoreTests.Core
         {
             var state = new SoftState();
             var p = new Person("Alice", 30);
-            await Stateless.Assert.That<Person>(p)
+            await Check.That<Person>(p)
                 .ThatHas(x => x.Age)
                 .Satisfies(age => age >= 100)
                 .With(state);
@@ -69,7 +70,7 @@ namespace CatchyCoreTests.Core
         {
             Person? p = null;
             var msg = await TestHelpers.ShouldFailWithMessageAsync(async () =>
-                await Stateless.Assert.That<Person>(p).ThatHas(x => x!.Name).Is("Alice"));
+                await Check.That<Person>(p).ThatHas(x => x!.Name).Is("Alice"));
             Assert.Contains("to equal \"Alice\"", msg);
         }
 
@@ -78,7 +79,7 @@ namespace CatchyCoreTests.Core
         {
             var p = new Person("Bob", 25);
             var msg = await TestHelpers.ShouldFailWithMessageAsync(async () =>
-                await Stateless.Assert.That<Person>(p).ThatHas(x => x.Age).Is(99));
+                await Check.That<Person>(p).ThatHas(x => x.Age).Is(99));
             Assert.Contains("to be 99, but was 25", msg);
         }
 
@@ -86,7 +87,7 @@ namespace CatchyCoreTests.Core
         public async Task ThatHas_IsNotNull_passes()
         {
             var p = new Person("Alice", 30, new Address("Kyiv", "01001"));
-            await Stateless.Assert.That<Person>(p).ThatHas(x => x.Address).IsNotNull();
+            await Check.That<Person>(p).ThatHas(x => x.Address).IsNotNull();
         }
 
         [Fact]
@@ -94,7 +95,7 @@ namespace CatchyCoreTests.Core
         {
             var p = new Person("Alice", 30, new Address("Kyiv", "01001"));
             var msg = await TestHelpers.ShouldFailWithMessageAsync(async () =>
-                await Stateless.Assert.That<Person>(p).ThatHas(x => x.Address).IsNull());
+                await Check.That<Person>(p).ThatHas(x => x.Address).IsNull());
             Assert.Contains("Expected null, but was", msg);
         }
 
@@ -103,7 +104,7 @@ namespace CatchyCoreTests.Core
         {
             var p = new Person("Alice", 30);
             var msg = await TestHelpers.ShouldFailWithMessageAsync(async () =>
-                await Stateless.Assert.That<Person>(p).ThatHas(x => x.Name).Is("Bob"));
+                await Check.That<Person>(p).ThatHas(x => x.Name).Is("Bob"));
             Assert.Contains("\"Alice\" to equal \"Bob\"", msg);
         }
     }

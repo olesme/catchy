@@ -1,5 +1,6 @@
-using Catchy;
+using Catchy;
 using CatchyCoreTests.Helpers;
+using static Catchy.StatelessAlias;
 
 namespace CatchyCoreTests.Core
 {
@@ -13,7 +14,7 @@ namespace CatchyCoreTests.Core
         {
             var a = new Person("Alice", 30);
             var b = new Person("Alice", 30);
-            await Stateless.Assert.That(a).IsEquivalentTo(b);
+            await Check.That(a).IsEquivalentTo(b);
         }
 
         [Fact]
@@ -21,7 +22,7 @@ namespace CatchyCoreTests.Core
         {
             var a = new Person("Alice", 30);
             var b = new Person("Alice", 31);
-            var msg = await Catch.FailureOf(async () => await Stateless.Assert.That(a).IsEquivalentTo(b));
+            var msg = await Catch.FailureOf(async () => await Check.That(a).IsEquivalentTo(b));
             Assert.Contains("Age", msg);
             Assert.Contains("30", msg);
             Assert.Contains("31", msg);
@@ -32,7 +33,7 @@ namespace CatchyCoreTests.Core
         {
             var a = new PersonDto("Alice", 30, Email: "a@test.com");
             var b = new PersonDto("Alice", 30, Email: "b@test.com");
-            await Stateless.Assert.That(a).IsEquivalentTo(b)
+            await Check.That(a).IsEquivalentTo(b)
                 .With(opts => opts.ExcludedProperties.Add("Email"));
         }
 
@@ -41,7 +42,7 @@ namespace CatchyCoreTests.Core
         {
             var a = new Person("alice", 30);
             var b = new Person("ALICE", 30);
-            await Stateless.Assert.That(a).IsEquivalentTo(b)
+            await Check.That(a).IsEquivalentTo(b)
                 .With(opts =>
                 {
                     opts.StringComparison = StringComparison.OrdinalIgnoreCase;
@@ -55,7 +56,7 @@ namespace CatchyCoreTests.Core
             var rule = DeepEqualRule.For<Person, PersonDto>();
             var person = new Person("Alice", 30);
             var dto = new PersonDto("Alice", 30);
-            await Stateless.Assert.That(person).IsEquivalentTo(dto).With(rule);
+            await Check.That(person).IsEquivalentTo(dto).With(rule);
         }
 
         [Fact]
@@ -64,7 +65,7 @@ namespace CatchyCoreTests.Core
             var rule = DeepEqualRule.For<Person, PersonDto>();
             var person = new Person("Alice", 30);
             var dto = new PersonDto("Bob", 30);
-            var msg = await Catch.FailureOf(async () => await Stateless.Assert.That(person).IsEquivalentTo(dto).With(rule));
+            var msg = await Catch.FailureOf(async () => await Check.That(person).IsEquivalentTo(dto).With(rule));
             Assert.Contains("Name", msg);
         }
 
@@ -76,7 +77,7 @@ namespace CatchyCoreTests.Core
 
             var a = new PersonDto("Alice", 30, "a@x.com");
             var b = new PersonDto("Alice", 30, "b@x.com");
-            await Stateless.Assert.That(a).IsEquivalentTo(b).With(rule);
+            await Check.That(a).IsEquivalentTo(b).With(rule);
         }
 
         [Fact]
@@ -88,7 +89,7 @@ namespace CatchyCoreTests.Core
 
             var person = new Person("ALICE", 30);
             var dto = new PersonDto("alice", 30);
-            await Stateless.Assert.That(person).IsEquivalentTo(dto).With(rule);
+            await Check.That(person).IsEquivalentTo(dto).With(rule);
         }
 
         [Fact]
@@ -97,7 +98,7 @@ namespace CatchyCoreTests.Core
             var person = new Person("Alice", 30);
             var dto = new PersonDto("Alice", 30, Email: "ignored@x.com");
 
-            await Stateless.Assert.That(person).IsEquivalentTo(dto)
+            await Check.That(person).IsEquivalentTo(dto)
                 .With((DeepEqualRule<Person, PersonDto> b) => b
                     .WithAutoMatch()
                     .Exclude(p => p.Name) // exclude Name comparison

@@ -1,5 +1,6 @@
-using Catchy;
+using Catchy;
 using CatchyCoreTests.Helpers;
+using static Catchy.StatelessAlias;
 
 namespace CatchyCoreTests.Assertions.Primitives
 {
@@ -9,7 +10,7 @@ namespace CatchyCoreTests.Assertions.Primitives
         public async Task IsTrue_WithTrue_Pass()
         {
             bool value = true;
-            await Stateless.Assert.That(value).IsTrue();
+            await Check.That(value).IsTrue();
         }
 
         [Fact]
@@ -17,7 +18,7 @@ namespace CatchyCoreTests.Assertions.Primitives
         {
             bool value = false;
             var message = await Catch.FailureOf(async () =>
-                await Stateless.Assert.That(value).IsTrue()
+                await Check.That(value).IsTrue()
             );
             Assert.Contains("true", message.ToLower());
             Assert.Contains("false", message.ToLower());
@@ -27,7 +28,7 @@ namespace CatchyCoreTests.Assertions.Primitives
         public async Task IsFalse_WithFalse_Pass()
         {
             bool value = false;
-            await Stateless.Assert.That(value).IsFalse();
+            await Check.That(value).IsFalse();
         }
 
         [Fact]
@@ -35,7 +36,7 @@ namespace CatchyCoreTests.Assertions.Primitives
         {
             bool value = true;
             var message = await Catch.FailureOf(async () =>
-                await Stateless.Assert.That(value).IsFalse()
+                await Check.That(value).IsFalse()
             );
             Assert.Contains("false", message.ToLower());
             Assert.Contains("true", message.ToLower());
@@ -45,7 +46,7 @@ namespace CatchyCoreTests.Assertions.Primitives
         public async Task ImpliedBy_WithTrueCondition_AndTrueValue_Pass()
         {
             bool value = true;
-            await Stateless.Assert.That(value).ImpliedBy(true);
+            await Check.That(value).ImpliedBy(true);
         }
 
         [Fact]
@@ -53,7 +54,7 @@ namespace CatchyCoreTests.Assertions.Primitives
         {
             bool value = false;
             var message = await Catch.FailureOf(async () =>
-                await Stateless.Assert.That(value).ImpliedBy(true)
+                await Check.That(value).ImpliedBy(true)
             );
             Assert.Contains("true", message.ToLower());
             Assert.Contains("false", message.ToLower());
@@ -63,7 +64,7 @@ namespace CatchyCoreTests.Assertions.Primitives
         public async Task Implies_WithTrueValue_AndTrueConsequence_Pass()
         {
             bool value = true;
-            await Stateless.Assert.That(value).Implies(true);
+            await Check.That(value).Implies(true);
         }
 
         [Fact]
@@ -71,7 +72,7 @@ namespace CatchyCoreTests.Assertions.Primitives
         {
             bool value = true;
             var message = await Catch.FailureOf(async () =>
-                await Stateless.Assert.That(value).Implies(false)
+                await Check.That(value).Implies(false)
             );
             Assert.Contains("true", message.ToLower());
             Assert.Contains("false", message.ToLower());
@@ -81,7 +82,7 @@ namespace CatchyCoreTests.Assertions.Primitives
         public async Task IsTrue_WithBecause_Pass()
         {
             bool value = true;
-            await Stateless.Assert.That(value).IsTrue().Because("test reason");
+            await Check.That(value).IsTrue().Because("test reason");
         }
 
         [Fact]
@@ -89,7 +90,7 @@ namespace CatchyCoreTests.Assertions.Primitives
         {
             bool value = false;
             var message = await Catch.FailureOf(async () =>
-                await Stateless.Assert.That(value).IsTrue().Because("custom reason")
+                await Check.That(value).IsTrue().Because("custom reason")
             );
             Assert.Contains("custom reason", message);
         }
@@ -98,7 +99,7 @@ namespace CatchyCoreTests.Assertions.Primitives
         public async Task IsTrue_WithWhen_False_Skips()
         {
             bool value = false;
-            await Stateless.Assert.That(value)
+            await Check.That(value)
                 .When(false)
                 .IsTrue();
         }
@@ -108,7 +109,7 @@ namespace CatchyCoreTests.Assertions.Primitives
         {
             bool value = false;
             var message = await Catch.FailureOf(async () =>
-                await Stateless.Assert.That(value).When(true).IsTrue()
+                await Check.That(value).When(true).IsTrue()
             );
             Assert.NotEmpty(message);
         }
@@ -117,7 +118,7 @@ namespace CatchyCoreTests.Assertions.Primitives
         public async Task IsTrue_And_Chain_Pass()
         {
             bool value = true;
-            await Stateless.Assert.That(value)
+            await Check.That(value)
                 .IsTrue()
                 .And()
                 .IsTrue();
@@ -127,7 +128,7 @@ namespace CatchyCoreTests.Assertions.Primitives
         public async Task IsTrue_But_Chain_Pass()
         {
             bool value = true;
-            await Stateless.Assert.That(value)
+            await Check.That(value)
                 .IsTrue()
                 .But()
                 .IsTrue();
@@ -137,7 +138,7 @@ namespace CatchyCoreTests.Assertions.Primitives
         public async Task IsTrue_WithNullable_True_Pass()
         {
             bool? value = true;
-            await Stateless.Assert.That(value).IsTrue();
+            await Check.That(value).IsTrue();
         }
 
         [Fact]
@@ -145,7 +146,7 @@ namespace CatchyCoreTests.Assertions.Primitives
         {
             bool? value = null;
             var message = await Catch.FailureOf(async () =>
-                await Stateless.Assert.That(value).IsTrue()
+                await Check.That(value).IsTrue()
             );
             Assert.Contains("null", message.ToLower());
         }
@@ -155,7 +156,7 @@ namespace CatchyCoreTests.Assertions.Primitives
         {
             bool? value = false;
             var message = await Catch.FailureOf(async () =>
-                await Stateless.Assert.That(value).IsTrue()
+                await Check.That(value).IsTrue()
             );
             Assert.Contains("false", message.ToLower());
         }
@@ -164,7 +165,7 @@ namespace CatchyCoreTests.Assertions.Primitives
         public async Task IsFalse_WithNullable_False_Pass()
         {
             bool? value = false;
-            await Stateless.Assert.That(value).IsFalse();
+            await Check.That(value).IsFalse();
         }
 
         [Fact]
@@ -172,7 +173,7 @@ namespace CatchyCoreTests.Assertions.Primitives
         {
             bool? value = true;
             var message = await Catch.FailureOf(async () =>
-                await Stateless.Assert.That(value).IsFalse()
+                await Check.That(value).IsFalse()
             );
             Assert.Contains("true", message.ToLower());
         }
@@ -182,7 +183,7 @@ namespace CatchyCoreTests.Assertions.Primitives
         {
             bool? value = null;
             var message = await Catch.FailureOf(async () =>
-                await Stateless.Assert.That(value).IsFalse()
+                await Check.That(value).IsFalse()
             );
             Assert.Contains("null", message.ToLower());
         }
@@ -191,7 +192,7 @@ namespace CatchyCoreTests.Assertions.Primitives
         public async Task ImpliedBy_WithNullableTrueValue_AndTrueCondition_Pass()
         {
             bool? value = true;
-            await Stateless.Assert.That(value).ImpliedBy(true);
+            await Check.That(value).ImpliedBy(true);
         }
 
         [Fact]
@@ -199,7 +200,7 @@ namespace CatchyCoreTests.Assertions.Primitives
         {
             bool? value = false;
             var message = await Catch.FailureOf(async () =>
-                await Stateless.Assert.That(value).ImpliedBy(true)
+                await Check.That(value).ImpliedBy(true)
             );
             Assert.Contains("true", message.ToLower());
             Assert.Contains("false", message.ToLower());
@@ -209,7 +210,7 @@ namespace CatchyCoreTests.Assertions.Primitives
         public async Task Implies_WithNullableTrueValue_AndTrueConsequence_Pass()
         {
             bool? value = true;
-            await Stateless.Assert.That(value).Implies(true);
+            await Check.That(value).Implies(true);
         }
 
         [Fact]
@@ -217,7 +218,7 @@ namespace CatchyCoreTests.Assertions.Primitives
         {
             bool? value = true;
             var message = await Catch.FailureOf(async () =>
-                await Stateless.Assert.That(value).Implies(false)
+                await Check.That(value).Implies(false)
             );
             Assert.Contains("true", message.ToLower());
             Assert.Contains("false", message.ToLower());
@@ -273,7 +274,7 @@ namespace CatchyCoreTests.Assertions.Primitives
         {
             bool value = true;
             bool expected = true;
-            await Stateless.Assert.That(value).Is(expected);
+            await Check.That(value).Is(expected);
         }
 
         [Fact]
@@ -282,7 +283,7 @@ namespace CatchyCoreTests.Assertions.Primitives
             bool value = false;
             bool expected = true;
             var message = await Catch.FailureOf(async () =>
-                await Stateless.Assert.That(value).Is(expected)
+                await Check.That(value).Is(expected)
             );
             Assert.Contains("true", message.ToLower());
             Assert.Contains("false", message.ToLower());
@@ -293,7 +294,7 @@ namespace CatchyCoreTests.Assertions.Primitives
         {
             bool value = false;
             bool expected = false;
-            await Stateless.Assert.That(value).Is(expected);
+            await Check.That(value).Is(expected);
         }
 
         [Fact]
@@ -302,7 +303,7 @@ namespace CatchyCoreTests.Assertions.Primitives
             bool value = true;
             bool expected = false;
             var message = await Catch.FailureOf(async () =>
-                await Stateless.Assert.That(value).Is(expected)
+                await Check.That(value).Is(expected)
             );
             Assert.Contains("false", message.ToLower());
             Assert.Contains("true", message.ToLower());
@@ -313,7 +314,7 @@ namespace CatchyCoreTests.Assertions.Primitives
         {
             bool value = true;
             bool expected = true;
-            await Stateless.Assert.That(value).Is(expected).Because("test reason");
+            await Check.That(value).Is(expected).Because("test reason");
         }
 
         [Fact]
@@ -322,7 +323,7 @@ namespace CatchyCoreTests.Assertions.Primitives
             bool value = false;
             bool expected = true;
             var message = await Catch.FailureOf(async () =>
-                await Stateless.Assert.That(value).Is(expected).Because("custom reason")
+                await Check.That(value).Is(expected).Because("custom reason")
             );
             Assert.Contains("custom reason", message);
         }
@@ -332,7 +333,7 @@ namespace CatchyCoreTests.Assertions.Primitives
         {
             bool value = false;
             bool expected = true;
-            await Stateless.Assert.That(value)
+            await Check.That(value)
                 .When(false)
                 .Is(expected);
         }
@@ -343,7 +344,7 @@ namespace CatchyCoreTests.Assertions.Primitives
             bool value = false;
             bool expected = true;
             var message = await Catch.FailureOf(async () =>
-                await Stateless.Assert.That(value).When(true).Is(expected)
+                await Check.That(value).When(true).Is(expected)
             );
             Assert.NotEmpty(message);
         }
@@ -353,7 +354,7 @@ namespace CatchyCoreTests.Assertions.Primitives
         {
             bool value = true;
             bool expected = true;
-            await Stateless.Assert.That(value)
+            await Check.That(value)
                 .Is(expected)
                 .And()
                 .Is(expected);
@@ -364,7 +365,7 @@ namespace CatchyCoreTests.Assertions.Primitives
         {
             bool value = true;
             bool expected = true;
-            await Stateless.Assert.That(value)
+            await Check.That(value)
                 .Is(expected)
                 .But()
                 .Is(expected);
@@ -375,7 +376,7 @@ namespace CatchyCoreTests.Assertions.Primitives
         {
             bool? value = true;
             bool? expected = true;
-            await Stateless.Assert.That(value).Is(expected);
+            await Check.That(value).Is(expected);
         }
 
         [Fact]
@@ -384,7 +385,7 @@ namespace CatchyCoreTests.Assertions.Primitives
             bool? value = null;
             bool? expected = true;
             var message = await Catch.FailureOf(async () =>
-                await Stateless.Assert.That(value).Is(expected)
+                await Check.That(value).Is(expected)
             );
             Assert.Contains("null", message.ToLower());
         }
@@ -395,7 +396,7 @@ namespace CatchyCoreTests.Assertions.Primitives
             bool? value = false;
             bool? expected = true;
             var message = await Catch.FailureOf(async () =>
-                await Stateless.Assert.That(value).Is(expected)
+                await Check.That(value).Is(expected)
             );
             Assert.Contains("false", message.ToLower());
         }
@@ -405,7 +406,7 @@ namespace CatchyCoreTests.Assertions.Primitives
         {
             bool? value = false;
             bool? expected = false;
-            await Stateless.Assert.That(value).Is(expected);
+            await Check.That(value).Is(expected);
         }
 
         [Fact]
@@ -414,7 +415,7 @@ namespace CatchyCoreTests.Assertions.Primitives
             bool? value = true;
             bool? expected = false;
             var message = await Catch.FailureOf(async () =>
-                await Stateless.Assert.That(value).Is(expected)
+                await Check.That(value).Is(expected)
             );
             Assert.Contains("true", message.ToLower());
         }
@@ -425,7 +426,7 @@ namespace CatchyCoreTests.Assertions.Primitives
             bool? value = null;
             bool? expected = false;
             var message = await Catch.FailureOf(async () =>
-                await Stateless.Assert.That(value).Is(expected)
+                await Check.That(value).Is(expected)
             );
             Assert.Contains("null", message.ToLower());
         }
@@ -436,7 +437,7 @@ namespace CatchyCoreTests.Assertions.Primitives
             bool? value = true;
             bool? expected = null;
             var message = await Catch.FailureOf(async () =>
-                await Stateless.Assert.That(value).Is(expected)
+                await Check.That(value).Is(expected)
             );
             Assert.Contains("null", message.ToLower());
         }
@@ -447,12 +448,12 @@ namespace CatchyCoreTests.Assertions.Primitives
             bool value = false;
             bool? expected = null;
             var message = await Catch.FailureOf(async () =>
-                await Stateless.Assert.That(value).Is(expected)
+                await Check.That(value).Is(expected)
             );
             Assert.Contains("but was false", message);
             value = true;
             message = await Catch.FailureOf(async () =>
-                await Stateless.Assert.That(value).Is(expected)
+                await Check.That(value).Is(expected)
             );
             Assert.Contains("but was true", message);
         }

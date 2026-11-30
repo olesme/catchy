@@ -1,7 +1,8 @@
-using Catchy;
+using Catchy;
 using Catchy.Sdk;
 using Catchy.Configuration;
 using CatchyCoreTests.Helpers;
+using static Catchy.StatelessAlias;
 
 namespace CatchyCoreTests.Core
 {
@@ -50,7 +51,7 @@ namespace CatchyCoreTests.Core
             await verify.That(2).Is(99);
             await verify.That(3).Is(99);
 
-            var ex = await Assert.ThrowsAsync<AggregateAssertionException>(async () => await Stateless.Assert.That(verify.SoftState).HasNoErrors());
+            var ex = await Assert.ThrowsAsync<AggregateAssertionException>(async () => await Check.That(verify.SoftState).HasNoErrors());
             Assert.Contains("[3]", ex.Message);
         }
 
@@ -68,7 +69,7 @@ namespace CatchyCoreTests.Core
         {
             var verify = new SoftAsserter();
             await verify.That(42).Is(42);
-            await Stateless.Assert.That(verify.SoftState).HasNoErrors(); // should not throw
+            await Check.That(verify.SoftState).HasNoErrors(); // should not throw
         }
 
         [Fact]
@@ -118,8 +119,8 @@ namespace CatchyCoreTests.Core
         {
             var state = new SoftState();
 
-            await Stateless.Assert.That(1).Is(999).With(state);
-            await Stateless.Assert.That("x").Is("y").With(state);
+            await Check.That(1).Is(999).With(state);
+            await Check.That("x").Is("y").With(state);
 
             Assert.True(state.HasFailures);
             Assert.Equal(2, state.ErrorCount);
@@ -129,7 +130,7 @@ namespace CatchyCoreTests.Core
         public async Task With_SoftState_TryFlush_throws()
         {
             var state = new SoftState();
-            await Stateless.Assert.That(1).Is(2).With(state);
+            await Check.That(1).Is(2).With(state);
 
             await Assert.ThrowsAsync<AggregateAssertionException>(() => throw state.AggregateException!);
         }
@@ -138,7 +139,7 @@ namespace CatchyCoreTests.Core
         public async Task With_SoftAsserter_routes_to_shared_state()
         {
             var verify = new SoftAsserter();
-            await Stateless.Assert.That(1).Is(999).With(verify);
+            await Check.That(1).Is(999).With(verify);
 
             Assert.True(verify.HasFailures);
         }

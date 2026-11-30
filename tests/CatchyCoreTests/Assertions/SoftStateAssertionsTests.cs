@@ -1,5 +1,6 @@
-using Catchy;
+using Catchy;
 using CatchyCoreTests.Helpers;
+using static Catchy.StatelessAlias;
 
 namespace CatchyCoreTests.Assertions
 {
@@ -9,7 +10,7 @@ namespace CatchyCoreTests.Assertions
         public async Task HasNoErrors_WithCleanSoftState_Passes()
         {
             var verify = new SoftAsserter();
-            await Stateless.Assert.That(verify.SoftState).HasNoErrors();
+            await Check.That(verify.SoftState).HasNoErrors();
         }
 
         [Fact]
@@ -18,7 +19,7 @@ namespace CatchyCoreTests.Assertions
             var verify = new SoftAsserter();
             await verify.That(1).Is(2);
             var message = await Catch.FailureOf(async () =>
-                await Stateless.Assert.That(verify.SoftState).HasNoErrors()
+                await Check.That(verify.SoftState).HasNoErrors()
             );
 
             Assert.Contains("1 soft assertion", message.ToLowerInvariant());
@@ -31,14 +32,14 @@ namespace CatchyCoreTests.Assertions
             await verify.That(1).Is(2);
             await verify.That("a").Is("b");
 
-            await Stateless.Assert.That(verify.SoftState).Errors().HasCount(2);
+            await Check.That(verify.SoftState).Errors().HasCount(2);
         }
 
         [Fact]
         public async Task UnlessAlreadyFlushed_WithAlreadyFlushedState_Passes()
         {
             var softState = new SoftState { AlreadyFlushed = true };
-            await Stateless.Assert.That(softState).UnlessAlreadyFlushed();
+            await Check.That(softState).UnlessAlreadyFlushed();
         }
     }
 }

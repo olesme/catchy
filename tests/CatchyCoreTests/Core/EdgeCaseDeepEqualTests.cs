@@ -1,5 +1,6 @@
-using Catchy;
+using Catchy;
 using static CatchyCoreTests.AssertionMessageCapture;
+using static Catchy.StatelessAlias;
 
 namespace CatchyCoreTests.Core
 {
@@ -15,7 +16,7 @@ namespace CatchyCoreTests.Core
             var actual = new Order { Id = 1, Customer = "A", Items = [], Total = 0, Shipping = null };
             var expected = new Order { Id = 1, Customer = "A", Items = [], Total = 0, Shipping = null };
 
-            await Stateless.Assert.That<Order>(actual).IsEquivalentTo(expected);
+            await Check.That<Order>(actual).IsEquivalentTo(expected);
         }
 
         [Fact]
@@ -32,7 +33,7 @@ namespace CatchyCoreTests.Core
             var expected = new Order { Id = 1, Customer = "A", Items = [], Total = 0, Shipping = null };
 
             var msg = await CaptureFailureMessageAsync(async () =>
-                await Stateless.Assert.That(actual).IsEquivalentTo(expected));
+                await Check.That(actual).IsEquivalentTo(expected));
 
             Assert.NotNull(msg);
         }
@@ -43,7 +44,7 @@ namespace CatchyCoreTests.Core
             var actual = new Order { Id = 1, Customer = "A", Items = [], Total = 0, Shipping = null };
             var expected = new Order { Id = 1, Customer = "A", Items = [], Total = 0, Shipping = null };
 
-            await Stateless.Assert.That(actual).IsEquivalentTo(expected)
+            await Check.That(actual).IsEquivalentTo(expected)
                 .With(opts => opts.IgnoreNullProperties = true);
         }
 
@@ -66,7 +67,7 @@ namespace CatchyCoreTests.Core
                 new() { Street = "S2", City = "Lviv",  Zip = "79000" },
             };
 
-            await Stateless.Assert.That(listA).IsEquivalentTo(listB);
+            await Check.That(listA).IsEquivalentTo(listB);
         }
 
         [Fact]
@@ -84,7 +85,7 @@ namespace CatchyCoreTests.Core
             };
 
             var msg = await CaptureFailureMessageAsync(async () =>
-                await Stateless.Assert.That(listA).IsEquivalentTo(listB));
+                await Check.That(listA).IsEquivalentTo(listB));
 
             Assert.NotNull(msg);
         }
@@ -95,7 +96,7 @@ namespace CatchyCoreTests.Core
             var a = new Order { Id = 1, Customer = "A", Items = [], Total = 0 };
             var b = new Order { Id = 1, Customer = "A", Items = [], Total = 0 };
 
-            await Stateless.Assert.That(a).IsEquivalentTo(b);
+            await Check.That(a).IsEquivalentTo(b);
         }
 
         [Fact]
@@ -104,7 +105,7 @@ namespace CatchyCoreTests.Core
             var a = new Order { Id = 1, Customer = "A", Items = ["X"], Total = 0 };
             var b = new Order { Id = 1, Customer = "A", Items = ["X", "Y"], Total = 0 };
 
-            var msg = await CaptureFailureMessageAsync(async () => await Stateless.Assert.That(a).IsEquivalentTo(b));
+            var msg = await CaptureFailureMessageAsync(async () => await Check.That(a).IsEquivalentTo(b));
             Assert.NotNull(msg);
         }
 
@@ -114,7 +115,7 @@ namespace CatchyCoreTests.Core
             var a = new ProductEntity { Id = 1, Name = "X", Price = 10.0 };
             var b = new ProductEntity { Id = 1, Name = "X", Price = 10.1 };
 
-            await Stateless.Assert.That(a).IsEquivalentTo(b).With(opts => opts.FloatTolerance = 0.1);
+            await Check.That(a).IsEquivalentTo(b).With(opts => opts.FloatTolerance = 0.1);
         }
 
         [Fact]
@@ -123,7 +124,7 @@ namespace CatchyCoreTests.Core
             var a = new ProductEntity { Id = 1, Name = "X", Price = 10.0 };
             var b = new ProductEntity { Id = 1, Name = "X", Price = 10.11 };
 
-            var msg = await CaptureFailureMessageAsync(async () => await Stateless.Assert.That(a).IsEquivalentTo(b).With(opts => opts.FloatTolerance = 0.1));
+            var msg = await CaptureFailureMessageAsync(async () => await Check.That(a).IsEquivalentTo(b).With(opts => opts.FloatTolerance = 0.1));
 
             Assert.NotNull(msg);
         }
@@ -142,7 +143,7 @@ namespace CatchyCoreTests.Core
             };
             var summary = new OrderSummary { Id = 5, Customer = "Z", Total = 42.0 };
 
-            await Stateless.Assert.That(order).IsEquivalentTo(summary)
+            await Check.That(order).IsEquivalentTo(summary)
                 .With(opts => opts.IgnoreExtraProperties = true);
         }
 
@@ -152,7 +153,7 @@ namespace CatchyCoreTests.Core
             var a = new UserEntity(1, "Alice", "DIFFERENT", 99);
             var b = new UserEntity(1, "Alice", "IGNORED", 0);
 
-            await Stateless.Assert.That(a).IsEquivalentTo(b)
+            await Check.That(a).IsEquivalentTo(b)
                 .With(opts =>
                 {
                     opts.ExcludedProperties.Add("Email");
@@ -167,7 +168,7 @@ namespace CatchyCoreTests.Core
             var expected = new UserEntity(1, "Alice", "a@b.com", 30);
 
             // IsEquivalentTo returns TSelf so chaining must work
-            await Stateless.Assert.That<UserEntity>(actual)
+            await Check.That<UserEntity>(actual)
                 .IsEquivalentTo(expected)
                 .And()
                 .Satisfies(u => u!.Age > 0);

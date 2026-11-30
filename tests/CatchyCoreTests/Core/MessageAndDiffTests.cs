@@ -1,6 +1,7 @@
-using Catchy;
+using Catchy;
 using CatchyCoreTests.Core;
 using CatchyTestHelpers;
+using static Catchy.StatelessAlias;
 
 namespace CatchyCoreTests.Core
 {
@@ -17,7 +18,7 @@ namespace CatchyCoreTests.Core
             var expected = new UserEntity(1, "Alice", "a@b.com", 99); // Age differs
 
             var message = await TestHelpers.ShouldFailWithMessageAsync(async () =>
-                await Stateless.Assert.That(actual).IsEquivalentTo(expected));
+                await Check.That(actual).IsEquivalentTo(expected));
 
             Assert.NotNull(message);
             Assert.Contains("  Age: 30 != 99", message);
@@ -30,7 +31,7 @@ namespace CatchyCoreTests.Core
             var expected = new UserEntity(1, "Alice", "a@b.com", 99);
 
             var message = await TestHelpers.ShouldFailWithMessageAsync(async () =>
-                await Stateless.Assert.That(actual).IsEquivalentTo(expected));
+                await Check.That(actual).IsEquivalentTo(expected));
 
             Assert.NotNull(message);
             Assert.Contains("  Age: 30 != 99", message);
@@ -43,7 +44,7 @@ namespace CatchyCoreTests.Core
             var expected = new UserEntity(2, "Bob", "b@c.com", 25);
 
             var message = await TestHelpers.ShouldFailWithMessageAsync(async () =>
-                await Stateless.Assert.That(actual).IsEquivalentTo(expected));
+                await Check.That(actual).IsEquivalentTo(expected));
 
             Assert.NotNull(message);
             Assert.Contains("  Name: \"Alice\" != \"Bob\"", message);
@@ -55,7 +56,7 @@ namespace CatchyCoreTests.Core
         {
             var actual = new UserEntity(1, "Alice", "a@b.com", 30);
             var message = await TestHelpers.ShouldFailWithMessageAsync(async () =>
-                await Stateless.Assert.That(actual).IsEquivalentTo(new { Id = 1, Name = "Bob", Email = "a@b.com", Age = 30 }));
+                await Check.That(actual).IsEquivalentTo(new { Id = 1, Name = "Bob", Email = "a@b.com", Age = 30 }));
 
             Assert.NotNull(message);
             Assert.Contains("  Name: \"Alice\" != \"Bob\"", message);
@@ -70,7 +71,7 @@ namespace CatchyCoreTests.Core
             var rule = DeepEqualRule.For<UserEntity, UserDto>();
 
             var message = await TestHelpers.ShouldFailWithMessageAsync(async () =>
-                await Stateless.Assert.That<UserEntity>(entity).IsEquivalentTo(dto).With(rule));
+                await Check.That<UserEntity>(entity).IsEquivalentTo(dto).With(rule));
 
             Assert.NotNull(message);
             Assert.Contains("  Age: 30 != 99", message);
@@ -83,12 +84,12 @@ namespace CatchyCoreTests.Core
             var expected = new UserEntity(1, "Bob", "a@b.com", 30);
 
             var message = await TestHelpers.ShouldFailWithMessageAsync(async () =>
-                await Stateless.Assert.That(actual).IsEquivalentTo(expected));
+                await Check.That(actual).IsEquivalentTo(expected));
 
             Assert.NotNull(message);
             // Chain header
             Assert.Contains("Assertion failed:", message);
-            Assert.Contains("Stateless.Assert", message);
+            Assert.Contains("Check", message);
             Assert.Contains(".That(", message);
             Assert.Contains("IsEquivalentTo", message);
             // Body
@@ -103,7 +104,7 @@ namespace CatchyCoreTests.Core
             var expected = new UserEntity(1, "Bob", "a@b.com", 30);
 
             var message = await TestHelpers.ShouldFailWithMessageAsync(async () =>
-                await Stateless.Assert.That(actual)
+                await Check.That(actual)
                     .IsEquivalentTo(expected)
                     .Because("the user name must match the session"));
 
@@ -119,7 +120,7 @@ namespace CatchyCoreTests.Core
             var expected = new UserEntity(1, "Alice", "a@b.com", 30);
 
             var message = await TestHelpers.ShouldFailWithMessageAsync(async () =>
-                await Stateless.Assert.That(actual).IsEquivalentTo(expected));
+                await Check.That(actual).IsEquivalentTo(expected));
 
             Assert.Contains("Expected a value, but was null", message);
         }
@@ -130,7 +131,7 @@ namespace CatchyCoreTests.Core
             var actual = new UserEntity(1, "Alice", "a@b.com", 30);
 
             var message = await TestHelpers.ShouldFailWithMessageAsync(async () =>
-                await Stateless.Assert.That(actual).IsEquivalentTo((UserEntity?)null));
+                await Check.That(actual).IsEquivalentTo((UserEntity?)null));
 
             Assert.Contains("Expected equivalent to null, but was", message);
         }
@@ -138,16 +139,16 @@ namespace CatchyCoreTests.Core
         [Fact]
         public async Task SoftMode_AggregateMessage_ShouldContainAllFailures()
         {
-            var softAssert = new SoftAsserter();
+            var verify = new SoftAsserter();
 
             var actual = new UserEntity(1, "Alice", "a@b.com", 30);
 
-            await softAssert.That(actual).IsEquivalentTo(new UserEntity(2, "Alice", "a@b.com", 30)); // Id differs
-            await softAssert.That(actual).IsEquivalentTo(new UserEntity(1, "Bob", "a@b.com", 30)); // Name differs
+            await verify.That(actual).IsEquivalentTo(new UserEntity(2, "Alice", "a@b.com", 30)); // Id differs
+            await verify.That(actual).IsEquivalentTo(new UserEntity(1, "Bob", "a@b.com", 30)); // Name differs
 
-            Assert.Equal(2, softAssert.ErrorCount);
+            Assert.Equal(2, verify.ErrorCount);
 
-            var aggEx = await Assert.ThrowsAsync<AggregateAssertionException>(async () => throw softAssert.SoftState.AggregateException!);
+            var aggEx = await Assert.ThrowsAsync<AggregateAssertionException>(async () => throw verify.SoftState.AggregateException!);
             Assert.NotNull(aggEx);
             Assert.Equal(2, aggEx.InnerExceptions.Count);
         }
@@ -158,7 +159,7 @@ namespace CatchyCoreTests.Core
             var actual = new UserEntity(1, "Alice", "a@b.com", 30);
 
             var message = await TestHelpers.ShouldFailWithMessageAsync(async () =>
-                await Stateless.Assert.That(actual).IsEquivalentTo(new { Id = 1, Name = "Bob", Email = "a@b.com", Age = 30 }));
+                await Check.That(actual).IsEquivalentTo(new { Id = 1, Name = "Bob", Email = "a@b.com", Age = 30 }));
 
             Assert.NotNull(message);
             Assert.DoesNotContain("TargetException", message);
@@ -170,7 +171,7 @@ namespace CatchyCoreTests.Core
         public async Task Is_Message_NamesTheValue_NotTheExpectedExpression()
         {
             var message = await TestHelpers.ShouldFailWithMessageAsync(async () =>
-                await Stateless.Assert.That(1).Is(2));
+                await Check.That(1).Is(2));
 
             Assert.Contains("Expected value to be 2, but was 1", message);
         }
@@ -180,7 +181,7 @@ namespace CatchyCoreTests.Core
         {
             var limit = 2;
             var message = await TestHelpers.ShouldFailWithMessageAsync(async () =>
-                await Stateless.Assert.That(1).Is(limit));
+                await Check.That(1).Is(limit));
 
             Assert.Contains("Expected value to be 2 [limit], but was 1", message);
         }
@@ -189,7 +190,7 @@ namespace CatchyCoreTests.Core
         public async Task IsNot_Message_ShowsTheUnexpectedValue()
         {
             var message = await TestHelpers.ShouldFailWithMessageAsync(async () =>
-                await Stateless.Assert.That(3).IsNot(3));
+                await Check.That(3).IsNot(3));
 
             Assert.Contains("Expected value not to be 3, but it was", message);
         }

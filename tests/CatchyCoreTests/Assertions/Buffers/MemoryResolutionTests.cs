@@ -1,4 +1,5 @@
-using Catchy;
+using Catchy;
+using static Catchy.StatelessAlias;
 
 namespace CatchyCoreTests.Assertions.Buffers
 {
@@ -13,7 +14,7 @@ namespace CatchyCoreTests.Assertions.Buffers
         {
             var memory = array.AsMemory();
 
-            var assertions = Stateless.Assert.That(memory);
+            var assertions = Check.That(memory);
 
             Assert.IsType<ValueAssertions<Memory<int>>>(assertions);
         }
@@ -23,7 +24,7 @@ namespace CatchyCoreTests.Assertions.Buffers
         {
             Memory<int> memory = array1.AsMemory();
 
-            var assertions = Stateless.Assert.That(memory);
+            var assertions = Check.That(memory);
 
             Assert.IsType<ValueAssertions<Memory<int>>>(assertions);
         }
@@ -33,7 +34,7 @@ namespace CatchyCoreTests.Assertions.Buffers
         {
             ReadOnlyMemory<int> memory = array0.AsMemory();
 
-            var assertions = Stateless.Assert.That(memory);
+            var assertions = Check.That(memory);
 
             Assert.IsType<ValueAssertions<ReadOnlyMemory<int>>>(assertions);
         }

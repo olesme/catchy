@@ -1,4 +1,5 @@
-using Catchy;
+using Catchy;
+using static Catchy.StatelessAlias;
 
 namespace CatchyCoreTests.Assertions.Async
 {
@@ -15,7 +16,7 @@ namespace CatchyCoreTests.Assertions.Async
             var task = Task.CompletedTask;
 
             // Act & Verify
-            await Stateless.Assert.That(task).IsCompleted();
+            await Check.That(task).IsCompleted();
         }
 
         [Fact]
@@ -24,7 +25,7 @@ namespace CatchyCoreTests.Assertions.Async
             var tcs = new TaskCompletionSource();
             await Assert.ThrowsAsync<AssertionException>(async () =>
             {
-                await Stateless.Assert.That(tcs.Task).Already().IsCompleted();
+                await Check.That(tcs.Task).Already().IsCompleted();
             });
         }
 
@@ -35,13 +36,13 @@ namespace CatchyCoreTests.Assertions.Async
             var task = Task.Delay(10, TestContext.Current.CancellationToken);
 
             // Act & Verify
-            await Stateless.Assert.That(task).Completes();
+            await Check.That(task).Completes();
         }
 
         [Fact]
         public async Task TaskAssertions_Already_WithCompletedTask_Passes()
         {
-            await Stateless.Assert.That(Task.CompletedTask).Already();
+            await Check.That(Task.CompletedTask).Already();
         }
 
         [Fact]
@@ -55,7 +56,7 @@ namespace CatchyCoreTests.Assertions.Async
             var task = Task.Delay(1000, cts.Token);
 
             // Act
-            await Stateless.Assert.That(task).Completes();
+            await Check.That(task).Completes();
             });
         }
 
@@ -64,7 +65,7 @@ namespace CatchyCoreTests.Assertions.Async
         {
             await Assert.ThrowsAsync<AssertionException>(async () =>
             {
-                await Stateless.Assert.That(Task.FromException(new InvalidOperationException("boom"))).Completes();
+                await Check.That(Task.FromException(new InvalidOperationException("boom"))).Completes();
             });
         }
 
@@ -75,7 +76,7 @@ namespace CatchyCoreTests.Assertions.Async
             static async Task ThrowingFunc() => throw new InvalidOperationException("Test");
 
             // Act & Verify
-            await Stateless.Assert.That(ThrowingFunc).Throws<InvalidOperationException>();
+            await Check.That(ThrowingFunc).Throws<InvalidOperationException>();
         }
 
         [Fact]
@@ -87,7 +88,7 @@ namespace CatchyCoreTests.Assertions.Async
             static async Task NonThrowingFunc() => await Task.Delay(10);
 
             // Act
-            await Stateless.Assert.That(NonThrowingFunc).Throws<InvalidOperationException>();
+            await Check.That(NonThrowingFunc).Throws<InvalidOperationException>();
             });
         }
 
@@ -98,7 +99,7 @@ namespace CatchyCoreTests.Assertions.Async
             static async Task NonThrowingFunc() => await Task.Delay(10);
 
             // Act & Verify
-            await Stateless.Assert.That(NonThrowingFunc).DoesNotThrow();
+            await Check.That(NonThrowingFunc).DoesNotThrow();
         }
 
         [Fact]
@@ -114,12 +115,12 @@ namespace CatchyCoreTests.Assertions.Async
             }
 
             // Act & Verify
-            await Stateless.Assert.That(EventuallySucceeds)
+            await Check.That(EventuallySucceeds)
                 .DoesNotThrow()
                 .Within(TimeSpan.FromSeconds(1), TimeSpan.FromMilliseconds(20));
 
             // Act & Verify
-            await Stateless.Assert.That(EventuallySucceeds)
+            await Check.That(EventuallySucceeds)
                 .Throws<InvalidOperationException>()
                 .Within(TimeSpan.FromSeconds(1), TimeSpan.FromMilliseconds(40)); // Should throw!
         }
@@ -128,32 +129,32 @@ namespace CatchyCoreTests.Assertions.Async
 
         [Fact]
         public async Task DoesNotThrow_passes_when_completes()
-            => await Stateless.Assert.That(() => Task.CompletedTask).DoesNotThrow();
+            => await Check.That(() => Task.CompletedTask).DoesNotThrow();
 
         [Fact]
         public async Task Throws_passes_when_correct_exception()
-            => await Stateless.Assert.That(() => throw new ArgumentException("bad arg"))
+            => await Check.That(() => throw new ArgumentException("bad arg"))
                 .Throws<ArgumentException>();
 
         [Fact]
         public async Task Throws_with_predicate_passes()
-            => await Stateless.Assert.That(() => throw new InvalidOperationException("specific message"))
+            => await Check.That(() => throw new InvalidOperationException("specific message"))
                 .Throws<InvalidOperationException>(e => e.Message.Contains("specific"));
 
         [Fact]
         public async Task ThrowsAny_passes()
-            => await Stateless.Assert.That(() => throw new Exception("any")).ThrowsAny();
+            => await Check.That(() => throw new Exception("any")).ThrowsAny();
 
         [Fact]
         public async Task CompletesWithin_passes_fast_task()
-            => await Stateless.Assert.That(() => Task.CompletedTask)
+            => await Check.That(() => Task.CompletedTask)
                 .CompletesWithin(TimeSpan.FromSeconds(1));
 
         [Fact]
         public async Task Within_polling_retries_until_passes()
         {
             int attempts = 0;
-            await Stateless.Assert.That(() =>
+            await Check.That(() =>
             {
                 attempts++;
                 if (attempts < 3) throw new InvalidOperationException("not yet");
@@ -169,7 +170,7 @@ namespace CatchyCoreTests.Assertions.Async
         public async Task WithRetry_passes_on_second_attempt()
         {
             int attempts = 0;
-            await Stateless.Assert.That(() =>
+            await Check.That(() =>
             {
                 attempts++;
                 if (attempts == 1) throw new InvalidOperationException("first fail");
@@ -183,16 +184,16 @@ namespace CatchyCoreTests.Assertions.Async
 
         [Fact]
         public async Task Typed_Succeeds_passes()
-            => await Stateless.Assert.That(() => Task.FromResult(42)).Succeeds();
+            => await Check.That(() => Task.FromResult(42)).Succeeds();
 
         [Fact]
         public async Task Typed_DoesNotThrow_passes()
-            => await Stateless.Assert.That(() => Task.FromResult("ok")).DoesNotThrow();
+            => await Check.That(() => Task.FromResult("ok")).DoesNotThrow();
 
         [Fact]
         public async Task Typed_Succeeds_out_captures_result()
         {
-            await Stateless.Assert.That(() => Task.FromResult(99))
+            await Check.That(() => Task.FromResult(99))
                 .Succeeds(out var result);
 
             Assert.Equal(99, result.Value);
@@ -201,9 +202,9 @@ namespace CatchyCoreTests.Assertions.Async
         [Fact]
         public async Task Typed_Succeeds_out_then_assert_on_result()
         {
-            await Stateless.Assert.That(() => Task.FromResult(42))
+            await Check.That(() => Task.FromResult(42))
                 .Succeeds(out var result);
-            await Stateless.Assert.That(result.Value).Is(42).And().IsPositive();
+            await Check.That(result.Value).Is(42).And().IsPositive();
         }
 
         [Fact]
@@ -212,7 +213,7 @@ namespace CatchyCoreTests.Assertions.Async
             var cts = new CancellationTokenSource();
             cts.Cancel();
             var task = Task.FromCanceled(cts.Token);
-            await Stateless.Assert.That(task).IsCancelled();
+            await Check.That(task).IsCancelled();
         }
 
         [Fact]
@@ -220,14 +221,14 @@ namespace CatchyCoreTests.Assertions.Async
         {
             await Assert.ThrowsAsync<AssertionException>(async () =>
             {
-                await Stateless.Assert.That(Task.CompletedTask).IsCancelled();
+                await Check.That(Task.CompletedTask).IsCancelled();
             });
         }
 
         [Fact]
         public async Task TaskAssertions_IsNotCancelled_WithCompletedTask_Passes()
         {
-            await Stateless.Assert.That(Task.CompletedTask).IsNotCancelled();
+            await Check.That(Task.CompletedTask).IsNotCancelled();
         }
 
         [Fact]
@@ -237,14 +238,14 @@ namespace CatchyCoreTests.Assertions.Async
             {
                 var cts = new CancellationTokenSource();
                 cts.Cancel();
-                await Stateless.Assert.That(Task.FromCanceled(cts.Token)).IsNotCancelled();
+                await Check.That(Task.FromCanceled(cts.Token)).IsNotCancelled();
             });
         }
 
         [Fact]
         public async Task TaskAssertions_HasStatus_WithCompletedTask_Passes()
         {
-            await Stateless.Assert.That(Task.CompletedTask).HasStatus(TaskStatus.RanToCompletion);
+            await Check.That(Task.CompletedTask).HasStatus(TaskStatus.RanToCompletion);
         }
 
         [Fact]
@@ -252,14 +253,14 @@ namespace CatchyCoreTests.Assertions.Async
         {
             await Assert.ThrowsAsync<AssertionException>(async () =>
             {
-                await Stateless.Assert.That(Task.CompletedTask).HasStatus(TaskStatus.Faulted);
+                await Check.That(Task.CompletedTask).HasStatus(TaskStatus.Faulted);
             });
         }
 
         [Fact]
         public async Task TaskAssertions_Completes_WithWithinModifier_Passes()
         {
-            await Stateless.Assert.That(Task.Delay(20, TestContext.Current.CancellationToken)).Completes().Within(TimeSpan.FromSeconds(1));
+            await Check.That(Task.Delay(20, TestContext.Current.CancellationToken)).Completes().Within(TimeSpan.FromSeconds(1));
         }
 
         [Fact]
@@ -269,7 +270,7 @@ namespace CatchyCoreTests.Assertions.Async
             {
                 var cts = new CancellationTokenSource();
                 cts.Cancel();
-                await Stateless.Assert.That(Task.Delay(1000, cts.Token)).CompletesWithin(TimeSpan.FromMilliseconds(100));
+                await Check.That(Task.Delay(1000, cts.Token)).CompletesWithin(TimeSpan.FromMilliseconds(100));
             });
         }
 
@@ -278,37 +279,37 @@ namespace CatchyCoreTests.Assertions.Async
         {
             await Assert.ThrowsAsync<AssertionException>(async () =>
             {
-                await Stateless.Assert.That(Task.FromException(new InvalidOperationException("boom"))).CompletesWithin(TimeSpan.FromMilliseconds(100));
+                await Check.That(Task.FromException(new InvalidOperationException("boom"))).CompletesWithin(TimeSpan.FromMilliseconds(100));
             });
         }
 
         [Fact]
         public async Task TypedTask_IsCompleted_WithCompletedTask_Passes()
         {
-            await Stateless.Assert.That(Task.FromResult(123)).IsCompleted();
+            await Check.That(Task.FromResult(123)).IsCompleted();
         }
 
         [Fact]
         public async Task TypedTask_CompletesWithin_WithFastTask_Passes()
         {
-            await Stateless.Assert.That(Task.FromResult(123)).CompletesWithin(TimeSpan.FromSeconds(1));
+            await Check.That(Task.FromResult(123)).CompletesWithin(TimeSpan.FromSeconds(1));
         }
 
         [Fact]
         public async Task TypedTask_Throws_WithFaultedTask_Passes()
         {
             var task = Task.FromException<int>(new InvalidOperationException("boom"));
-            await Stateless.Assert.That(task).Throws<int, InvalidOperationException>();
+            await Check.That(task).Throws<int, InvalidOperationException>();
         }
 
         [Fact]
         public async Task FuncAssertions_ThrowsAny_WithThrowingFunc_Passes()
-            => await Stateless.Assert.That(() => Task.FromException<int>(new Exception("any"))).ThrowsAny();
+            => await Check.That(() => Task.FromException<int>(new Exception("any"))).ThrowsAny();
 
         [Fact]
         public async Task TypedTask_DoesNotThrow_out_captures_result()
         {
-            await Stateless.Assert.That(Task.FromResult("ok")).DoesNotThrow(out var result);
+            await Check.That(Task.FromResult("ok")).DoesNotThrow(out var result);
             Assert.Equal("ok", result.Value);
         }
 
@@ -316,13 +317,13 @@ namespace CatchyCoreTests.Assertions.Async
         public async Task FuncAssertions_DoesNotThrow_WithThrowingFunc_Throws()
         {
             await Assert.ThrowsAsync<AssertionException>(async () =>
-                await Stateless.Assert.That(() => throw new InvalidOperationException("boom")).DoesNotThrow());
+                await Check.That(() => throw new InvalidOperationException("boom")).DoesNotThrow());
         }
 
         [Fact]
         public async Task TaskAssertions_HasStatus_WithFaultedTask_Passes()
         {
-            await Stateless.Assert.That(Task.FromException(new InvalidOperationException("boom"))).HasStatus(TaskStatus.Faulted);
+            await Check.That(Task.FromException(new InvalidOperationException("boom"))).HasStatus(TaskStatus.Faulted);
         }
     }
 }

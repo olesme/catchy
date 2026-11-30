@@ -1,6 +1,7 @@
-using Catchy;
+using Catchy;
 using System.Text.RegularExpressions;
 using CatchyCoreTests.Helpers;
+using static Catchy.StatelessAlias;
 
 namespace CatchyCoreTests.Assertions.Strings
 {
@@ -19,20 +20,20 @@ namespace CatchyCoreTests.Assertions.Strings
             string value = "Hello";
 
             // Act & Verify
-            await Stateless.Assert.That(value).Is("Hello");
+            await Check.That(value).Is("Hello");
         }
 
         [Fact]
         public async Task Is_DifferentStrings_Throws()
         {
-            var msg = await Catch.FailureOf(async () => await Stateless.Assert.That("Hello").Is("World"));
+            var msg = await Catch.FailureOf(async () => await Check.That("Hello").Is("World"));
             Assert.Contains("to equal \"World\"", msg);
         }
 
         [Fact]
         public async Task Is_DifferentCase_CaseSensitive_Throws()
         {
-            var msg = await Catch.FailureOf(async () => await Stateless.Assert.That("hello").Is("HELLO"));
+            var msg = await Catch.FailureOf(async () => await Check.That("hello").Is("HELLO"));
             Assert.Contains("to equal \"HELLO\"", msg);
         }
 
@@ -43,7 +44,7 @@ namespace CatchyCoreTests.Assertions.Strings
             string value = "hello";
 
             // Act & Verify
-            await Stateless.Assert.That(value).Is("HELLO").UsingOrdinal().IgnoringCase();
+            await Check.That(value).Is("HELLO").UsingOrdinal().IgnoringCase();
         }
 
         [Fact]
@@ -53,7 +54,7 @@ namespace CatchyCoreTests.Assertions.Strings
             string value = "Hello";
 
             // Act & Verify
-            await Stateless.Assert.That(value).IsNot("World");
+            await Check.That(value).IsNot("World");
         }
 
         // ===== Containment =====
@@ -65,13 +66,13 @@ namespace CatchyCoreTests.Assertions.Strings
             string value = "Hello, World!";
 
             // Act & Verify
-            await Stateless.Assert.That(value).Contains("World");
+            await Check.That(value).Contains("World");
         }
 
         [Fact]
         public async Task Contains_SubstringMissing_Throws()
         {
-            var msg = await Catch.FailureOf(async () => await Stateless.Assert.That("Hello, World!").Contains("xyz"));
+            var msg = await Catch.FailureOf(async () => await Check.That("Hello, World!").Contains("xyz"));
             Assert.Contains("to contain \"xyz\"", msg);
         }
 
@@ -82,7 +83,7 @@ namespace CatchyCoreTests.Assertions.Strings
             string value = "Hello, World!";
 
             // Act & Verify
-            await Stateless.Assert.That(value).Contains("world").UsingOrdinal().IgnoringCase();
+            await Check.That(value).Contains("world").UsingOrdinal().IgnoringCase();
         }
 
         [Fact]
@@ -92,7 +93,7 @@ namespace CatchyCoreTests.Assertions.Strings
             string value = "Hello";
 
             // Act & Verify
-            await Stateless.Assert.That(value).DoesNotContain("xyz");
+            await Check.That(value).DoesNotContain("xyz");
         }
 
         // ===== Position =====
@@ -104,13 +105,13 @@ namespace CatchyCoreTests.Assertions.Strings
             string value = "Hello, World!";
 
             // Act & Verify
-            await Stateless.Assert.That(value).StartsWith("Hello");
+            await Check.That(value).StartsWith("Hello");
         }
 
         [Fact]
         public async Task StartsWith_NoMatch_Throws()
         {
-            var msg = await Catch.FailureOf(async () => await Stateless.Assert.That("Hello, World!").StartsWith("World"));
+            var msg = await Catch.FailureOf(async () => await Check.That("Hello, World!").StartsWith("World"));
             Assert.Contains("to start with \"World\"", msg);
         }
 
@@ -121,7 +122,7 @@ namespace CatchyCoreTests.Assertions.Strings
             string value = "Hello, World!";
 
             // Act & Verify
-            await Stateless.Assert.That(value).EndsWith("World!");
+            await Check.That(value).EndsWith("World!");
         }
 
         [Fact]
@@ -131,7 +132,7 @@ namespace CatchyCoreTests.Assertions.Strings
             string value = "Hello";
 
             // Act & Verify
-            await Stateless.Assert.That(value).DoesNotEndWith("World");
+            await Check.That(value).DoesNotEndWith("World");
         }
 
         // ===== Regex =====
@@ -144,14 +145,14 @@ namespace CatchyCoreTests.Assertions.Strings
             var pattern = new Regex(@"^\w+@\w+\.\w+$");
 
             // Act & Verify
-            await Stateless.Assert.That(value).Matches(pattern);
+            await Check.That(value).Matches(pattern);
         }
 
         [Fact]
         public async Task Matches_InvalidPattern_Throws()
         {
             var pattern = new Regex(@"^\w+@\w+\.\w+$");
-            var msg = await Catch.FailureOf(async () => await Stateless.Assert.That("not-an-email").Matches(pattern));
+            var msg = await Catch.FailureOf(async () => await Check.That("not-an-email").Matches(pattern));
             Assert.Contains("to match /", msg);
         }
 
@@ -163,7 +164,7 @@ namespace CatchyCoreTests.Assertions.Strings
             var pattern = new Regex(@"\d");  // Digits
 
             // Act & Verify
-            await Stateless.Assert.That(value).DoesNotMatch(pattern);
+            await Check.That(value).DoesNotMatch(pattern);
         }
 
         // ===== Length =====
@@ -175,13 +176,13 @@ namespace CatchyCoreTests.Assertions.Strings
             string value = "Hello";  // 5 chars
 
             // Act & Verify
-            await Stateless.Assert.That(value).HasLength(5);
+            await Check.That(value).HasLength(5);
         }
 
         [Fact]
         public async Task HasLength_IncorrectLength_Throws()
         {
-            var msg = await Catch.FailureOf(async () => await Stateless.Assert.That("Hello").HasLength(3));
+            var msg = await Catch.FailureOf(async () => await Check.That("Hello").HasLength(3));
             Assert.Contains("Expected string length 3, but was 5", msg);
         }
 
@@ -192,7 +193,7 @@ namespace CatchyCoreTests.Assertions.Strings
             string value = "Hello";  // 5 chars
 
             // Act & Verify
-            await Stateless.Assert.That(value).HasLengthAtLeast(3);
+            await Check.That(value).HasLengthAtLeast(3);
         }
 
         [Fact]
@@ -202,7 +203,7 @@ namespace CatchyCoreTests.Assertions.Strings
             string value = "Hello";  // 5 chars
 
             // Act & Verify
-            await Stateless.Assert.That(value).HasLengthAtMost(10);
+            await Check.That(value).HasLengthAtMost(10);
         }
 
         [Fact]
@@ -212,7 +213,7 @@ namespace CatchyCoreTests.Assertions.Strings
             string value = "";
 
             // Act & Verify
-            await Stateless.Assert.That(value).IsEmpty();
+            await Check.That(value).IsEmpty();
         }
 
         [Fact]
@@ -222,7 +223,7 @@ namespace CatchyCoreTests.Assertions.Strings
             string value = "Hello";
 
             // Act & Verify
-            await Stateless.Assert.That(value).IsNotEmpty();
+            await Check.That(value).IsNotEmpty();
         }
 
         // ===== Case =====
@@ -234,13 +235,13 @@ namespace CatchyCoreTests.Assertions.Strings
             string value = "HELLO";
 
             // Act & Verify
-            await Stateless.Assert.That(value).IsUpperCase();
+            await Check.That(value).IsUpperCase();
         }
 
         [Fact]
         public async Task IsUpperCase_Mixed_Throws()
         {
-            var msg = await Catch.FailureOf(async () => await Stateless.Assert.That("Hello").IsUpperCase());
+            var msg = await Catch.FailureOf(async () => await Check.That("Hello").IsUpperCase());
             Assert.Contains("to be upper-case", msg);
         }
 
@@ -251,13 +252,13 @@ namespace CatchyCoreTests.Assertions.Strings
             string value = "hello";
 
             // Act & Verify
-            await Stateless.Assert.That(value).IsLowerCase();
+            await Check.That(value).IsLowerCase();
         }
 
         [Fact]
         public async Task IsLowerCase_Mixed_Throws()
         {
-            var msg = await Catch.FailureOf(async () => await Stateless.Assert.That("Hello").IsLowerCase());
+            var msg = await Catch.FailureOf(async () => await Check.That("Hello").IsLowerCase());
             Assert.Contains("to be lower-case", msg);
         }
 
@@ -270,7 +271,7 @@ namespace CatchyCoreTests.Assertions.Strings
             string value = "Hello, World!";
 
             // Act & Verify
-            await Stateless.Assert.That(value)
+            await Check.That(value)
                 .Contains("world")
                 .IgnoringCase();
         }
@@ -285,7 +286,7 @@ namespace CatchyCoreTests.Assertions.Strings
             // Act
             try
             {
-                await Stateless.Assert.That(value)
+                await Check.That(value)
                     .Contains("xyz")
                     .Because("substring must exist");
             }
@@ -295,8 +296,8 @@ namespace CatchyCoreTests.Assertions.Strings
             }
 
             // Verify
-            await Stateless.Assert.That(ex).IsNotNull();
-            await Stateless.Assert.That(ex!.Message).Contains("substring must exist");
+            await Check.That(ex).IsNotNull();
+            await Check.That(ex!.Message).Contains("substring must exist");
         }
 
         // ===== Nullable =====
@@ -308,7 +309,7 @@ namespace CatchyCoreTests.Assertions.Strings
             string? value = null;
 
             // Act & Verify
-            await Stateless.Assert.That(value).IsNull();
+            await Check.That(value).IsNull();
         }
 
         [Fact]
@@ -323,22 +324,22 @@ namespace CatchyCoreTests.Assertions.Strings
             await verify.That("hello").Contains("x");  // Fail
 
             // Verify
-            await Stateless.Assert.That(verify.ErrorCount).Is(2);
+            await Check.That(verify.ErrorCount).Is(2);
         }
 
         // ===== Additional tests from XUnit =====
 
         [Fact]
         public async Task Is_case_insensitive_passes()
-            => await Stateless.Assert.That("Hello").Is("hello").UsingOrdinal().IgnoringCase();
+            => await Check.That("Hello").Is("hello").UsingOrdinal().IgnoringCase();
 
         [Fact]
         public async Task Contains_case_insensitive_passes()
-            => await Stateless.Assert.That("Hello World").Contains("world").UsingOrdinal().IgnoringCase();
+            => await Check.That("Hello World").Contains("world").UsingOrdinal().IgnoringCase();
 
         [Fact]
         public async Task Trailing_modifier_applies_to_full_string_chain()
-            => await Stateless.Assert.That("Hello World")
+            => await Check.That("Hello World")
                 .Contains("world")
                 .And().StartsWith("hello")
                 .And().EndsWith("WORLD")
@@ -347,7 +348,7 @@ namespace CatchyCoreTests.Assertions.Strings
 
         [Fact]
         public async Task String_chain_passes()
-            => await Stateless.Assert.That("hello world")
+            => await Check.That("hello world")
                 .IsNotNullOrEmpty()
                 .And().StartsWith("hello")
                 .And().EndsWith("world")
@@ -357,7 +358,7 @@ namespace CatchyCoreTests.Assertions.Strings
         [Fact]
         public async Task Is_fails_shows_diff()
         {
-            var msg = await Catch.FailureOf(async () => await Stateless.Assert.That("hello").Is("hxllo"));
+            var msg = await Catch.FailureOf(async () => await Check.That("hello").Is("hxllo"));
             // Should contain diff info
             Assert.Contains("Diff at index", msg);
         }
@@ -365,14 +366,14 @@ namespace CatchyCoreTests.Assertions.Strings
         [Fact]
         public async Task StartsWith_fails()
         {
-            var msg = await Catch.FailureOf(async () => await Stateless.Assert.That("hello").StartsWith("world"));
+            var msg = await Catch.FailureOf(async () => await Check.That("hello").StartsWith("world"));
             Assert.Contains("start with", msg.ToLower());
         }
 
         [Fact]
         public async Task HasLength_fails_shows_lengths()
         {
-            var msg = await Catch.FailureOf(async () => await Stateless.Assert.That("hi").HasLength(10));
+            var msg = await Catch.FailureOf(async () => await Check.That("hi").HasLength(10));
             Assert.Contains("2", msg);  // actual length
             Assert.Contains("10", msg); // expected length
         }
@@ -380,46 +381,46 @@ namespace CatchyCoreTests.Assertions.Strings
         [Fact]
         public async Task IsUpperCase_fails()
         {
-            var msg = await Catch.FailureOf(async () => await Stateless.Assert.That("Hello").IsUpperCase());
+            var msg = await Catch.FailureOf(async () => await Check.That("Hello").IsUpperCase());
             Assert.Contains("upper", msg.ToLower());
         }
 
         [Fact]
         public async Task Matches_fails()
         {
-            var msg = await Catch.FailureOf(async () => await Stateless.Assert.That("hello").Matches(@"^\d+$"));
+            var msg = await Catch.FailureOf(async () => await Check.That("hello").Matches(@"^\d+$"));
             Assert.Contains("match", msg.ToLower());
         }
 
         [Fact]
         public async Task IsOneOf_fails()
         {
-            var msg = await Catch.FailureOf(async () => await Stateless.Assert.That("z").IsOneOf(["a", "b", "c"]));
+            var msg = await Catch.FailureOf(async () => await Check.That("z").IsOneOf(["a", "b", "c"]));
             Assert.Contains("one of", msg.ToLower());
         }
 
         [Fact]
-        public async Task IsGuid_passes() => await Stateless.Assert.That(Guid.NewGuid().ToString()).IsGuid();
+        public async Task IsGuid_passes() => await Check.That(Guid.NewGuid().ToString()).IsGuid();
 
         [Fact]
-        public async Task IsNullOrEmpty_passes_null() => await Stateless.Assert.That((string?)null).IsNullOrEmpty();
+        public async Task IsNullOrEmpty_passes_null() => await Check.That((string?)null).IsNullOrEmpty();
 
         [Fact]
-        public async Task IsNullOrEmpty_passes_empty() => await Stateless.Assert.That("").IsNullOrEmpty();
+        public async Task IsNullOrEmpty_passes_empty() => await Check.That("").IsNullOrEmpty();
 
         [Fact]
-        public async Task IsNotNullOrEmpty_passes() => await Stateless.Assert.That("x").IsNotNullOrEmpty();
+        public async Task IsNotNullOrEmpty_passes() => await Check.That("x").IsNotNullOrEmpty();
 
         [Fact]
-        public async Task IsNullOrWhiteSpace_passes() => await Stateless.Assert.That("   ").IsNullOrWhiteSpace();
+        public async Task IsNullOrWhiteSpace_passes() => await Check.That("   ").IsNullOrWhiteSpace();
 
         [Fact]
-        public async Task IsNotNullOrWhiteSpace_passes() => await Stateless.Assert.That("x").IsNotNullOrWhiteSpace();
+        public async Task IsNotNullOrWhiteSpace_passes() => await Check.That("x").IsNotNullOrWhiteSpace();
 
         [Fact]
         public async Task IsNullOrWhiteSpace_fails_for_non_whitespace()
         {
-            var msg = await Catch.FailureOf(async () => await Stateless.Assert.That("x").IsNullOrWhiteSpace());
+            var msg = await Catch.FailureOf(async () => await Check.That("x").IsNullOrWhiteSpace());
             Assert.Contains("whitespace", msg.ToLowerInvariant());
         }
 
@@ -427,147 +428,147 @@ namespace CatchyCoreTests.Assertions.Strings
         public async Task IsNotNullOrEmpty_fails_for_null()
         {
             string? value = null;
-            var msg = await Catch.FailureOf(async () => await Stateless.Assert.That(value).IsNotNullOrEmpty());
+            var msg = await Catch.FailureOf(async () => await Check.That(value).IsNotNullOrEmpty());
             Assert.Contains("null or empty", msg.ToLowerInvariant());
         }
 
         [Fact]
         public async Task IsNullOrEmpty_fails_for_non_empty()
         {
-            var msg = await Catch.FailureOf(async () => await Stateless.Assert.That("x").IsNullOrEmpty());
+            var msg = await Catch.FailureOf(async () => await Check.That("x").IsNullOrEmpty());
             Assert.Contains("null or empty", msg.ToLowerInvariant());
         }
 
         [Fact]
-        public async Task DoesNotMatch_passes() => await Stateless.Assert.That("abc").DoesNotMatch(@"^\d+$");
+        public async Task DoesNotMatch_passes() => await Check.That("abc").DoesNotMatch(@"^\d+$");
 
         [Fact]
-        public async Task IsOneOf_IEnumerable_passes() => await Stateless.Assert.That("b").IsOneOf(["a", "b", "c"]);
+        public async Task IsOneOf_IEnumerable_passes() => await Check.That("b").IsOneOf(["a", "b", "c"]);
 
         [Fact]
         public async Task IsOneOf_fails_when_value_missing()
         {
-            var msg = await Catch.FailureOf(async () => await Stateless.Assert.That("z").IsOneOf(["a", "b", "c"]));
+            var msg = await Catch.FailureOf(async () => await Check.That("z").IsOneOf(["a", "b", "c"]));
             Assert.Contains("one of", msg.ToLowerInvariant());
         }
 
         [Fact]
-        public async Task HasLengthGreaterThan_passes() => await Stateless.Assert.That("hello").HasLengthGreaterThan(3);
+        public async Task HasLengthGreaterThan_passes() => await Check.That("hello").HasLengthGreaterThan(3);
 
         [Fact]
-        public async Task HasLengthLessThan_passes() => await Stateless.Assert.That("hi").HasLengthLessThan(5);
+        public async Task HasLengthLessThan_passes() => await Check.That("hi").HasLengthLessThan(5);
 
         [Fact]
-        public async Task IsTrimmed_passes() => await Stateless.Assert.That("hello").IsTrimmed();
+        public async Task IsTrimmed_passes() => await Check.That("hello").IsTrimmed();
 
         [Fact]
         public async Task DoesNotStartWith_passes()
-            => await Stateless.Assert.That("hello world").DoesNotStartWith("world");
+            => await Check.That("hello world").DoesNotStartWith("world");
 
         [Fact]
         public async Task DoesNotStartWith_fails()
         {
-            var msg = await Catch.FailureOf(async () => await Stateless.Assert.That("hello world").DoesNotStartWith("hello"));
+            var msg = await Catch.FailureOf(async () => await Check.That("hello world").DoesNotStartWith("hello"));
             Assert.Contains("not to start", msg.ToLowerInvariant());
         }
 
         [Fact]
         public async Task ContainsAll_passes()
-            => await Stateless.Assert.That("alpha beta gamma").ContainsAll("alpha", "gamma");
+            => await Check.That("alpha beta gamma").ContainsAll("alpha", "gamma");
 
         [Fact]
         public async Task ContainsAll_fails_when_missing_one()
         {
-            var msg = await Catch.FailureOf(async () => await Stateless.Assert.That("alpha beta").ContainsAll("alpha", "gamma"));
+            var msg = await Catch.FailureOf(async () => await Check.That("alpha beta").ContainsAll("alpha", "gamma"));
             Assert.Contains("all", msg.ToLowerInvariant());
         }
 
         [Fact]
         public async Task ContainsAny_passes_when_one_present()
-            => await Stateless.Assert.That("alpha beta").ContainsAny("zzz", "beta");
+            => await Check.That("alpha beta").ContainsAny("zzz", "beta");
 
         [Fact]
         public async Task ContainsAny_fails_when_none_present()
         {
-            var msg = await Catch.FailureOf(async () => await Stateless.Assert.That("alpha beta").ContainsAny("zzz", "yyy"));
+            var msg = await Catch.FailureOf(async () => await Check.That("alpha beta").ContainsAny("zzz", "yyy"));
             Assert.Contains("any", msg.ToLowerInvariant());
         }
 
         [Fact]
         public async Task IsAlpha_passes()
-            => await Stateless.Assert.That("HelloWorld").IsAlpha();
+            => await Check.That("HelloWorld").IsAlpha();
 
         [Fact]
         public async Task IsAlpha_fails_for_digits()
         {
-            var msg = await Catch.FailureOf(async () => await Stateless.Assert.That("abc123").IsAlpha());
+            var msg = await Catch.FailureOf(async () => await Check.That("abc123").IsAlpha());
             Assert.Contains("alpha", msg.ToLowerInvariant());
         }
 
         [Fact]
         public async Task IsNumeric_passes()
-            => await Stateless.Assert.That("123456").IsNumeric();
+            => await Check.That("123456").IsNumeric();
 
         [Fact]
         public async Task IsNumeric_fails_for_letters()
         {
-            var msg = await Catch.FailureOf(async () => await Stateless.Assert.That("12ab").IsNumeric());
+            var msg = await Catch.FailureOf(async () => await Check.That("12ab").IsNumeric());
             Assert.Contains("numeric", msg.ToLowerInvariant());
         }
 
         [Fact]
         public async Task IsAlphanumeric_passes()
-            => await Stateless.Assert.That("abc123").IsAlphanumeric();
+            => await Check.That("abc123").IsAlphanumeric();
 
         [Fact]
         public async Task IsAlphanumeric_fails_for_symbols()
         {
-            var msg = await Catch.FailureOf(async () => await Stateless.Assert.That("abc-123").IsAlphanumeric());
+            var msg = await Catch.FailureOf(async () => await Check.That("abc-123").IsAlphanumeric());
             Assert.Contains("alphanumeric", msg.ToLowerInvariant());
         }
 
         [Fact]
         public async Task IsBase64_passes()
-            => await Stateless.Assert.That(Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes("hello"))).IsBase64();
+            => await Check.That(Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes("hello"))).IsBase64();
 
         [Fact]
         public async Task IsValidJson_passes()
-            => await Stateless.Assert.That("{ \"name\": \"Alice\" }").IsValidJson();
+            => await Check.That("{ \"name\": \"Alice\" }").IsValidJson();
 
         [Fact]
         public async Task IsValidXml_passes()
-            => await Stateless.Assert.That("<root><name>Alice</name></root>").IsValidXml();
+            => await Check.That("<root><name>Alice</name></root>").IsValidXml();
 
         [Fact]
         public async Task ContainsLine_passes()
-            => await Stateless.Assert.That("one\ntwo\nthree").ContainsLine("two");
+            => await Check.That("one\ntwo\nthree").ContainsLine("two");
 
         [Fact]
         public async Task HasNoLeadingWhiteSpace_passes()
-            => await Stateless.Assert.That("hello").HasNoLeadingWhiteSpace();
+            => await Check.That("hello").HasNoLeadingWhiteSpace();
 
         [Fact]
         public async Task HasNoTrailingWhiteSpace_passes()
-            => await Stateless.Assert.That("hello").HasNoTrailingWhiteSpace();
+            => await Check.That("hello").HasNoTrailingWhiteSpace();
 
         [Fact]
         public async Task HasLineCount_passes()
-            => await Stateless.Assert.That("one\ntwo\nthree").HasLineCount(3);
+            => await Check.That("one\ntwo\nthree").HasLineCount(3);
 
         [Fact]
         public async Task HasLineCount_fails_when_count_differs()
         {
-            var msg = await Catch.FailureOf(async () => await Stateless.Assert.That("one\ntwo\nthree").HasLineCount(2));
+            var msg = await Catch.FailureOf(async () => await Check.That("one\ntwo\nthree").HasLineCount(2));
             Assert.Contains("line", msg.ToLowerInvariant());
         }
 
         [Fact]
         public async Task IsJsonEquivalentTo_passes()
-            => await Stateless.Assert.That("{ \"name\": \"Alice\", \"age\": 30 }").IsJsonEquivalentTo("{ \"age\": 30, \"name\": \"Alice\" }");
+            => await Check.That("{ \"name\": \"Alice\", \"age\": 30 }").IsJsonEquivalentTo("{ \"age\": 30, \"name\": \"Alice\" }");
 
         [Fact]
         public async Task IsJsonSerializable_passes()
-            => await Stateless.Assert.That("{ \"name\": \"Alice\" }").IsJsonSerializable<object>();
+            => await Check.That("{ \"name\": \"Alice\" }").IsJsonSerializable<object>();
     }
 }
 

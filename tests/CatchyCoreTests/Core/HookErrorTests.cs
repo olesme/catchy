@@ -11,9 +11,9 @@ namespace CatchyCoreTests.Core
         [Fact]
         public async Task Failing_OnAssertion_hook_on_a_passing_assertion_throws_HookException()
         {
-            var a = Asserter.NewStateful(s => s.OnAssertion = [Throw]);
+            var assert = Asserter.NewStateful(s => s.OnAssertion = [Throw]);
 
-            var ex = await Assert.ThrowsAsync<HookException>(async () => await a.That(1).Is(1));
+            var ex = await Assert.ThrowsAsync<HookException>(async () => await assert.That(1).Is(1));
 
             Assert.Equal("OnAssertion", ex.Hook);
             Assert.Null(ex.AssertionFailure);
@@ -24,9 +24,9 @@ namespace CatchyCoreTests.Core
         [Fact]
         public async Task Failing_OnAssertion_hook_on_a_failing_assertion_keeps_the_assertion_failure()
         {
-            var a = Asserter.NewStateful(s => s.OnAssertion = [Throw]);
+            var assert = Asserter.NewStateful(s => s.OnAssertion = [Throw]);
 
-            var ex = await Assert.ThrowsAsync<HookException>(async () => await a.That(1).Is(2));
+            var ex = await Assert.ThrowsAsync<HookException>(async () => await assert.That(1).Is(2));
 
             Assert.NotNull(ex.AssertionFailure);
             Assert.Contains("Expected value to be 2, but was 1", ex.AssertionFailure!.Message);
@@ -37,14 +37,14 @@ namespace CatchyCoreTests.Core
         public async Task Every_hook_runs_even_after_one_fails()
         {
             var ran = new List<string>();
-            var a = Asserter.NewStateful(s => s.OnAssertion =
+            var assert = Asserter.NewStateful(s => s.OnAssertion =
             [
                 _ => { ran.Add("first"); throw new InvalidOperationException("one"); },
                 _ => { ran.Add("second"); throw new InvalidOperationException("two"); },
                 _ => { ran.Add("third"); return default; }
             ]);
 
-            var ex = await Assert.ThrowsAsync<HookException>(async () => await a.That(1).Is(1));
+            var ex = await Assert.ThrowsAsync<HookException>(async () => await assert.That(1).Is(1));
 
             Assert.Equal(["first", "second", "third"], ran);
             Assert.Equal(2, ex.Errors.Count);
@@ -55,14 +55,14 @@ namespace CatchyCoreTests.Core
         public async Task OnHookError_handlers_receive_the_error_and_the_assertion_carries_on()
         {
             var handled = new List<HookError>();
-            var a = Asserter.NewStateful(s =>
+            var assert = Asserter.NewStateful(s =>
             {
                 s.OnAssertion = [Throw];
                 s.OnHookError = [e => { handled.Add(e); return default; }];
             });
 
-            await a.That(1).Is(1);                                                          // passes, no throw
-            var failure = await Assert.ThrowsAsync<AssertionException>(async () => await a.That(1).Is(2));
+            await assert.That(1).Is(1);                                                          // passes, no throw
+            var failure = await Assert.ThrowsAsync<AssertionException>(async () => await assert.That(1).Is(2));
 
             Assert.Equal(2, handled.Count);
             Assert.All(handled, e => Assert.Equal("OnAssertion", e.Hook));

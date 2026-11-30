@@ -1,6 +1,7 @@
-using Catchy;
+using Catchy;
 using CatchyCoreTests.Helpers;
 using CatchyTestHelpers;
+using static Catchy.StatelessAlias;
 
 namespace CatchyCoreTests.Assertions.Collections
 {
@@ -19,7 +20,7 @@ namespace CatchyCoreTests.Assertions.Collections
             var items = new[] { 1, 2, 3 };
 
             // Act & Verify
-            await Stateless.Assert.That(items).HasCount(3);
+            await Check.That(items).HasCount(3);
         }
 
         [Fact]
@@ -31,8 +32,8 @@ namespace CatchyCoreTests.Assertions.Collections
             // Act
             try
             {
-                await Stateless.Assert.That(items).HasCount(3);
-                await Stateless.Assert.Fail("Expected AssertionException to be thrown");
+                await Check.That(items).HasCount(3);
+                await Check.Fail("Expected AssertionException to be thrown");
             }
             catch (AssertionException)
             {
@@ -47,7 +48,7 @@ namespace CatchyCoreTests.Assertions.Collections
             var items = new[] { 1, 2, 3, 4, 5 };
 
             // Act & Verify
-            await Stateless.Assert.That(items).HasCountAtLeast(3);
+            await Check.That(items).HasCountAtLeast(3);
         }
 
         [Fact]
@@ -57,7 +58,7 @@ namespace CatchyCoreTests.Assertions.Collections
             var items = new[] { 1, 2 };
 
             // Act & Verify
-            await Stateless.Assert.That(items).HasCountAtMost(5);
+            await Check.That(items).HasCountAtMost(5);
         }
 
         [Fact]
@@ -67,8 +68,8 @@ namespace CatchyCoreTests.Assertions.Collections
             var items = new[] { 42 };
 
             // Act & Verify
-            await Stateless.Assert.That(items).HasSingleItem(out var item);
-            await Stateless.Assert.That(item).Is(42);
+            await Check.That(items).HasSingleItem(out var item);
+            await Check.That(item).Is(42);
         }
 
         [Fact]
@@ -80,8 +81,8 @@ namespace CatchyCoreTests.Assertions.Collections
             // Act
             try
             {
-                await Stateless.Assert.That(items).HasSingleItem(out var item);
-                await Stateless.Assert.Fail("Expected AssertionException to be thrown");
+                await Check.That(items).HasSingleItem(out var item);
+                await Check.Fail("Expected AssertionException to be thrown");
             }
             catch (AssertionException)
             {
@@ -96,7 +97,7 @@ namespace CatchyCoreTests.Assertions.Collections
             var items = new int[] { };
 
             // Act & Verify
-            await Stateless.Assert.That(items).IsEmpty();
+            await Check.That(items).IsEmpty();
         }
 
         [Fact]
@@ -106,7 +107,7 @@ namespace CatchyCoreTests.Assertions.Collections
             var items = new[] { 1 };
 
             // Act & Verify
-            await Stateless.Assert.That(items).IsNotEmpty();
+            await Check.That(items).IsNotEmpty();
         }
 
         // ===== Membership =====
@@ -118,7 +119,7 @@ namespace CatchyCoreTests.Assertions.Collections
             var items = new[] { 1, 2, 3 };
 
             // Act & Verify
-            await Stateless.Assert.That(items).Contains(2);
+            await Check.That(items).Contains(2);
         }
 
         [Fact]
@@ -130,8 +131,8 @@ namespace CatchyCoreTests.Assertions.Collections
             // Act
             try
             {
-                await Stateless.Assert.That(items).Contains(4);
-                await Stateless.Assert.Fail("Expected AssertionException to be thrown");
+                await Check.That(items).Contains(4);
+                await Check.Fail("Expected AssertionException to be thrown");
             }
             catch (AssertionException)
             {
@@ -146,8 +147,8 @@ namespace CatchyCoreTests.Assertions.Collections
             var items = new[] { 1, 2, 3, 4, 5 };
 
             // Act & Verify
-            await Stateless.Assert.That(items).Contains(x => x > 3, out var matched);
-            await Stateless.Assert.That(matched).IsGreaterThan(3);
+            await Check.That(items).Contains(x => x > 3, out var matched);
+            await Check.That(matched).IsGreaterThan(3);
         }
 
         [Fact]
@@ -159,8 +160,8 @@ namespace CatchyCoreTests.Assertions.Collections
             // Act
             try
             {
-                await Stateless.Assert.That(items).Contains(x => x > 10, out var matched);
-                await Stateless.Assert.Fail("Expected AssertionException to be thrown");
+                await Check.That(items).Contains(x => x > 10, out var matched);
+                await Check.Fail("Expected AssertionException to be thrown");
             }
             catch (AssertionException)
             {
@@ -175,7 +176,7 @@ namespace CatchyCoreTests.Assertions.Collections
             var items = new[] { 1, 2, 3 };
 
             // Act & Verify
-            await Stateless.Assert.That(items).DoesNotContain(4);
+            await Check.That(items).DoesNotContain(4);
         }
 
         [Fact]
@@ -185,7 +186,7 @@ namespace CatchyCoreTests.Assertions.Collections
             var items = new[] { 1, 2, 3 };
 
             // Act & Verify
-            await Stateless.Assert.That(items).HasCountOf(3);
+            await Check.That(items).HasCountOf(3);
         }
 
         [Fact]
@@ -197,8 +198,8 @@ namespace CatchyCoreTests.Assertions.Collections
             // Act
             try
             {
-                await Stateless.Assert.That(items).HasCountOf(2);
-                await Stateless.Assert.Fail("Expected AssertionException to be thrown");
+                await Check.That(items).HasCountOf(2);
+                await Check.Fail("Expected AssertionException to be thrown");
             }
             catch (AssertionException)
             {
@@ -213,7 +214,7 @@ namespace CatchyCoreTests.Assertions.Collections
             var items = new[] { 1, 2, 3, 4 };
 
             // Act & Verify
-            await Stateless.Assert.That(items).ContainsAll(1, 3, 4);
+            await Check.That(items).ContainsAll(1, 3, 4);
         }
 
         [Fact]
@@ -225,8 +226,8 @@ namespace CatchyCoreTests.Assertions.Collections
             // Act
             try
             {
-                await Stateless.Assert.That(items).ContainsAll(1, 2, 4);
-                await Stateless.Assert.Fail("Expected AssertionException to be thrown");
+                await Check.That(items).ContainsAll(1, 2, 4);
+                await Check.Fail("Expected AssertionException to be thrown");
             }
             catch (AssertionException)
             {
@@ -241,7 +242,7 @@ namespace CatchyCoreTests.Assertions.Collections
             var items = new[] { 1, 2, 3 };
 
             // Act & Verify
-            await Stateless.Assert.That(items).ContainsAny(4, 2, 9);
+            await Check.That(items).ContainsAny(4, 2, 9);
         }
 
         [Fact]
@@ -253,8 +254,8 @@ namespace CatchyCoreTests.Assertions.Collections
             // Act
             try
             {
-                await Stateless.Assert.That(items).ContainsAny(4, 5, 6);
-                await Stateless.Assert.Fail("Expected AssertionException to be thrown");
+                await Check.That(items).ContainsAny(4, 5, 6);
+                await Check.Fail("Expected AssertionException to be thrown");
             }
             catch (AssertionException)
             {
@@ -269,7 +270,7 @@ namespace CatchyCoreTests.Assertions.Collections
             var items = new[] { 1, 2, 3, 4 };
 
             // Act & Verify
-            await Stateless.Assert.That(items).ContainsInOrder(2, 3);
+            await Check.That(items).ContainsInOrder(2, 3);
         }
 
         [Fact]
@@ -281,8 +282,8 @@ namespace CatchyCoreTests.Assertions.Collections
             // Act
             try
             {
-                await Stateless.Assert.That(items).ContainsInOrder(3, 2);
-                await Stateless.Assert.Fail("Expected AssertionException to be thrown");
+                await Check.That(items).ContainsInOrder(3, 2);
+                await Check.Fail("Expected AssertionException to be thrown");
             }
             catch (AssertionException)
             {
@@ -299,8 +300,8 @@ namespace CatchyCoreTests.Assertions.Collections
             var items = new[] { 10, 20, 30 };
 
             // Act & Verify
-            await Stateless.Assert.That(items).HasFirst(out var first);
-            await Stateless.Assert.That(first).Is(10);
+            await Check.That(items).HasFirst(out var first);
+            await Check.That(first).Is(10);
         }
 
         [Fact]
@@ -312,8 +313,8 @@ namespace CatchyCoreTests.Assertions.Collections
             // Act
             try
             {
-                await Stateless.Assert.That(items).HasFirst(out var first);
-                await Stateless.Assert.Fail("Expected AssertionException to be thrown");
+                await Check.That(items).HasFirst(out var first);
+                await Check.Fail("Expected AssertionException to be thrown");
             }
             catch (AssertionException)
             {
@@ -328,8 +329,8 @@ namespace CatchyCoreTests.Assertions.Collections
             var items = new[] { 10, 20, 30 };
 
             // Act & Verify
-            await Stateless.Assert.That(items).HasLast(out var last);
-            await Stateless.Assert.That(last).Is(30);
+            await Check.That(items).HasLast(out var last);
+            await Check.That(last).Is(30);
         }
 
         [Fact]
@@ -339,8 +340,8 @@ namespace CatchyCoreTests.Assertions.Collections
             var items = new[] { "a", "b", "c" };
 
             // Act & Verify
-            await Stateless.Assert.That(items).HasItemAt(1, out var item);
-            await Stateless.Assert.That(item).Is("b");
+            await Check.That(items).HasItemAt(1, out var item);
+            await Check.That(item).Is("b");
         }
 
         [Fact]
@@ -352,8 +353,8 @@ namespace CatchyCoreTests.Assertions.Collections
             // Act
             try
             {
-                await Stateless.Assert.That(items).HasItemAt(3, out var item);
-                await Stateless.Assert.Fail("Expected AssertionException to be thrown");
+                await Check.That(items).HasItemAt(3, out var item);
+                await Check.Fail("Expected AssertionException to be thrown");
             }
             catch (AssertionException)
             {
@@ -368,8 +369,8 @@ namespace CatchyCoreTests.Assertions.Collections
             var items = new[] { "a", "b", "c" };
 
             // Act & Verify
-            await Stateless.Assert.That(items).HasElementAt(2, out var item);
-            await Stateless.Assert.That(item).Is("c");
+            await Check.That(items).HasElementAt(2, out var item);
+            await Check.That(item).Is("c");
         }
 
         [Fact]
@@ -381,8 +382,8 @@ namespace CatchyCoreTests.Assertions.Collections
             // Act
             try
             {
-                await Stateless.Assert.That(items).HasElementAt(3, out var item);
-                await Stateless.Assert.Fail("Expected AssertionException to be thrown");
+                await Check.That(items).HasElementAt(3, out var item);
+                await Check.Fail("Expected AssertionException to be thrown");
             }
             catch (AssertionException)
             {
@@ -399,7 +400,7 @@ namespace CatchyCoreTests.Assertions.Collections
             var items = new[] { 1, 2, 3 };
 
             // Act & Verify
-            await Stateless.Assert.That(items).IsNotEmpty();
+            await Check.That(items).IsNotEmpty();
         }
 
         [Fact]
@@ -409,7 +410,7 @@ namespace CatchyCoreTests.Assertions.Collections
             var items = new[] { 1, 2, 3, 4, 5 };
 
             // Act & Verify
-            await Stateless.Assert.That(items).AnySatisfy(x => x > 3);
+            await Check.That(items).AnySatisfy(x => x > 3);
         }
 
         [Fact]
@@ -421,7 +422,7 @@ namespace CatchyCoreTests.Assertions.Collections
             var items = new[] { 1, 2, 3 };
 
             // Act
-            await Stateless.Assert.That(items).AnySatisfy(x => x > 10);
+            await Check.That(items).AnySatisfy(x => x > 10);
             });
         }
 
@@ -432,7 +433,7 @@ namespace CatchyCoreTests.Assertions.Collections
             var items = new[] { 2, 4, 6, 8 };
 
             // Act & Verify
-            await Stateless.Assert.That(items).AllSatisfy(x => x % 2 == 0);  // All even
+            await Check.That(items).AllSatisfy(x => x % 2 == 0);  // All even
         }
 
         [Fact]
@@ -444,7 +445,7 @@ namespace CatchyCoreTests.Assertions.Collections
             var items = new[] { 2, 4, 5, 8 };  // 5 is odd
 
             // Act
-            await Stateless.Assert.That(items).AllSatisfy(x => x % 2 == 0);
+            await Check.That(items).AllSatisfy(x => x % 2 == 0);
             });
         }
 
@@ -457,7 +458,7 @@ namespace CatchyCoreTests.Assertions.Collections
             var items = new[] { 1, 2, 3, 4, 5 };
 
             // Act & Verify
-            await Stateless.Assert.That(items).IsInAscendingOrder();
+            await Check.That(items).IsInAscendingOrder();
         }
 
         [Fact]
@@ -467,7 +468,7 @@ namespace CatchyCoreTests.Assertions.Collections
             var items = new[] { 1, 2, 3, 4, 5 };
 
             // Act & Verify
-            await Stateless.Assert.That(items).IsOrdered();
+            await Check.That(items).IsOrdered();
         }
 
         [Fact]
@@ -478,8 +479,8 @@ namespace CatchyCoreTests.Assertions.Collections
 
             // Act
             var message = await TestHelpers.ShouldFailWithMessageAsync(async () =>
-                await Stateless.Assert.That(items).IsOrdered().Ascending());
-            await Stateless.Assert.That(message).Contains("ordered in ascending");
+                await Check.That(items).IsOrdered().Ascending());
+            await Check.That(message).Contains("ordered in ascending");
         }
 
         [Fact]
@@ -489,7 +490,7 @@ namespace CatchyCoreTests.Assertions.Collections
             var items = new[] { 5, 4, 3, 2, 1 };
 
             // Act & Verify
-            await Stateless.Assert.That(items).IsOrdered().Descending();
+            await Check.That(items).IsOrdered().Descending();
         }
 
         [Fact]
@@ -501,8 +502,8 @@ namespace CatchyCoreTests.Assertions.Collections
             // Act
             try
             {
-                await Stateless.Assert.That(items).IsOrdered();
-                await Stateless.Assert.Fail("Expected AssertionException to be thrown");
+                await Check.That(items).IsOrdered();
+                await Check.Fail("Expected AssertionException to be thrown");
             }
             catch (AssertionException)
             {
@@ -517,7 +518,7 @@ namespace CatchyCoreTests.Assertions.Collections
             var items = new[] { 1, 2, 3, 4, 5 };
 
             // Act & Verify
-            await Stateless.Assert.That(items).IsOrderedAscending();
+            await Check.That(items).IsOrderedAscending();
         }
 
         [Fact]
@@ -527,7 +528,7 @@ namespace CatchyCoreTests.Assertions.Collections
             var items = new[] { 5, 4, 3, 2, 1 };
 
             // Act & Verify
-            await Stateless.Assert.That(items).IsOrderedDescending();
+            await Check.That(items).IsOrderedDescending();
         }
 
         [Fact]
@@ -539,8 +540,8 @@ namespace CatchyCoreTests.Assertions.Collections
             // Act
             try
             {
-                await Stateless.Assert.That(items).IsInAscendingOrder();
-                await Stateless.Assert.Fail("Expected AssertionException to be thrown");
+                await Check.That(items).IsInAscendingOrder();
+                await Check.Fail("Expected AssertionException to be thrown");
             }
             catch (AssertionException)
             {
@@ -555,7 +556,7 @@ namespace CatchyCoreTests.Assertions.Collections
             var items = new[] { 5, 4, 3, 2, 1 };
 
             // Act & Verify
-            await Stateless.Assert.That(items).IsInDescendingOrder();
+            await Check.That(items).IsInDescendingOrder();
         }
 
         [Fact]
@@ -567,8 +568,8 @@ namespace CatchyCoreTests.Assertions.Collections
             // Act
             try
             {
-                await Stateless.Assert.That(items).IsOrderedDescending();
-                await Stateless.Assert.Fail("Expected AssertionException to be thrown");
+                await Check.That(items).IsOrderedDescending();
+                await Check.Fail("Expected AssertionException to be thrown");
             }
             catch (AssertionException)
             {
@@ -585,8 +586,8 @@ namespace CatchyCoreTests.Assertions.Collections
             // Act
             try
             {
-                await Stateless.Assert.That(items).IsOrderedAscending();
-                await Stateless.Assert.Fail("Expected AssertionException to be thrown");
+                await Check.That(items).IsOrderedAscending();
+                await Check.Fail("Expected AssertionException to be thrown");
             }
             catch (AssertionException)
             {
@@ -604,7 +605,7 @@ namespace CatchyCoreTests.Assertions.Collections
             var items2 = new[] { 1, 2, 3 };
 
             // Act & Verify
-            await Stateless.Assert.That(items1).IsEquivalentTo(items2);
+            await Check.That(items1).IsEquivalentTo(items2);
         }
 
         [Fact]
@@ -615,7 +616,7 @@ namespace CatchyCoreTests.Assertions.Collections
             var items2 = new[] { 1, 2, 4 };
 
             // Act & Verify
-            await Stateless.Assert.That(items1).IsNotEquivalentTo(items2);
+            await Check.That(items1).IsNotEquivalentTo(items2);
         }
 
         [Fact]
@@ -626,7 +627,7 @@ namespace CatchyCoreTests.Assertions.Collections
             var items2 = new[] { 3, 2, 1 };
 
             // Act & Verify
-            var msg = await Catch.FailureOf(async () => await Stateless.Assert.That(items1).IsNotEquivalentTo(items2));
+            var msg = await Catch.FailureOf(async () => await Check.That(items1).IsNotEquivalentTo(items2));
             Assert.Contains("not to be equivalent", msg, StringComparison.OrdinalIgnoreCase);
         }
 
@@ -640,8 +641,8 @@ namespace CatchyCoreTests.Assertions.Collections
             // Act
             try
             {
-                await Stateless.Assert.That(items1).Is(items2);
-                await Stateless.Assert.Fail("Expected AssertionException to be thrown");
+                await Check.That(items1).Is(items2);
+                await Check.Fail("Expected AssertionException to be thrown");
             }
             catch (AssertionException)
             {
@@ -664,7 +665,7 @@ namespace CatchyCoreTests.Assertions.Collections
             await verify.That(items).Contains(4);  // Fail
 
             // Verify
-            await Stateless.Assert.That(verify.ErrorCount).Is(2);
+            await Check.That(verify.ErrorCount).Is(2);
         }
 
         // ===== Nullable =====
@@ -676,14 +677,14 @@ namespace CatchyCoreTests.Assertions.Collections
             int[]? items = null;
 
             // Act & Verify
-            await Stateless.Assert.That(items).IsNull();
+            await Check.That(items).IsNull();
         }
 
         [Fact]
         public async Task HasCountInRange_CountInsideRange_Passes()
         {
             var items = new[] { 1, 2, 3 };
-            await Stateless.Assert.That(items).HasCountInRange(2, 4);
+            await Check.That(items).HasCountInRange(2, 4);
         }
 
         [Fact]
@@ -691,21 +692,21 @@ namespace CatchyCoreTests.Assertions.Collections
         {
             var left = new[] { 1, 2, 3 };
             var right = new[] { 10, 20, 30 };
-            await Stateless.Assert.That(left).HasSameCountAs(right);
+            await Check.That(left).HasSameCountAs(right);
         }
 
         [Fact]
         public async Task HasNullItems_WithNullElement_Passes()
         {
             string?[] items = ["a", null, "c"];
-            await Stateless.Assert.That(items).HasNullItems();
+            await Check.That(items).HasNullItems();
         }
 
         [Fact]
         public async Task HasNoNullItems_WithoutNulls_Passes()
         {
             string?[] items = ["a", "b", "c"];
-            await Stateless.Assert.That(items).HasNoNullItems();
+            await Check.That(items).HasNoNullItems();
         }
 
         [Fact]
@@ -713,21 +714,21 @@ namespace CatchyCoreTests.Assertions.Collections
         {
             var left = new[] { 1, 2, 3 };
             var right = new[] { 3, 4, 5 };
-            await Stateless.Assert.That(left).IntersectsWith(right);
+            await Check.That(left).IntersectsWith(right);
         }
 
         [Fact]
         public async Task ContainsEquivalentOf_passes_for_equivalent_object()
         {
             var items = new[] { "a", "bb", "ccc" };
-            await Stateless.Assert.That(items).ContainsEquivalentOf("bb");
+            await Check.That(items).ContainsEquivalentOf("bb");
         }
 
         [Fact]
         public async Task ContainsEquivalentOf_fails_for_missing_item()
         {
             var items = new[] { "a", "bb", "ccc" };
-            var msg = await Catch.FailureOf(async () => await Stateless.Assert.That(items).ContainsEquivalentOf("dddd"));
+            var msg = await Catch.FailureOf(async () => await Check.That(items).ContainsEquivalentOf("dddd"));
             Assert.Contains("dddd", msg);
         }
 
@@ -735,14 +736,14 @@ namespace CatchyCoreTests.Assertions.Collections
         public async Task ContainsItemsAssignableTo_passes_when_all_items_match_target_type()
         {
             object[] items = ["x", "y", "z"];
-            await Stateless.Assert.That(items).ContainsItemsAssignableTo<object, string>();
+            await Check.That(items).ContainsItemsAssignableTo<object, string>();
         }
 
         [Fact]
         public async Task ContainsItemsAssignableTo_fails_when_no_item_matches_target_type()
         {
             object[] items = [1, 2, 3];
-            var msg = await Catch.FailureOf(async () => await Stateless.Assert.That(items).ContainsItemsAssignableTo<object, string>());
+            var msg = await Catch.FailureOf(async () => await Check.That(items).ContainsItemsAssignableTo<object, string>());
             Assert.Contains("string", msg, StringComparison.OrdinalIgnoreCase);
         }
 
@@ -750,14 +751,14 @@ namespace CatchyCoreTests.Assertions.Collections
         public async Task IsOrderedBy_passes_for_ascending_key_order()
         {
             var items = new[] { "a", "bb", "ccc" };
-            await Stateless.Assert.That(items).IsOrderedBy(x => x.Length);
+            await Check.That(items).IsOrderedBy(x => x.Length);
         }
 
         [Fact]
         public async Task IsOrderedBy_fails_for_unsorted_key_order()
         {
             var items = new[] { "aaa", "b", "cc" };
-            var msg = await Catch.FailureOf(async () => await Stateless.Assert.That(items).IsOrderedBy(x => x.Length));
+            var msg = await Catch.FailureOf(async () => await Check.That(items).IsOrderedBy(x => x.Length));
             Assert.Contains("ordered", msg, StringComparison.OrdinalIgnoreCase);
         }
 
@@ -765,14 +766,14 @@ namespace CatchyCoreTests.Assertions.Collections
         public async Task IsOrderedDescendingBy_passes_for_descending_key_order()
         {
             var items = new[] { "ccc", "bb", "a" };
-            await Stateless.Assert.That(items).IsOrderedDescendingBy(x => x.Length);
+            await Check.That(items).IsOrderedDescendingBy(x => x.Length);
         }
 
         [Fact]
         public async Task IsOrderedDescendingBy_fails_for_wrong_order()
         {
             var items = new[] { "a", "ccc", "bb" };
-            var msg = await Catch.FailureOf(async () => await Stateless.Assert.That(items).IsOrderedDescendingBy(x => x.Length));
+            var msg = await Catch.FailureOf(async () => await Check.That(items).IsOrderedDescendingBy(x => x.Length));
             Assert.Contains("descending", msg, StringComparison.OrdinalIgnoreCase);
         }
 
@@ -780,7 +781,7 @@ namespace CatchyCoreTests.Assertions.Collections
         public async Task SatisfyRespectively_passes_when_all_inspectors_match_items()
         {
             var items = new[] { 1, 2, 3 };
-            await Stateless.Assert.That(items).SatisfyRespectively(
+            await Check.That(items).SatisfyRespectively(
                 i => Assert.Equal(1, i),
                 i => Assert.Equal(2, i),
                 i => Assert.Equal(3, i));
@@ -790,7 +791,7 @@ namespace CatchyCoreTests.Assertions.Collections
         public async Task SatisfyRespectively_fails_when_inspector_assertion_fails()
         {
             var items = new[] { 1, 2, 3 };
-            var msg = await Catch.FailureOf(async () => await Stateless.Assert.That(items).SatisfyRespectively(
+            var msg = await Catch.FailureOf(async () => await Check.That(items).SatisfyRespectively(
                 i => Assert.Equal(1, i),
                 i => Assert.Equal(99, i),
                 i => Assert.Equal(3, i)));
@@ -800,116 +801,116 @@ namespace CatchyCoreTests.Assertions.Collections
         [Fact]
         public async Task IsSequenceEqualTo_passes_for_same_order()
         {
-            await Stateless.Assert.That(new[] { 1, 2, 3 }).IsSequenceEqualTo(1, 2, 3);
+            await Check.That(new[] { 1, 2, 3 }).IsSequenceEqualTo(1, 2, 3);
         }
 
         [Fact]
         public async Task IsSequenceEqualTo_fails_for_different_order()
         {
-            var msg = await Catch.FailureOf(async () => await Stateless.Assert.That(new[] { 1, 2, 3 }).IsSequenceEqualTo(1, 3, 2));
+            var msg = await Catch.FailureOf(async () => await Check.That(new[] { 1, 2, 3 }).IsSequenceEqualTo(1, 3, 2));
             Assert.Contains("sequence", msg, StringComparison.OrdinalIgnoreCase);
         }
 
         [Fact]
         public async Task IsSubsetOf_passes_when_all_items_in_superset()
         {
-            await Stateless.Assert.That(new[] { 1, 2 }).IsSubsetOf(1, 2, 3, 4);
+            await Check.That(new[] { 1, 2 }).IsSubsetOf(1, 2, 3, 4);
         }
 
         [Fact]
         public async Task IsSubsetOf_fails_when_item_missing_in_superset()
         {
-            var msg = await Catch.FailureOf(async () => await Stateless.Assert.That(new[] { 1, 5 }).IsSubsetOf(1, 2, 3));
+            var msg = await Catch.FailureOf(async () => await Check.That(new[] { 1, 5 }).IsSubsetOf(1, 2, 3));
             Assert.Contains("subset", msg, StringComparison.OrdinalIgnoreCase);
         }
 
         [Fact]
         public async Task IsSupersetOf_passes_when_contains_all_subset_items()
         {
-            await Stateless.Assert.That(new[] { 1, 2, 3, 4 }).IsSupersetOf(2, 3);
+            await Check.That(new[] { 1, 2, 3, 4 }).IsSupersetOf(2, 3);
         }
 
         [Fact]
         public async Task IsSupersetOf_fails_when_missing_subset_item()
         {
-            var msg = await Catch.FailureOf(async () => await Stateless.Assert.That(new[] { 1, 2 }).IsSupersetOf(2, 3));
+            var msg = await Catch.FailureOf(async () => await Check.That(new[] { 1, 2 }).IsSupersetOf(2, 3));
             Assert.Contains("superset", msg, StringComparison.OrdinalIgnoreCase);
         }
 
         [Fact]
         public async Task HasCountGreaterThan_passes_when_count_is_greater()
         {
-            await Stateless.Assert.That(new[] { 1, 2, 3 }).HasCountGreaterThan(2);
+            await Check.That(new[] { 1, 2, 3 }).HasCountGreaterThan(2);
         }
 
         [Fact]
         public async Task HasCountGreaterThan_fails_when_count_not_greater()
         {
-            var msg = await Catch.FailureOf(async () => await Stateless.Assert.That(new[] { 1, 2 }).HasCountGreaterThan(2));
+            var msg = await Catch.FailureOf(async () => await Check.That(new[] { 1, 2 }).HasCountGreaterThan(2));
             Assert.Contains("greater", msg, StringComparison.OrdinalIgnoreCase);
         }
 
         [Fact]
         public async Task HasCountLessThan_passes_when_count_is_less()
         {
-            await Stateless.Assert.That(new[] { 1, 2 }).HasCountLessThan(3);
+            await Check.That(new[] { 1, 2 }).HasCountLessThan(3);
         }
 
         [Fact]
         public async Task HasCountLessThan_fails_when_count_not_less()
         {
-            var msg = await Catch.FailureOf(async () => await Stateless.Assert.That(new[] { 1, 2, 3 }).HasCountLessThan(3));
+            var msg = await Catch.FailureOf(async () => await Check.That(new[] { 1, 2, 3 }).HasCountLessThan(3));
             Assert.Contains("less", msg, StringComparison.OrdinalIgnoreCase);
         }
 
         [Fact]
         public async Task HasCountGreaterThanOrEqualTo_passes_when_count_equal()
         {
-            await Stateless.Assert.That(new[] { 1, 2, 3 }).HasCountGreaterThanOrEqualTo(3);
+            await Check.That(new[] { 1, 2, 3 }).HasCountGreaterThanOrEqualTo(3);
         }
 
         [Fact]
         public async Task HasCountLessThanOrEqualTo_passes_when_count_equal()
         {
-            await Stateless.Assert.That(new[] { 1, 2, 3 }).HasCountLessThanOrEqualTo(3);
+            await Check.That(new[] { 1, 2, 3 }).HasCountLessThanOrEqualTo(3);
         }
 
         [Fact]
         public async Task NoneSatisfy_passes_when_no_items_match_predicate()
         {
-            await Stateless.Assert.That(new[] { 1, 2, 3 }).NoneSatisfy(x => x > 10);
+            await Check.That(new[] { 1, 2, 3 }).NoneSatisfy(x => x > 10);
         }
 
         [Fact]
         public async Task NoneSatisfy_fails_when_any_item_matches_predicate()
         {
-            var msg = await Catch.FailureOf(async () => await Stateless.Assert.That(new[] { 1, 2, 3 }).NoneSatisfy(x => x > 2));
+            var msg = await Catch.FailureOf(async () => await Check.That(new[] { 1, 2, 3 }).NoneSatisfy(x => x > 2));
             Assert.Contains("no", msg, StringComparison.OrdinalIgnoreCase);
         }
 
         [Fact]
         public async Task HasDistinctItemsBy_passes_when_projected_keys_unique()
         {
-            await Stateless.Assert.That(new[] { "a1", "b2", "c3" }).HasDistinctItemsBy(x => x[0]);
+            await Check.That(new[] { "a1", "b2", "c3" }).HasDistinctItemsBy(x => x[0]);
         }
 
         [Fact]
         public async Task HasDistinctItemsBy_fails_when_projected_keys_repeat()
         {
-            var msg = await Catch.FailureOf(async () => await Stateless.Assert.That(new[] { "a1", "a2", "b3" }).HasDistinctItemsBy(x => x[0]));
+            var msg = await Catch.FailureOf(async () => await Check.That(new[] { "a1", "a2", "b3" }).HasDistinctItemsBy(x => x[0]));
             Assert.Contains("distinct", msg, StringComparison.OrdinalIgnoreCase);
         }
 
         [Fact]
         public async Task HasDistinctItems_passes_when_items_are_unique()
         {
-            await Stateless.Assert.That(new[] { 1, 2, 3 }).HasDistinctItems();
+            await Check.That(new[] { 1, 2, 3 }).HasDistinctItems();
         }
 
         [Fact]
         public async Task HasDistinctItems_fails_when_items_repeat()
         {
-            var msg = await Catch.FailureOf(async () => await Stateless.Assert.That(new[] { 1, 2, 2, 3 }).HasDistinctItems());
+            var msg = await Catch.FailureOf(async () => await Check.That(new[] { 1, 2, 2, 3 }).HasDistinctItems());
             Assert.Contains("distinct", msg, StringComparison.OrdinalIgnoreCase);
         }
     }

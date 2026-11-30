@@ -1,6 +1,7 @@
 using Catchy;
 using Catchy.Sdk;
 using CatchyTestHelpers;
+using static Catchy.StatelessAlias;
 
 namespace CatchyCoreTests.Core
 {
@@ -29,7 +30,7 @@ namespace CatchyCoreTests.Core
         public async Task Failure_shows_the_chain_and_the_message_built_from_the_value()
         {
             var message = await TestHelpers.ShouldFailWithMessageAsync(async () =>
-                await Stateless.Assert.That<ShipOrder>(Draft).IsShippable());
+                await Check.That<ShipOrder>(Draft).IsShippable());
 
             Assert.Contains(".IsShippable()", message);
             Assert.Contains("Expected order 7 to be shippable, but it is Draft", message);
@@ -40,7 +41,7 @@ namespace CatchyCoreTests.Core
         {
             var expected = "Paid";
             var message = await TestHelpers.ShouldFailWithMessageAsync(async () =>
-                await Stateless.Assert.That<ShipOrder>(Draft).HasStatus(expected));
+                await Check.That<ShipOrder>(Draft).HasStatus(expected));
 
             Assert.Contains(".HasStatus(expected)", message);
             Assert.Contains("Expected status Paid, but was Draft", message);
@@ -48,7 +49,7 @@ namespace CatchyCoreTests.Core
 
         [Fact]
         public async Task Passes_when_the_check_holds()
-            => await Stateless.Assert.That<ShipOrder>(Confirmed).IsShippable().And().HasStatus("Confirmed");
+            => await Check.That<ShipOrder>(Confirmed).IsShippable().And().HasStatus("Confirmed");
 
         [Fact]
         public async Task Soft_mode_and_hooks_apply()
@@ -66,13 +67,13 @@ namespace CatchyCoreTests.Core
 
         [Fact]
         public async Task When_false_skips_it()
-            => await Stateless.Assert.That<ShipOrder>(Draft).IsShippable().When(false);
+            => await Check.That<ShipOrder>(Draft).IsShippable().When(false);
 
         [Fact]
         public async Task Quantified_entries_check_every_item()
         {
             var message = await TestHelpers.ShouldFailWithMessageAsync(async () =>
-                await Stateless.Assert.ThatEachOf(new[] { Confirmed, Draft }).IsShippable());
+                await Check.ThatEachOf(new[] { Confirmed, Draft }).IsShippable());
 
             Assert.Contains("Expected order 7 to be shippable", message);
         }
@@ -80,7 +81,7 @@ namespace CatchyCoreTests.Core
         [Fact]
         public async Task A_provider_backed_value_is_awaited()
         {
-            var pipeline = Stateless.Assert.NewPipeline();
+            var pipeline = Check.NewPipeline();
             var assertions = new ValueAssertions<ShipOrder>(pipeline, () => Task.FromResult<ShipOrder?>(Draft));
 
             var message = await TestHelpers.ShouldFailWithMessageAsync(async () => await assertions.IsShippable());

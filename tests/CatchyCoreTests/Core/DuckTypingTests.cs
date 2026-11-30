@@ -1,6 +1,7 @@
-using Catchy;
+using Catchy;
 using CatchyCoreTests.Core;
 using CatchyTestHelpers;
+using static Catchy.StatelessAlias;
 
 namespace CatchyCoreTests.Core
 {
@@ -17,7 +18,7 @@ namespace CatchyCoreTests.Core
             var actual = new UserEntity(1, "Alice", "alice@test.com", 30);
 
             // Anonymous type — different CLR type, same property names/values
-            await Stateless.Assert.That<UserEntity>(actual).IsEquivalentTo(new { Id = 1, Name = "Alice", Email = "alice@test.com", Age = 30 });
+            await Check.That<UserEntity>(actual).IsEquivalentTo(new { Id = 1, Name = "Alice", Email = "alice@test.com", Age = 30 });
         }
 
         [Fact]
@@ -26,7 +27,7 @@ namespace CatchyCoreTests.Core
             var actual = new UserEntity(1, "Alice", "alice@test.com", 30);
 
             // Anonymous type with only some properties — actual has MORE properties
-            await Stateless.Assert.That(actual).IsEquivalentTo(
+            await Check.That(actual).IsEquivalentTo(
                 new { Name = "Alice", Age = 30 })
                 .With(opts => opts.IgnoreExtraProperties = true);
         }
@@ -37,7 +38,7 @@ namespace CatchyCoreTests.Core
             var actual = new UserEntity(1, "Alice", "alice@test.com", 30);
 
             var message = await TestHelpers.ShouldFailWithMessageAsync(async () =>
-                await Stateless.Assert.That(actual).IsEquivalentTo(new { Id = 1, Name = "Bob", Email = "alice@test.com", Age = 30 }));
+                await Check.That(actual).IsEquivalentTo(new { Id = 1, Name = "Bob", Email = "alice@test.com", Age = 30 }));
 
             Assert.Contains("Name: \"Alice\" != \"Bob\"", message);
         }
@@ -49,7 +50,7 @@ namespace CatchyCoreTests.Core
 
             // Without IgnoreExtraProperties: actual has Email+Age that anonymous type doesn't — mismatch
             var message = await TestHelpers.ShouldFailWithMessageAsync(async () =>
-                await Stateless.Assert.That(actual).IsEquivalentTo(new { Id = 1, Name = "Alice" }));
+                await Check.That(actual).IsEquivalentTo(new { Id = 1, Name = "Alice" }));
 
             // Should fail because expected has fewer properties and we're not ignoring extras
             Assert.Contains("present on actual, missing on expected", message);
@@ -60,7 +61,7 @@ namespace CatchyCoreTests.Core
         {
             var actual = new UserEntity(1, "ALICE", "alice@test.com", 30);
 
-            await Stateless.Assert.That(actual).IsEquivalentTo(
+            await Check.That(actual).IsEquivalentTo(
                 new { Id = 1, Name = "alice", Email = "alice@test.com", Age = 30 })
                 .With(opts => opts.StringComparison = StringComparison.OrdinalIgnoreCase);
         }
@@ -70,7 +71,7 @@ namespace CatchyCoreTests.Core
         {
             var actual = new UserEntity(1, "Alice", "original@test.com", 30);
 
-            await Stateless.Assert.That(actual).IsEquivalentTo(
+            await Check.That(actual).IsEquivalentTo(
                 new { Id = 1, Name = "Alice", Email = "different@test.com", Age = 30 })
                 .With(opts => opts.ExcludedProperties.Add("Email"));
         }
@@ -81,7 +82,7 @@ namespace CatchyCoreTests.Core
             var entity = new UserEntity(1, "Alice", "alice@test.com", 30);
             var dto = new UserDto(1, "Alice", "alice@test.com", 30);
 
-            await Stateless.Assert.That(entity).IsEquivalentTo(dto);
+            await Check.That(entity).IsEquivalentTo(dto);
         }
 
         [Fact]
@@ -91,7 +92,7 @@ namespace CatchyCoreTests.Core
             var dto = new UserDto(1, "Alice", "alice@test.com", 99); // Age differs
 
             var message = await TestHelpers.ShouldFailWithMessageAsync(async () =>
-                await Stateless.Assert.That(entity).IsEquivalentTo(dto));
+                await Check.That(entity).IsEquivalentTo(dto));
 
             Assert.Contains("Age: 30 != 99", message);
         }
@@ -111,7 +112,7 @@ namespace CatchyCoreTests.Core
             // OrderSummary only has Id, Customer, Total
             var summary = new OrderSummary { Id = 10, Customer = "Alice", Total = 55.0 };
 
-            await Stateless.Assert.That(order).IsEquivalentTo(summary)
+            await Check.That(order).IsEquivalentTo(summary)
                 .With(opts => opts.IgnoreExtraProperties = true);
         }
 
@@ -129,7 +130,7 @@ namespace CatchyCoreTests.Core
             var summary = new OrderSummary { Id = 10, Customer = "Alice", Total = 99.0 };
 
             var message = await TestHelpers.ShouldFailWithMessageAsync(async () =>
-                await Stateless.Assert.That(order).IsEquivalentTo(summary)
+                await Check.That(order).IsEquivalentTo(summary)
                     .With(opts => opts.IgnoreExtraProperties = true));
 
             Assert.Contains("  Total: 55 != 99", message);
@@ -142,7 +143,7 @@ namespace CatchyCoreTests.Core
             var actual = new UserEntity(1, "Alice", "a@b.com", 30);
 
             var ex = await Record.ExceptionAsync(async () =>
-                await Stateless.Assert.That(actual).IsEquivalentTo(new { Id = 1, Name = "Bob", Email = "a@b.com", Age = 30 }));
+                await Check.That(actual).IsEquivalentTo(new { Id = 1, Name = "Bob", Email = "a@b.com", Age = 30 }));
 
             Assert.IsType<AssertionException>(ex); // AssertionException, NOT TargetException
         }
@@ -153,7 +154,7 @@ namespace CatchyCoreTests.Core
             var actual = new UserEntity(1, "Alice", "a@b.com", 30);
 
             var message = await TestHelpers.ShouldFailWithMessageAsync(async () =>
-                await Stateless.Assert.That(actual).IsEquivalentTo(new { Id = 1, Name = "Bob", Email = "a@b.com", Age = 30 }));
+                await Check.That(actual).IsEquivalentTo(new { Id = 1, Name = "Bob", Email = "a@b.com", Age = 30 }));
 
             Assert.NotNull(message);
             Assert.Contains("  Name: \"Alice\" != \"Bob\"", message);

@@ -1,6 +1,7 @@
-using Catchy;
+using Catchy;
 using CatchyTestHelpers;
 using static CatchyCoreTests.AssertionMessageCapture;
+using static Catchy.StatelessAlias;
 
 namespace CatchyCoreTests.Core
 {
@@ -30,7 +31,7 @@ namespace CatchyCoreTests.Core
                 .Match(e => e.Name, d => d.Name)
                 .Match(e => e.Age, d => d.Age);
 
-            await Stateless.Assert.That<UserEntity>(entity).IsEquivalentTo(dto).With(rule);
+            await Check.That<UserEntity>(entity).IsEquivalentTo(dto).With(rule);
         }
 
         [Fact]
@@ -44,7 +45,7 @@ namespace CatchyCoreTests.Core
                 .Match(e => e.Age, d => d.Age);
 
             var msg = await CaptureFailureMessageAsync(async () =>
-                await Stateless.Assert.That<UserEntity>(entity).IsEquivalentTo(dto).With(rule));
+                await Check.That<UserEntity>(entity).IsEquivalentTo(dto).With(rule));
 
             Assert.NotNull(msg);
             Assert.Contains("Name", msg);
@@ -58,7 +59,7 @@ namespace CatchyCoreTests.Core
 
             var rule = DeepEqualRule.For<UserEntity, UserDto>();
 
-            await Stateless.Assert.That<UserEntity>(entity).IsEquivalentTo(dto).With(rule);
+            await Check.That<UserEntity>(entity).IsEquivalentTo(dto).With(rule);
         }
 
         [Fact]
@@ -70,7 +71,7 @@ namespace CatchyCoreTests.Core
             var rule = DeepEqualRule.For<UserEntity, UserDto>()
                 .Exclude(e => e.Email);
 
-            await Stateless.Assert.That<UserEntity>(entity).IsEquivalentTo(dto).With(rule);
+            await Check.That<UserEntity>(entity).IsEquivalentTo(dto).With(rule);
         }
 
         [Fact]
@@ -86,7 +87,7 @@ namespace CatchyCoreTests.Core
                 .Match(e => e.Email, d => d.Email)
                 .Match(e => e.Age, d => d.Age);
 
-            await Stateless.Assert.That<UserEntity>(entity).IsEquivalentTo(dto).With(rule);
+            await Check.That<UserEntity>(entity).IsEquivalentTo(dto).With(rule);
         }
 
         // Overload (3): inline configure lambda
@@ -97,7 +98,7 @@ namespace CatchyCoreTests.Core
             var entity = new UserEntity(1, "Alice", "a@b.com", 30);
             var dto = new UserDto(99, "Alice", "different@x.com", 30);
 
-            await Stateless.Assert.That(entity).IsEquivalentTo(dto)
+            await Check.That(entity).IsEquivalentTo(dto)
                 .With((DeepEqualRule<UserEntity, UserDto> b) => b
                     .Match(e => e.Name, d => d.Name)
                     .Match(e => e.Age, d => d.Age));
@@ -110,7 +111,7 @@ namespace CatchyCoreTests.Core
             var dto = new UserDto(1, "Alice", "a@b.com", 99); // Age differs
 
             var msg = await CaptureFailureMessageAsync(async () =>
-                await Stateless.Assert.That<UserEntity>(entity).IsEquivalentTo(dto)
+                await Check.That<UserEntity>(entity).IsEquivalentTo(dto)
                     .With((DeepEqualRule<UserEntity, UserDto> b) => b
                         .Match(e => e.Name, d => d.Name)
                         .Match(e => e.Age, d => d.Age)));
@@ -125,7 +126,7 @@ namespace CatchyCoreTests.Core
             var entity = new UserEntity(1, "Alice", "a@b.com", 30);
             var dto = new UserDto(1, "Alice", "DIFFERENT@b.com", 30);
 
-            await Stateless.Assert.That<UserEntity>(entity).IsEquivalentTo(dto)
+            await Check.That<UserEntity>(entity).IsEquivalentTo(dto)
                 .With((DeepEqualRule<UserEntity, UserDto> b) => b
                     .WithAutoMatch()
                     .Exclude(e => e.Email));
@@ -141,7 +142,7 @@ namespace CatchyCoreTests.Core
 
             var rule = DeepEqualRule.For<UserEntity, UserDto>();
             var msg = await CaptureFailureMessageAsync(async () =>
-                await Stateless.Assert.That<UserEntity>(entity).IsEquivalentTo(dto).With(rule));
+                await Check.That<UserEntity>(entity).IsEquivalentTo(dto).With(rule));
 
             Assert.NotNull(msg);
             // At least one differing field should be mentioned
@@ -158,7 +159,7 @@ namespace CatchyCoreTests.Core
             var rule = DeepEqualRule.For<UserEntity, UserDto>();
 
             var msg = await CaptureFailureMessageAsync(async () =>
-                await Stateless.Assert.That(entity).IsEquivalentTo(dto).With(rule));
+                await Check.That(entity).IsEquivalentTo(dto).With(rule));
 
             Assert.NotNull(msg);
             Assert.Contains("IsEquivalentTo", msg);

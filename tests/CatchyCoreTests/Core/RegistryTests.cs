@@ -1,6 +1,7 @@
-using Catchy;
+using Catchy;
 using CatchyTestHelpers;
 using static CatchyCoreTests.AssertionMessageCapture;
+using static Catchy.StatelessAlias;
 
 namespace CatchyCoreTests.Core
 {
@@ -34,7 +35,7 @@ namespace CatchyCoreTests.Core
             var dto = new UserDto(1, "Alice", "also-ignored", 0);
 
             // Should pass because registered rule only checks Id + Name
-            await Stateless.Assert.That(entity).IsEquivalentTo((object)dto);
+            await Check.That(entity).IsEquivalentTo((object)dto);
         }
 
         [Fact]
@@ -49,7 +50,7 @@ namespace CatchyCoreTests.Core
             var dto = new UserDto(1, "Bob", "a@b.com", 30); // Name differs
 
             var msg = await CaptureFailureMessageAsync(async () =>
-                await Stateless.Assert.That(entity).IsEquivalentTo((object)dto));
+                await Check.That(entity).IsEquivalentTo((object)dto));
 
             Assert.NotNull(msg);
         }
@@ -62,7 +63,7 @@ namespace CatchyCoreTests.Core
             var entity = new UserEntity(1, "Alice", "a@b.com", 30);
             var dto = new UserDto(1, "Alice", "a@b.com", 30);
 
-            await Stateless.Assert.That(entity).IsEquivalentTo((object)dto);
+            await Check.That(entity).IsEquivalentTo((object)dto);
         }
 
         [Fact]
@@ -86,15 +87,15 @@ namespace CatchyCoreTests.Core
                 .Match(e => e.Id, d => d.Id)
                 .Register();
 
-            var softAssert = new SoftAsserter();
+            var verify = new SoftAsserter();
 
             var entity = new UserEntity(1, "Alice", "a@b.com", 30);
             var dto = new UserDto(99, "Alice", "a@b.com", 30); // Id differs
 
-            await softAssert.That(entity).IsEquivalentTo((object)dto);
+            await verify.That(entity).IsEquivalentTo((object)dto);
 
-            Assert.True(softAssert.HasFailures);
-            Assert.Single(softAssert.Errors);
+            Assert.True(verify.HasFailures);
+            Assert.Single(verify.Errors);
         }
     }
 }

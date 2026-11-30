@@ -1,6 +1,7 @@
 using Catchy;
 using Catchy.Sdk;
 using CatchyTestHelpers;
+using static Catchy.StatelessAlias;
 
 namespace CatchyCoreTests.Core
 {
@@ -36,7 +37,7 @@ namespace CatchyCoreTests.Core
         public async Task A_failing_projection_in_hard_mode_fails_the_assertion()
         {
             var ex = await Assert.ThrowsAsync<AssertionException>(async () =>
-                await Stateless.Assert.That<Basket>(Empty).For(b => b.Items[5], "Items[5]").Is("milk"));
+                await Check.That<Basket>(Empty).For(b => b.Items[5], "Items[5]").Is("milk"));
 
             Assert.Contains("ArgumentOutOfRangeException", ex.Message);
         }
@@ -47,7 +48,7 @@ namespace CatchyCoreTests.Core
             Basket? none = null;
 
             var message = await TestHelpers.ShouldFailWithMessageAsync(async () =>
-                await Stateless.Assert.That<Basket>(none).HasOwner());
+                await Check.That<Basket>(none).HasOwner());
 
             Assert.Contains("HasOwner()", message);
             Assert.DoesNotContain("NullReferenceException", message);
@@ -57,14 +58,14 @@ namespace CatchyCoreTests.Core
         public async Task For_on_a_null_parent_gives_default()
         {
             Basket? none = null;
-            await Stateless.Assert.That<Basket>(none).For(b => b.Owner, "Owner").Is(null);
+            await Check.That<Basket>(none).For(b => b.Owner, "Owner").Is(null);
         }
 
         [Fact]
         public async Task ThatHas_on_a_null_parent_gives_null()
         {
             Basket? none = null;
-            await Stateless.Assert.That<Basket>(none).ThatHas(b => b.Owner).IsNull();
+            await Check.That<Basket>(none).ThatHas(b => b.Owner).IsNull();
         }
 
         [Fact]
@@ -72,8 +73,8 @@ namespace CatchyCoreTests.Core
         {
             var calls = 0;
 
-            await Stateless.Assert.That<Basket>(Empty).ThatHas(b => { calls++; return b.Owner; }).Is("Ann").When(false);
-            await Stateless.Assert.That<Basket>(Empty).For(b => { calls++; return b.Owner; }, "Owner").Is("Ann").When(false);
+            await Check.That<Basket>(Empty).ThatHas(b => { calls++; return b.Owner; }).Is("Ann").When(false);
+            await Check.That<Basket>(Empty).For(b => { calls++; return b.Owner; }, "Owner").Is("Ann").When(false);
 
             Assert.Equal(0, calls);
         }
@@ -84,7 +85,7 @@ namespace CatchyCoreTests.Core
             var calls = 0;
             var basket = new Basket { Owner = "Ann" };
 
-            await Stateless.Assert.That<Basket>(basket)
+            await Check.That<Basket>(basket)
                 .ThatHas(b => { calls++; return b.Owner; }).IsNotNull().And().Is("Ann");
 
             Assert.Equal(1, calls);
@@ -94,7 +95,7 @@ namespace CatchyCoreTests.Core
         public void Sdk_reflection_ops_read_a_projected_value()
         {
             var basket = new Basket { Owner = "Ann" };
-            var projected = Stateless.Assert.That<Basket>(basket).ThatHas(b => b);
+            var projected = Check.That<Basket>(basket).ThatHas(b => b);
 
             var op = ReflectionOps.ExprOp(projected, "Owner", (Basket b) => b.Owner, owner => owner == "Ann", _ => "no owner");
 
@@ -106,7 +107,7 @@ namespace CatchyCoreTests.Core
         {
             var calls = 0;
 
-            _ = Stateless.Assert.That<Basket>(Empty).ThatHas(b => { calls++; return b.Owner; }).Is("Ann");
+            _ = Check.That<Basket>(Empty).ThatHas(b => { calls++; return b.Owner; }).Is("Ann");
 
             Assert.Equal(0, calls);
         }
