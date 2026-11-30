@@ -50,7 +50,8 @@ namespace Catchy
             var assertions = new StructuralAssertions<T>(default, p);
             assertions.Op(_ => CheckOperation.Sync(
                 () => false,
-                () => $"Expected a value of type {TypeHelper.FriendlyName(typeof(T))}, but was {TypeHelper.FriendlyName(value.GetType())}"));
+                () => $"Expected a value of type {TypeHelper.FriendlyName(typeof(T))}, but was {TypeHelper.FriendlyName(value.GetType())}",
+                guard: true));
             return assertions;
         }
 

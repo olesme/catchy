@@ -89,6 +89,14 @@ await Assert.That<Order>(order).IsShippable().And().HasStatus(OrderStatus.Confir
 `Assert.That(order)` alone starts from `object`; `That<Order>(...)`, or an entry generated with `[AssertFor]` or
 `[Assertable]`, gives the typed surface the extension is written for.
 
+For a precondition of the checks after it, use `a.Guard(...)` with the same arguments: when it fails in soft mode, the
+rest of the chain is skipped instead of failing again for the same reason, as after a failed `IsNotNull`.
+
+```csharp
+public static ValueAssertions<Parcel> IsLabelled(this ValueAssertions<Parcel> a)
+    => a.Guard("IsLabelled", p => p.Label is not null, p => $"Expected parcel {p.Id} to have a label");
+```
+
 ### Advanced: `Link` and `Op`
 
 `a.Assertion(...)` is `a.Link(...)` (the chain text) plus `a.Op(...)` (the check). Use them directly when a check needs

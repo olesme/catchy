@@ -14,7 +14,7 @@ namespace Catchy.Sdk
             => CheckOperation.Sync(
                 () => actual is not null,
                 () => "Expected JsonDocument to be non-null",
-                isSkipped);
+                isSkipped, guard: true);
 
         public static CheckOperation Is(JsonDocument? actual, string? expectedJson, Func<StringComparison> getComparison, bool isSkipped, string? expectedExpr = null)
             => CheckOperation.Sync(

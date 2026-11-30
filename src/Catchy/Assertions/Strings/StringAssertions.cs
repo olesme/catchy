@@ -314,7 +314,7 @@ namespace Catchy
             a.Op(a => CheckOperation.Sync(
                 () => !string.IsNullOrWhiteSpace(a.GetValue()),
                 () => $"Expected non-null non-whitespace string, but was {ExprFormat.Inline(a.GetValue())}",
-                a.IsSkipped()));
+                a.IsSkipped(), guard: true));
             return a;
         }
         /// <summary>Asserts that the string equals one of <paramref name="values"/>.</summary>

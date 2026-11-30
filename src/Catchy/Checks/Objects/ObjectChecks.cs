@@ -26,7 +26,7 @@ namespace Catchy.Sdk
             => CheckOperation.Sync(
                 () => actual is not null,
                 () => "Expected a value, but was null",
-                isSkipped);
+                isSkipped, guard: true);
 
         public static CheckOperation IsDefault<T>(T? actual, bool isSkipped)
             => CheckOperation.Sync(
@@ -60,7 +60,7 @@ namespace Catchy.Sdk
             => CheckOperation.Sync(
                 () => actual is not null && expectedType.IsInstanceOfType(actual),
                 () => $"Expected instance of {TypeHelper.FriendlyName(expectedType)}, but was {actual?.GetType().Name ?? "null"}",
-                isSkipped);
+                isSkipped, guard: true);
 
         public static CheckOperation IsNotInstanceOf(object? actual, Type expectedType, bool isSkipped)
             => CheckOperation.Sync(

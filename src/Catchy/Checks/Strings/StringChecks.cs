@@ -79,7 +79,7 @@ namespace Catchy.Sdk
             => CheckOperation.Sync(
                 () => !string.IsNullOrEmpty(actual),
                 () => $"Expected non-null non-empty string, but was {Fmt(actual)}",
-                isSkipped);
+                isSkipped, guard: true);
 
         public static CheckOperation IsNullOrWhiteSpace(string? actual, bool isSkipped)
             => CheckOperation.Sync(
@@ -91,7 +91,7 @@ namespace Catchy.Sdk
             => CheckOperation.Sync(
                 () => !string.IsNullOrWhiteSpace(actual),
                 () => $"Expected non-null non-whitespace string, but was {Fmt(actual)}",
-                isSkipped);
+                isSkipped, guard: true);
 
         public static CheckOperation HasLength(string? actual, int expected, bool isSkipped, string? expectedExpr = null)
             => CheckOperation.Sync(

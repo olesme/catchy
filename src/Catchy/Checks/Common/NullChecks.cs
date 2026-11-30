@@ -12,7 +12,7 @@ namespace Catchy.Sdk
             => CheckOperation.Sync(
                 () => actual is not null,
                 () => "Expected a value, but was null",
-                isSkipped);
+                isSkipped, guard: true);
 
         public static CheckOperation IsDefault<T>(T? actual, bool isSkipped)
             => CheckOperation.Sync(

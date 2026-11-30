@@ -114,6 +114,7 @@ namespace Catchy.Sdk
         private DeepEqualRuleContainer? _deepEqualRuleContainer;
         private IDeepEqualRule? _deepEqualRule;
         private readonly bool _bypassExecutionWrappersAndHooks;
+        private bool _stopSoftChain;
 
         public SlotContainer Slots { get { _container ??= new(); return _container; } }
         public bool IsSoft => SoftState is not null;
@@ -212,8 +213,16 @@ namespace Catchy.Sdk
                     }
                     else
                     {
+                        _stopSoftChain = false;
                         await ExecuteAsync(op, links).ConfigureAwait(false);
                         i++;
+                        // In soft mode a failed precondition (a guard, or a value that could not be computed) ends the
+                        // chain: the checks after it would only fail again for the same reason.
+                        if (_stopSoftChain)
+                        {
+                            for (; i < Ops.Count; i++)
+                                await NotifyAsync(BuildInfo(Ops[i], links, AssertionStatus.Skipped, null, default)).ConfigureAwait(false);
+                        }
                     }
                 }
             }
@@ -395,6 +404,7 @@ namespace Catchy.Sdk
                 catch (Exception originalEx)
                 {
                     sw.Stop();
+                    _stopSoftChain = true; // the value (or the check) could not be evaluated; later checks would hit the same
                     await ThrowWrappedAsync(originalEx, op, links, ShouldShowDuration(op) ? sw.Elapsed : default).ConfigureAwait(false);
                     return;
                 }
@@ -403,7 +413,10 @@ namespace Catchy.Sdk
                 bool showDur = ShouldShowDuration(op);
 
                 if (!passes)
+                {
+                    _stopSoftChain = op.IsGuard;
                     await ThrowAsync(op, links, showDur ? sw.Elapsed : default).ConfigureAwait(false);
+                }
                 else
                 {
                     var info = BuildInfo(op, links, AssertionStatus.Passed, null, showDur ? sw.Elapsed : default);

@@ -161,6 +161,22 @@ per test, so configure `Global` once at startup. `Stateless.Assert` is the excep
    await Stateless.Assert.That(state).HasNoErrors();
    ```
 
+### Failures within one chain
+
+In soft mode a chain goes on after a failed check, so independent checks are all reported:
+
+```csharp
+await Verify.That(name).StartsWith("A").And().EndsWith("z");   // both failures reported
+```
+
+A failed precondition ends its chain instead: `IsNotNull`, `HasValue`, `IsNotNullOrEmpty`, `IsNotNullOrWhiteSpace`,
+`IsInstanceOf`, a typed entry (`That<Order>(value)`) given a value of another type, and a value that can't be computed
+(a throwing projection). The checks after it would only fail again for the same reason; hooks see them as `Skipped`.
+
+```csharp
+await Verify.That(name).IsNotNull().And().HasLength(3);   // one failure when name is null
+```
+
 ### Hooks
 
 ```csharp

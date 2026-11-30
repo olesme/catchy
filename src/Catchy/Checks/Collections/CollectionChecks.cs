@@ -564,7 +564,7 @@ namespace Catchy.Sdk
             => CheckOperation.Sync(
                 () => actual is not null,
                 () => "Expected a collection, but was null",
-                isSkipped);
+                isSkipped, guard: true);
 
         public static CheckOperation ContainsInOrder<T>(IEnumerable<T>? actual, IEnumerable<T> expList, bool isSkipped)
             => CheckOperation.Sync(

@@ -14,6 +14,12 @@ namespace Catchy.Sdk
         /// <summary>The value the check compares against, reported to hooks as <see cref="AssertionInfo.Expected"/>.</summary>
         public object? ExpectedObject { get; }
 
+        /// <summary>
+        /// A precondition for the checks after it in the same chain (not null, of the right type). When it fails in
+        /// soft mode, the rest of the chain is skipped instead of failing again for the same reason.
+        /// </summary>
+        public bool IsGuard { get; private init; }
+
         public Func<(string label, object? value, string? expr)[]>? HintsFactory { get; }
         /// <summary>
         /// Optional. When non-null and returns a non-empty list, ThrowAsync wraps the
@@ -38,18 +44,18 @@ namespace Catchy.Sdk
             bool isSkipped = false, object? actualObject = null,
             Func<(string, object?, string?)[]>? hintsFactory = null,
             Func<IReadOnlyList<AssertionException>?>? innerExceptionsFactory = null,
-            object? expected = null)
-            => new(passes, null, failBody, isSkipped, false, actualObject, expected, hintsFactory, innerExceptionsFactory);
+            object? expected = null, bool guard = false)
+            => new(passes, null, failBody, isSkipped, false, actualObject, expected, hintsFactory, innerExceptionsFactory) { IsGuard = guard };
 
         public static CheckOperation Async(Func<Task<bool>> passesAsync, Func<string> failBody,
             bool isSkipped = false, object? actualObject = null,
             Func<(string, object?, string?)[]>? hintsFactory = null,
             Func<IReadOnlyList<AssertionException>?>? innerExceptionsFactory = null,
-            object? expected = null)
-            => new(null, passesAsync, failBody, isSkipped, false, actualObject, expected, hintsFactory, innerExceptionsFactory);
+            object? expected = null, bool guard = false)
+            => new(null, passesAsync, failBody, isSkipped, false, actualObject, expected, hintsFactory, innerExceptionsFactory) { IsGuard = guard };
 
         internal CheckOperation WithActual(object? actual)
-            => new(PassesSync, PassesAsync, FailBody, IsSkipped, IsOr, actual, ExpectedObject, HintsFactory, InnerExceptionsFactory);
+            => new(PassesSync, PassesAsync, FailBody, IsSkipped, IsOr, actual, ExpectedObject, HintsFactory, InnerExceptionsFactory) { IsGuard = IsGuard };
 
         /// <summary>
         /// Set for an operation whose real check is created only when it runs (a check on a projected value, which

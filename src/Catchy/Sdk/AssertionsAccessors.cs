@@ -65,17 +65,30 @@ namespace Catchy.Sdk
         /// </example>
         public static ValueAssertions<T> Assertion<T>(this ValueAssertions<T> a, string name,
             Func<T, bool> passes, Func<T, string> failBody, params string?[] args)
+            => AddCustom(a, name, passes, failBody, guard: false, args);
+
+        /// <summary>
+        /// Like <see cref="Assertion{T}"/>, for a precondition of the checks after it in the chain (the value exists,
+        /// has the right shape). When it fails in soft mode, the rest of the chain is skipped instead of failing again
+        /// for the same reason; built-in examples are <c>IsNotNull</c> and <c>IsInstanceOf</c>.
+        /// </summary>
+        public static ValueAssertions<T> Guard<T>(this ValueAssertions<T> a, string name,
+            Func<T, bool> passes, Func<T, string> failBody, params string?[] args)
+            => AddCustom(a, name, passes, failBody, guard: true, args);
+
+        private static ValueAssertions<T> AddCustom<T>(ValueAssertions<T> a, string name,
+            Func<T, bool> passes, Func<T, string> failBody, bool guard, string?[] args)
         {
             a.Link(name, args);
             return a.Op(x =>
             {
                 if (x._asyncProvider is null)
-                    return CheckOperation.Sync(() => passes(x.GetValue()), () => failBody(x.GetValue()));
+                    return CheckOperation.Sync(() => passes(x.GetValue()), () => failBody(x.GetValue()), guard: guard);
 
                 T value = default!;
                 return CheckOperation.Async(
                     async () => { value = (await x.GetValueAsync().ConfigureAwait(false))!; return passes(value); },
-                    () => failBody(value));
+                    () => failBody(value), guard: guard);
             });
         }
 
