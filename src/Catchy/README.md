@@ -13,13 +13,12 @@ dotnet add package Catchy.XUnit   # or .NUnit / .MSTest / .TUnit / .ReqnrollPlug
 
 ## Entry points
 
-- Hard only: `using static Catchy.Stateless;` gives `Assert`.
-- Hard and soft: an `Assert` property per test (`Asserter.NewStateful()`, flushed in teardown), or `Verify` for soft
-  only (`Asserter.NewSoft()`).
-- Or the runner packages' ambient asserter: `using static Catchy.Ambient;` (`Assert`, `Assert.Soft`) and
-  `using static Catchy.AmbientSoft;` (`Verify`).
-- `using static Catchy.StatelessAlias;` / `Catchy.AmbientAlias;` give `Check` when `Assert` clashes with the test
-  runner's own.
+```csharp
+using static Catchy.Stateless;       // Assert  (hard, global singleton)
+using static Catchy.Ambient;         // Assert  (hard) + Assert.Soft (soft, per-test)
+using static Catchy.AmbientSoft;     // Verify  (soft only)
+using static Catchy.StatelessAlias;  // Check   (when Assert conflicts with a framework)
+```
 
 ## Hard assertions
 
@@ -33,25 +32,30 @@ await Assert.That(tags).Contains("urgent").And().HasCount(3);
 
 Every chain must be awaited; the analyzer in the package warns (CATCHY001) when one isn't.
 
-## Hard and soft — the asserter as a property
+## Soft assertions — all failures collected, reported together
 
 ```csharp
-public abstract class AssertingTest : IAsyncLifetime   // xUnit; other runners: their setup/teardown hooks
-{
-    protected StatefulAsserter Assert { get; } = Asserter.NewStateful();
+using static Catchy.AmbientSoft;
 
-    public ValueTask InitializeAsync() => ValueTask.CompletedTask;
-    public async ValueTask DisposeAsync() => await Assert.Soft.SoftState.FlushIfNeeded();
-}
+await Verify.That(order.Id).IsGreaterThan(0);
+await Verify.That(order.Total).IsGreaterThan(0m);
+await Verify.That(order.Status).IsNotEmpty();
+```
 
-// in a test class deriving from it
+## Mixed hard and soft
+
+```csharp
+using static Catchy.Ambient;
+
 await Assert.That(order.Id).IsGreaterThan(0);            // hard — throws immediately
 await Assert.Soft.That(order.Total).IsGreaterThan(0m);   // soft — accumulates
 await Assert.Soft.That(order.Status).IsNotEmpty();        // soft — reported together after the test
 ```
 
-With a runner package, `using static Catchy.Ambient;` gives the same `Assert` / `Assert.Soft` without the base class,
-and `using static Catchy.AmbientSoft;` a soft-only `Verify`.
+A runner package (`Catchy.XUnit`, `.NUnit`, `.MSTest`, `.TUnit`, `.ReqnrollPlugin`) keeps this asserter per test and
+flushes it. For full control without one, the
+[usage guide](https://github.com/olesme/catchy/blob/main/docs/USAGE_GUIDE.md#2-entry-points) shows the asserter as a
+property on a base test class.
 
 ## Quantifiers
 
