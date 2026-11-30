@@ -7,16 +7,9 @@ This catalog lists candidate integration packages and intended initial scope.
 - `Catchy.Playwright`
 - `Catchy.Playwright.Visual`
 - `Catchy.Cecil`
+- `Catchy.Selenium`
 
 ## Candidate integrations
-
-### `Catchy.Selenium`
-
-Initial scope:
-
-- visibility/state assertions on `IWebElement`,
-- attribute/text assertions,
-- optional wait-aware helpers aligned with Catchy pipeline semantics.
 
 ### `Catchy.PuppeteerSharp`
 

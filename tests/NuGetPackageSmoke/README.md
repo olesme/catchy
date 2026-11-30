@@ -21,13 +21,13 @@ dotnet build tests/NuGetPackageSmoke/NuGetPackageSmoke.csproj -m:1 -p:CatchyPack
 
 ## Run locally
 
-All five referenced packages must be in the local feed — restore fails with `NU1101` if any is
+Every package the project references must be in the local feed — restore fails with `NU1101` if any is
 missing. A previously populated `~/.nuget/packages` can mask an incomplete feed, so verify on a clean
 machine or add `-p:RestorePackagesPath=<temp dir>`.
 
 ```powershell
 $feed = "artifacts/smoke-pack"
-foreach ($p in "Catchy.SourceGenerator","Catchy","Catchy.Cecil","Catchy.Playwright","Catchy.Playwright.Visual") {
+foreach ($p in "Catchy.SourceGenerator","Catchy","Catchy.Cecil","Catchy.Playwright","Catchy.Playwright.Visual","Catchy.Selenium") {
     dotnet pack "src/$p/$p.csproj" -c Debug -o $feed -m:1
 }
 dotnet build tests/NuGetPackageSmoke/NuGetPackageSmoke.csproj -m:1 -p:RestoreAdditionalProjectSources="$(Resolve-Path $feed)"

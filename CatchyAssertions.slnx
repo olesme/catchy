@@ -34,6 +34,7 @@
     <Project Path="src/Catchy.Playwright.Visual/Catchy.Playwright.Visual.csproj" />
     <Project Path="src/Catchy.Playwright/Catchy.Playwright.csproj" />
     <Project Path="src/Catchy.Reqnroll/Catchy.ReqnrollPlugin.csproj" />
+    <Project Path="src/Catchy.Selenium/Catchy.Selenium.csproj" />
     <Project Path="src/Catchy.SourceGenerator/Catchy.SourceGenerator.csproj" />
     <Project Path="src/Catchy.TUnit/Catchy.TUnit.csproj" />
     <Project Path="src/Catchy.XUnit/Catchy.XUnit.csproj" />
@@ -44,6 +45,7 @@
     <Project Path="tests/CatchyCecilTests/CatchyCecilTests.csproj" />
     <Project Path="tests/CatchyCoreTests/CatchyCoreTests.csproj" />
     <Project Path="tests/CatchyPlaywrightTests/CatchyPlaywrightTests.csproj" />
+    <Project Path="tests/CatchySeleniumTests/CatchySeleniumTests.csproj" />
     <Project Path="tests/CatchySourceGenTests/CatchySourceGenTests.csproj" />
     <Project Path="tests/CatchyTestHelpers/CatchyTestHelpers.csproj" Id="4780ec0d-3e09-4c57-92c4-138eefe8e69b" />
     <Project Path="tests/NuGetPackageSmoke/NuGetPackageSmoke.csproj" />

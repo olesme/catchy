@@ -27,7 +27,10 @@ Recommended project structure:
 Project references in repo development:
 
 - `ProjectReference` to `src/Catchy/Catchy.csproj`
-- no direct analyzer project reference wiring in integration projects
+- a `ProjectReference` to `src/Catchy.SourceGenerator` as a private analyzer (`OutputItemType="Analyzer"`,
+  `ReferenceOutputAssembly="false"`, `PrivateAssets="all"`) only when the package uses generation, for example the quantified
+  entries generated from an entry that starts a nullable chain (`That(IFrame?)` in `Catchy.Playwright`); the package
+  does not depend on `Catchy.SourceGenerator`
 
 NuGet consumer behavior should follow the explicit model:
 `Catchy` for precompiled integration/core APIs,
@@ -111,7 +114,6 @@ A package is done when:
 
 Current high-value candidates:
 
-- `Catchy.Selenium`
 - `Catchy.PuppeteerSharp`
 - `Catchy.RestSharp`
 
