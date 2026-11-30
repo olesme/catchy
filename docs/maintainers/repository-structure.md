@@ -45,6 +45,6 @@ If code behavior changes, update canonical docs in the same change:
 
 - `docs/readme.md`
 - `docs/USAGE_GUIDE.md`
-- `docs/ARCHITECTURE.md`
-- `docs/SourceGenerator_Architecture.md`
+- `docs/maintainers/ARCHITECTURE.md`
+- `docs/maintainers/SourceGenerator_Architecture.md`
 - this file when structure changes

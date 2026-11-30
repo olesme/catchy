@@ -16,8 +16,8 @@ Required per package change:
 - negative-path tests with expected failure behavior,
 - chain rendering and modifier interaction tests when applicable.
 
-![Cat Chy checklist with green pass marks](../assets/docs/testing/cat-chy-checklist-pass-1.png)
-![Cat Chy checklist with red fail marks](../assets/docs/testing/cat-chy-checklist-fail-1.png)
+![Cat Chy checklist with green pass marks](../../assets/docs/testing/cat-chy-checklist-pass-1.png)
+![Cat Chy checklist with red fail marks](../../assets/docs/testing/cat-chy-checklist-fail-1.png)
 
 Use pass/fail checklist expectations explicitly in tests; do not blur success and failure-path assertions.
 
@@ -45,11 +45,11 @@ Canonical docs:
 
 - `docs/readme.md`
 - `docs/USAGE_GUIDE.md`
-- `docs/ARCHITECTURE.md`
-- `docs/SourceGenerator_Architecture.md`
+- `docs/maintainers/ARCHITECTURE.md`
+- `docs/maintainers/SourceGenerator_Architecture.md`
 - `docs/extensibility-guide.md`
-- `docs/integration-extension-tutorial.md`
-- `docs/integration-catalog.md`
+- `docs/maintainers/integration-extension-tutorial.md`
+- `docs/maintainers/integration-catalog.md`
 - `CONTRIBUTING.md`
 
 ## 6. CI gate recommendation (minimum)

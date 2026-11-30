@@ -762,7 +762,7 @@ await Assert.That<Order>(actualOrder).IsEquivalentTo(expectedOrder).With(rule);
 ## Related docs
 
 - [readme.md](readme.md)
-- [ARCHITECTURE.md](ARCHITECTURE.md)
-- [SourceGenerator_Architecture.md](SourceGenerator_Architecture.md)
+- [ARCHITECTURE.md](maintainers/ARCHITECTURE.md)
+- [SourceGenerator_Architecture.md](maintainers/SourceGenerator_Architecture.md)
 - [agentic-observability.md](agentic-observability.md)
-- [repository-structure.md](repository-structure.md)
+- [repository-structure.md](maintainers/repository-structure.md)

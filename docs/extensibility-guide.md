@@ -23,7 +23,7 @@ Where to start:
 Either way the custom assertion works like a built-in one: hard or soft, with `Because`, `When`, the asserter's hooks
 and quantified entries (`ThatEachOf`).
 
-For package-level implementation flow and delivery requirements, see [integration-extension-tutorial.md](integration-extension-tutorial.md).
+For package-level implementation flow and delivery requirements, see [integration-extension-tutorial.md](maintainers/integration-extension-tutorial.md).
 
 ## Source generator package usage (opt-in)
 

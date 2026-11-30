@@ -27,4 +27,4 @@ await Assert.That(assembly.MainModule.GetType("MyNamespace.MyType"))
 ```
 
 > **Pre-1.0 — API will change.**
-> [Full docs](https://github.com/olesme/catchy) · [Integration tutorial](https://github.com/olesme/catchy/blob/main/docs/integration-extension-tutorial.md)
+> [Full docs](https://github.com/olesme/catchy) · [Integration tutorial](https://github.com/olesme/catchy/blob/main/docs/maintainers/integration-extension-tutorial.md)

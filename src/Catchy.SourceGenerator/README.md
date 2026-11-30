@@ -56,4 +56,4 @@ public static ValueAssertions<int> IsPositive(this ValueAssertions<int> a, ...)
 Generates `IsPositive` overloads for every listed type using textual substitution.
 
 > **Pre-1.0 — API will change.**
-> [Source generator architecture](https://github.com/olesme/catchy/blob/main/docs/SourceGenerator_Architecture.md) · [Extensibility guide](https://github.com/olesme/catchy/blob/main/docs/extensibility-guide.md)
+> [Source generator architecture](https://github.com/olesme/catchy/blob/main/docs/maintainers/SourceGenerator_Architecture.md) · [Extensibility guide](https://github.com/olesme/catchy/blob/main/docs/extensibility-guide.md)

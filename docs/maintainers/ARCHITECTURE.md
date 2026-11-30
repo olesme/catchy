@@ -1,4 +1,4 @@
-# Catchy.Assertions — Architecture & Extension Guide
+# Catchy.Assertions — Architecture
 
 > Status: living document describing the current architecture.  
 > Language: English (technical reference); code examples use C#.
@@ -14,7 +14,7 @@
 5. [Bundles — selective API surface via metadata](#5-bundles--selective-api-surface-via-metadata)
 6. [Choosing the right approach: decision guide](#6-choosing-the-right-approach-decision-guide)
 7. [Source generator rules & constraints](#7-source-generator-rules--constraints)
-8. [Extension authoring (user extensions)](#8-extension-authoring-user-extensions)
+8. [Extension authoring](#8-extension-authoring)
 9. [Extension compatibility notes](#9-extension-compatibility-notes)
 
 ---
@@ -295,38 +295,11 @@ Summary matrix:
 
 ---
 
-## 8. Extension authoring (user extensions)
+## 8. Extension authoring
 
-This section describes the extension authoring model for custom assertion types and templates.
-
-To add assertions for a custom type `MyType`:
-
-```csharp
-using Catchy;
-using Catchy.Sdk;
-
-namespace MyProject.Assertions
-{
-    public static class MyTypeAssertionsExtensions
-    {
-        public static ValueAssertions<MyType> IsValid(this ValueAssertions<MyType> a)
-        {
-            a.Link("IsValid");
-            a.Op(x => CheckOperation.Sync(
-                () => x.GetValue().IsValid,
-                () => $"Expected MyType to be valid, but it was not",
-                x.IsSkipped()));
-            return a;
-        }
-    }
-}
-```
-
-To generate typed overloads across a type family, apply `[GenerateTypedOverloads]` exactly as the built-in templates do — the same generator processes user assemblies.
-
-Reusable SDK helpers (`CheckOperation`, `ExprFormat`, `AssertionInfo`, `AssertionPipeline` slots)
-are **public in the `Catchy.Sdk` namespace**
-and are part of the stable extension authoring API.
+How to write custom assertions (`a.Assertion(...)`, `a.Guard(...)`, `[AssertFor]`, `[Assertable]`, `Link`/`Op`) is in
+the [extensibility guide](../extensibility-guide.md). The same SDK (`Catchy.Sdk`) is what the built-in assertions and
+the integration packages use.
 
 ---
 

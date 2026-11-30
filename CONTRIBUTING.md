@@ -6,14 +6,14 @@ Thank you for contributing to Catchy.Assertions.
 
 - Documentation entry: [docs/readme.md](docs/readme.md)
 - Usage guide: [docs/USAGE_GUIDE.md](docs/USAGE_GUIDE.md)
-- Architecture: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
-- Source generation architecture: [docs/SourceGenerator_Architecture.md](docs/SourceGenerator_Architecture.md)
+- Architecture: [docs/maintainers/ARCHITECTURE.md](docs/maintainers/ARCHITECTURE.md)
+- Source generation architecture: [docs/maintainers/SourceGenerator_Architecture.md](docs/maintainers/SourceGenerator_Architecture.md)
 - Extensibility guide: [docs/extensibility-guide.md](docs/extensibility-guide.md)
-- Integration package tutorial: [docs/integration-extension-tutorial.md](docs/integration-extension-tutorial.md)
-- Quality gates: [docs/quality-gates.md](docs/quality-gates.md)
+- Integration package tutorial: [docs/maintainers/integration-extension-tutorial.md](docs/maintainers/integration-extension-tutorial.md)
+- Quality gates: [docs/maintainers/quality-gates.md](docs/maintainers/quality-gates.md)
 - Versioning policy: [docs/versioning-policy.md](docs/versioning-policy.md)
-- AI instructions policy: [docs/ai-instructions-policy.md](docs/ai-instructions-policy.md)
-- SonarLint adoption: [docs/sonarlint-adoption.md](docs/sonarlint-adoption.md)
+- AI instructions policy: [docs/maintainers/ai-instructions-policy.md](docs/maintainers/ai-instructions-policy.md)
+- SonarLint adoption: [docs/maintainers/sonarlint-adoption.md](docs/maintainers/sonarlint-adoption.md)
 
 ## Contribution workflow
 
@@ -47,11 +47,11 @@ When implementation behavior changes, update canonical docs in the same PR:
 
 - `docs/readme.md`
 - `docs/USAGE_GUIDE.md`
-- `docs/ARCHITECTURE.md`
-- `docs/SourceGenerator_Architecture.md`
+- `docs/maintainers/ARCHITECTURE.md`
+- `docs/maintainers/SourceGenerator_Architecture.md`
 - `docs/extensibility-guide.md`
-- `docs/integration-extension-tutorial.md`
-- `docs/quality-gates.md`
+- `docs/maintainers/integration-extension-tutorial.md`
+- `docs/maintainers/quality-gates.md`
 
 ## Cat Chy QA mindset
 

@@ -9,7 +9,7 @@ body:
     attributes:
       value: |
         Use this template to propose a new integration package.
-        Keep scope small and align with docs/integration-extension-tutorial.md and docs/quality-gates.md.
+        Keep scope small and align with docs/maintainers/integration-extension-tutorial.md and docs/maintainers/quality-gates.md.
 
   - type: input
     id: package_name
@@ -68,7 +68,7 @@ body:
     id: quality_gates
     attributes:
       label: Quality gates checklist
-      description: Link/confirm quality gates from docs/quality-gates.md.
+      description: Link/confirm quality gates from docs/maintainers/quality-gates.md.
       placeholder: |
         - [ ] Build + tests
         - [ ] Pack validation
@@ -94,6 +94,6 @@ body:
     attributes:
       label: Definition of Done
       description: Explicit completion criteria for this integration package.
-      placeholder: Match docs/integration-extension-tutorial.md DoD and package release gates.
+      placeholder: Match docs/maintainers/integration-extension-tutorial.md DoD and package release gates.
     validations:
       required: true

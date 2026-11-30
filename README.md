@@ -74,11 +74,9 @@ so direction is agreed first. Issues and PRs are very welcome.
 ## Documentation
 
 - [Usage guide](docs/USAGE_GUIDE.md)
-- [Architecture](docs/ARCHITECTURE.md)
-- [Source generation](docs/SourceGenerator_Architecture.md)
 - [Extensibility guide](docs/extensibility-guide.md)
-- [Integration tutorial](docs/integration-extension-tutorial.md)
-- [Contributing](CONTRIBUTING.md)
+- [Samples](samples/README.md)
+- [Contributing](CONTRIBUTING.md), with the architecture and maintainer docs in [docs/maintainers](docs/maintainers)
 
 ## Repository layout
 
