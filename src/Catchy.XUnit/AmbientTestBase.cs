@@ -4,18 +4,14 @@ using Xunit;
 namespace Catchy.XUnit
 {
     /// <summary>
-    /// Base class providing per-test soft assertion lifecycle.
+    /// Base class for xUnit v3 test classes: each test gets its own ambient asserter, and its soft failures are flushed
+    /// after the test, failing it. The asserter lives in the test's async flow (Catchy's default ambient scope).
     /// </summary>
     public abstract class AmbientTestBase : IAsyncLifetime
     {
-        static AmbientTestBase()
-        {
-            XUnitAmbientProvider.Register();
-        }
-
         public virtual ValueTask InitializeAsync()
         {
-            _ = Ambient.Assert.Soft; // ensure created for this test
+            _ = Ambient.Assert.Soft; // created here, in the flow the test method runs in
             return ValueTask.CompletedTask;
         }
 

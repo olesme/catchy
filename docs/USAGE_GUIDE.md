@@ -589,8 +589,7 @@ scenario container, flushed as the scenario's last step.
 
 The runner packages keep the asserter for you behind `using static Catchy.Ambient` / `Catchy.AmbientSoft`:
 
-- `Catchy.XUnit` (provider + `AmbientTestBase` / `AmbientFixture`)
-- `Catchy.XUnit2` for xUnit v2 (`AmbientTestBase`; the asserter lives in the test's async flow)
+- `Catchy.XUnit` and, for xUnit v2, `Catchy.XUnit2` (`AmbientTestBase`; the asserter lives in the test's async flow)
 - `Catchy.NUnit` (provider + `AmbientTestBase`, or `[assembly: AmbientAssertions]` without a base class)
 - `Catchy.MSTest` (provider + `AmbientTestBase`)
 - `Catchy.TUnit` (provider + global hooks `AmbientHooks`)
