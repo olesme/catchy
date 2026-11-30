@@ -6,7 +6,7 @@ namespace Catchy
     public sealed class SoftState
     {
         private readonly List<AssertionException> _errors = [];
-        public readonly object Lock = new();
+        private readonly object _lock = new();
 
         /// <summary>
         /// If true (default), FlushSilentlyIfNeeded returns null after first successful flush.
@@ -21,9 +21,9 @@ namespace Catchy
 
         private int? _checkpoint;
 
-        public bool HasFailures { get { lock (Lock) return _errors.Count > 0; } }
-        public int ErrorCount { get { lock (Lock) return _errors.Count; } }
-        public IReadOnlyList<AssertionException> Errors { get { lock (Lock) return [.. _errors]; } }
+        public bool HasFailures { get { lock (_lock) return _errors.Count > 0; } }
+        public int ErrorCount { get { lock (_lock) return _errors.Count; } }
+        public IReadOnlyList<AssertionException> Errors { get { lock (_lock) return [.. _errors]; } }
 
         public AggregateAssertionException? AggregateException => GetAggregateAssertionException();
         /// <summary>
@@ -40,19 +40,19 @@ namespace Catchy
         internal void Capture(Exception ex)
         {
             var ae = ex as AssertionException ?? new AssertionException(ex.Message, ex);
-            lock (Lock) _errors.Add(ae);
+            lock (_lock) _errors.Add(ae);
         }
 
-        public void Clear() { lock (Lock) { _errors.Clear(); AlreadyFlushed = false; } }
+        public void Clear() { lock (_lock) { _errors.Clear(); AlreadyFlushed = false; } }
 
         public int Checkpoint()
         {
-            lock (Lock) { _checkpoint = _errors.Count; return _errors.Count; }
+            lock (_lock) { _checkpoint = _errors.Count; return _errors.Count; }
         }
 
         public void Revert(int to)
         {
-            lock (Lock) { if (to < _errors.Count) _errors.RemoveRange(to, _errors.Count - to); }
+            lock (_lock) { if (to < _errors.Count) _errors.RemoveRange(to, _errors.Count - to); }
         }
 
         public void Revert()
@@ -60,27 +60,12 @@ namespace Catchy
             if (_checkpoint.HasValue) Revert(_checkpoint.Value);
         }
 
+        // One layout for every soft aggregate: the flush, AggregateException and HasNoErrors() all use BuildAggregateMessage.
         private AggregateAssertionException? GetAggregateAssertionException(string? message = null)
         {
-            lock (Lock)
-            {
-                if (_errors.Count == 0) return null;
-
-                var builder = new StringBuilder(message);
-                builder.AppendLine($"{_errors.Count} soft assertion{(_errors.Count == 1 ? "" : "s")} failed:");
-                for (int i = 0; i < _errors.Count; i++)
-                {
-                    var error = _errors[i];
-                    builder.AppendLine();
-                    builder.AppendLine($"  [{i + 1}] {error.Body ?? error.Message}");
-                    if (!string.IsNullOrEmpty(error.Chain))
-                        builder.AppendLine($"      {error.Chain}");
-                    if (error.AssertionSource is { } src)
-                        builder.AppendLine($"      {Path.GetFileName(src.File)}:{src.Line} ({src.Member})");
-                }
-
-                return new AggregateAssertionException([.. _errors], builder.ToString().TrimEnd());
-            }
+            var errors = Errors;
+            var text = Sdk.SoftStateExtensions.BuildAggregateMessage(errors, null, message);
+            return text is null ? null : new AggregateAssertionException(errors, text);
         }
 
         public async Task FlushIfNeeded(bool ifNotAlready = true)

@@ -61,7 +61,7 @@ namespace Catchy
             [CallerArgumentExpression(nameof(predicate))] string? expr = null)
             where TException : Exception
         {
-            a.Link("DoesThrow", typeof(TException), expr);
+            a.Link("Throws", typeof(TException), expr);
             a.Op(a => FuncChecks.DoesThrow<TException>(a.GetFunc(), predicate, a.IsSkipped()));
             return a;
         }
@@ -70,7 +70,7 @@ namespace Catchy
         [DebuggerHidden, StackTraceHidden, AssertionMethod]
         public static ValueAssertions<Func<Task>> ThrowsAny(this ValueAssertions<Func<Task>> a)
         {
-            a.Link("DoesThrowAny");
+            a.Link("ThrowsAny");
             a.Op(a => FuncChecks.DoesThrowAny(a.GetFunc(), a.IsSkipped()));
             return a;
         }

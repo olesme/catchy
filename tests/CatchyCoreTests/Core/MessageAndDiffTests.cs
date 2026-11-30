@@ -1,4 +1,4 @@
-using Catchy;
+using Catchy;
 using CatchyCoreTests.Core;
 using CatchyTestHelpers;
 using static Catchy.StatelessAlias;
@@ -193,6 +193,17 @@ namespace CatchyCoreTests.Core
                 await Check.That(3).IsNot(3));
 
             Assert.Contains("Expected value not to be 3, but it was", message);
+        }
+
+        // The chain in a failure shows the methods as they were called.
+        [Fact]
+        public async Task Throws_appears_in_the_chain_under_its_own_name()
+        {
+            var message = await TestHelpers.ShouldFailWithMessageAsync(async () =>
+                await Check.That(async () => await Task.Yield()).Throws<InvalidOperationException>());
+
+            Assert.Contains(".Throws<InvalidOperationException>()", message);
+            Assert.DoesNotContain("DoesThrow", message);
         }
     }
 }

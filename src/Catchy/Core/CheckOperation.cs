@@ -6,7 +6,6 @@ namespace Catchy.Sdk
         public Func<Task<bool>>? PassesAsync { get; }
         public Func<string> FailBody { get; }
         public bool IsSkipped { get; }
-        public bool IsOr { get; }
 
         /// <summary>The value under test, reported to hooks as <see cref="AssertionInfo.Actual"/>.</summary>
         public object? ActualObject { get; }
@@ -32,11 +31,11 @@ namespace Catchy.Sdk
         public string FailBecause() => FailBody();
 
         private CheckOperation(Func<bool>? passes, Func<Task<bool>>? passesAsync, Func<string> failBody, bool isSkipped,
-            bool isOr, object? actualObject, object? expectedObject, Func<(string, object?, string?)[]>? hintsFactory,
+            object? actualObject, object? expectedObject, Func<(string, object?, string?)[]>? hintsFactory,
             Func<IReadOnlyList<AssertionException>?>? innerExceptionsFactory)
         {
             PassesSync = passes; PassesAsync = passesAsync; FailBody = failBody;
-            IsSkipped = isSkipped; IsOr = isOr; ActualObject = actualObject; ExpectedObject = expectedObject;
+            IsSkipped = isSkipped; ActualObject = actualObject; ExpectedObject = expectedObject;
             HintsFactory = hintsFactory; InnerExceptionsFactory = innerExceptionsFactory;
         }
 
@@ -45,17 +44,17 @@ namespace Catchy.Sdk
             Func<(string, object?, string?)[]>? hintsFactory = null,
             Func<IReadOnlyList<AssertionException>?>? innerExceptionsFactory = null,
             object? expected = null, bool guard = false)
-            => new(passes, null, failBody, isSkipped, false, actualObject, expected, hintsFactory, innerExceptionsFactory) { IsGuard = guard };
+            => new(passes, null, failBody, isSkipped, actualObject, expected, hintsFactory, innerExceptionsFactory) { IsGuard = guard };
 
         public static CheckOperation Async(Func<Task<bool>> passesAsync, Func<string> failBody,
             bool isSkipped = false, object? actualObject = null,
             Func<(string, object?, string?)[]>? hintsFactory = null,
             Func<IReadOnlyList<AssertionException>?>? innerExceptionsFactory = null,
             object? expected = null, bool guard = false)
-            => new(null, passesAsync, failBody, isSkipped, false, actualObject, expected, hintsFactory, innerExceptionsFactory) { IsGuard = guard };
+            => new(null, passesAsync, failBody, isSkipped, actualObject, expected, hintsFactory, innerExceptionsFactory) { IsGuard = guard };
 
         internal CheckOperation WithActual(object? actual)
-            => new(PassesSync, PassesAsync, FailBody, IsSkipped, IsOr, actual, ExpectedObject, HintsFactory, InnerExceptionsFactory) { IsGuard = IsGuard };
+            => new(PassesSync, PassesAsync, FailBody, IsSkipped, actual, ExpectedObject, HintsFactory, InnerExceptionsFactory) { IsGuard = IsGuard };
 
         /// <summary>
         /// Set for an operation whose real check is created only when it runs (a check on a projected value, which
@@ -65,6 +64,6 @@ namespace Catchy.Sdk
         internal Func<CheckOperation>? CreateAtRun { get; private init; }
 
         internal static CheckOperation Deferred(Func<CheckOperation> create)
-            => new(null, null, () => string.Empty, false, false, null, null, null, null) { CreateAtRun = create };
+            => new(null, null, () => string.Empty, false, null, null, null, null) { CreateAtRun = create };
     }
 }

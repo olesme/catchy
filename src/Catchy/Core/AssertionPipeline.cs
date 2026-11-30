@@ -198,31 +198,15 @@ namespace Catchy.Sdk
                 int i = 0;
                 while (i < Ops.Count)
                 {
-                    var op = Ops[i];
-                    if (i + 1 < Ops.Count && Ops[i + 1].IsOr)
+                    _stopSoftChain = false;
+                    await ExecuteAsync(Ops[i], links).ConfigureAwait(false);
+                    i++;
+                    // In soft mode a failed precondition (a guard, or a value that could not be computed) ends the
+                    // chain: the checks after it would only fail again for the same reason.
+                    if (_stopSoftChain)
                     {
-                        var group = new List<CheckOperation> { op };
-                        int j = i + 1;
-                        while (j < Ops.Count && Ops[j].IsOr)
-                        {
-                            group.Add(Ops[j]);
-                            j++;
-                        }
-                        await ExecuteOrGroupAsync(group, links).ConfigureAwait(false);
-                        i = j;
-                    }
-                    else
-                    {
-                        _stopSoftChain = false;
-                        await ExecuteAsync(op, links).ConfigureAwait(false);
-                        i++;
-                        // In soft mode a failed precondition (a guard, or a value that could not be computed) ends the
-                        // chain: the checks after it would only fail again for the same reason.
-                        if (_stopSoftChain)
-                        {
-                            for (; i < Ops.Count; i++)
-                                await NotifyAsync(BuildInfo(Ops[i], links, AssertionStatus.Skipped, null, default)).ConfigureAwait(false);
-                        }
+                        for (; i < Ops.Count; i++)
+                            await NotifyAsync(BuildInfo(Ops[i], links, AssertionStatus.Skipped, null, default)).ConfigureAwait(false);
                     }
                 }
             }
@@ -254,25 +238,9 @@ namespace Catchy.Sdk
             catch (Exception ex)
             {
                 // Final guardrail: never leak raw exceptions out of assertion await path.
-                var (chain, trunc) = ChainRenderer.Render(Links, Settings.MaxChainLinkLength);
-                var sb = new StringBuilder();
+                var (chain, message) = FormatFailure(Links, $"{ex.GetType().Name}: {ex.Message}", null, default);
 
-                if (!string.IsNullOrEmpty(chain))
-                {
-                    sb.AppendLine("Assertion failed:");
-                    sb.Append("  ");
-                    sb.AppendLine(chain);
-                    sb.AppendLine();
-                }
-
-                if (!string.IsNullOrEmpty(BecauseMessage)) sb.AppendLine($"Because  : {BecauseMessage}");
-                sb.Append($"{ex.GetType().Name}: {ex.Message}");
-                AppendTruncations(sb, trunc);
-                sb.AppendLine();
-                sb.AppendLine();
-                sb.AppendLine($"Source   : {Path.GetFileName(Source.File)}:{Source.Line} ({Source.Member})");
-
-                var wrapped = new AssertionException(sb.ToString().TrimEnd(), ex)
+                var wrapped = new AssertionException(message, ex)
                 {
                     Chain = chain,
                     Body = ex.Message,
@@ -305,80 +273,6 @@ namespace Catchy.Sdk
                 return NotifyAsync(info);
             }
             return IsSoft ? ExecuteSoftAsync(op, links) : CheckAsync(op, links);
-        }
-
-        private async Task ExecuteOrGroupAsync(List<CheckOperation> group, IReadOnlyList<string> links)
-        {
-            if (_isNoOp) return;
-            if (IsSkipped)
-            {
-                foreach (var op in group)
-                {
-                    var info = BuildInfo(op, links, AssertionStatus.Skipped, null, default);
-                    await NotifyAsync(info).ConfigureAwait(false);
-                }
-                return;
-            }
-            if (IsSoft)
-                await ExecuteSoftOrGroupAsync(group, links).ConfigureAwait(false);
-            else
-                await CheckOrGroupAsync(group, links).ConfigureAwait(false);
-        }
-
-        private async Task CheckOrGroupAsync(List<CheckOperation> group, IReadOnlyList<string> links)
-        {
-            var sw = Stopwatch.StartNew();
-            var failures = new List<string>();
-
-            foreach (var op in group)
-            {
-                bool passes;
-                try
-                {
-                    try
-                    {
-                        passes = op.IsAsync
-                            ? await op.PassesAsync!().ConfigureAwait(false)
-                            : op.PassesSync!();
-                    }
-                    catch (AssertionException)
-                    {
-                        sw.Stop();
-                        throw;
-                    }
-                    catch (Exception originalEx)
-                    {
-                        sw.Stop();
-                        await ThrowWrappedAsync(originalEx, op, links, ShouldShowDuration(op) ? sw.Elapsed : default).ConfigureAwait(false);
-                        return;
-                    }
-
-                    if (passes)
-                    {
-                        sw.Stop();
-                        var passInfo = BuildInfo(op, links, AssertionStatus.Passed, null,
-                            ShouldShowDuration(op) ? sw.Elapsed : default);
-                        await NotifyAsync(passInfo).ConfigureAwait(false);
-                        return;
-                    }
-                    failures.Add(op.FailBecause());
-                }
-                catch (AssertionException)
-                {
-                    throw;
-                }
-            }
-
-            sw.Stop();
-            await ThrowOrGroupAsync(failures, links, ShouldShowDuration(group[0]) ? sw.Elapsed : default)
-                .ConfigureAwait(false);
-        }
-
-        private async Task ExecuteSoftOrGroupAsync(List<CheckOperation> group, IReadOnlyList<string> links)
-        {
-            try { await CheckOrGroupAsync(group, links).ConfigureAwait(false); }
-            catch (AssertionException ex) when (ShouldCatch(ex)) { SoftState!.Capture(ex); await NotifySoftFailAsync(group[0], links, ex).ConfigureAwait(false); }
-            catch (Exception ex) when (ShouldCatch(ex)) { SoftState!.Capture(ex); await NotifySoftFailAsync(group[0], links, ex).ConfigureAwait(false); }
         }
 
         [DebuggerHidden, StackTraceHidden]
@@ -447,8 +341,8 @@ namespace Catchy.Sdk
             return false;
         }
 
-        [DebuggerHidden, StackTraceHidden]
-        public async Task ThrowAsync(CheckOperation op, IReadOnlyList<string> links, TimeSpan duration)
+        // The one place that lays out a failure message: chain, Because, body, hints, truncated links, duration, source.
+        private (string chain, string message) FormatFailure(IReadOnlyList<string> links, string body, string? hints, TimeSpan duration)
         {
             var (chain, trunc) = ChainRenderer.Render(links, Settings.MaxChainLinkLength);
             var sb = new StringBuilder();
@@ -462,9 +356,7 @@ namespace Catchy.Sdk
             }
 
             if (!string.IsNullOrEmpty(BecauseMessage)) sb.AppendLine($"Because  : {BecauseMessage}");
-            sb.Append(op.FailBecause());
-
-            var hints = BuildHints(op.HintsFactory?.Invoke());
+            sb.Append(body);
             if (hints is not null) { sb.AppendLine(); sb.Append(hints); }
 
             AppendTruncations(sb, trunc);
@@ -473,7 +365,13 @@ namespace Catchy.Sdk
             sb.AppendLine();
             sb.AppendLine($"Source   : {Path.GetFileName(Source.File)}:{Source.Line} ({Source.Member})");
 
-            var message = sb.ToString().TrimEnd();
+            return (chain, sb.ToString().TrimEnd());
+        }
+
+        [DebuggerHidden, StackTraceHidden]
+        public async Task ThrowAsync(CheckOperation op, IReadOnlyList<string> links, TimeSpan duration)
+        {
+            var (chain, message) = FormatFailure(links, op.FailBecause(), BuildHints(op.HintsFactory?.Invoke()), duration);
             var innerExceptions = op.InnerExceptionsFactory?.Invoke();
 
             AssertionException ex = innerExceptions is { Count: > 0 }
@@ -497,31 +395,8 @@ namespace Catchy.Sdk
         [DebuggerHidden, StackTraceHidden]
         private async Task ThrowWrappedAsync(Exception originalEx, CheckOperation op, IReadOnlyList<string> links, TimeSpan duration)
         {
-            var (chain, trunc) = ChainRenderer.Render(links, Settings.MaxChainLinkLength);
-            var sb = new StringBuilder();
+            var (chain, message) = FormatFailure(links, $"{originalEx.GetType().Name}: {originalEx.Message}", null, duration);
 
-            if (!string.IsNullOrEmpty(chain))
-            {
-                sb.AppendLine("Assertion failed:");
-                sb.Append("  ");
-                sb.AppendLine(chain);
-                sb.AppendLine();
-            }
-
-            if (!string.IsNullOrEmpty(BecauseMessage)) sb.AppendLine($"Because  : {BecauseMessage}");
-
-            // Include original exception details
-            sb.Append($"{originalEx.GetType().Name}: {originalEx.Message}");
-
-            AppendTruncations(sb, trunc);
-            AppendDuration(sb, duration);
-            sb.AppendLine();
-            sb.AppendLine();
-            sb.AppendLine($"Source   : {Path.GetFileName(Source.File)}:{Source.Line} ({Source.Member})");
-
-            var message = sb.ToString().TrimEnd();
-
-            // Wrap the original exception in AssertionException
             var ex = new AssertionException(message, originalEx)
             {
                 Chain = chain,
@@ -530,38 +405,6 @@ namespace Catchy.Sdk
             };
 
             await NotifyAsync(BuildInfo(op, links, AssertionStatus.Failed, ex, duration)).ConfigureAwait(false);
-            throw ex;
-        }
-
-        [DebuggerHidden, StackTraceHidden]
-        private async Task ThrowOrGroupAsync(List<string> failures, IReadOnlyList<string> links, TimeSpan duration)
-        {
-            var (chain, trunc) = ChainRenderer.Render(links, Settings.MaxChainLinkLength);
-            var sb = new StringBuilder();
-
-            if (!string.IsNullOrEmpty(chain))
-            {
-                sb.AppendLine("Assertion failed:");
-                sb.Append("  ");
-                sb.AppendLine(chain);
-                sb.AppendLine();
-            }
-
-            if (!string.IsNullOrEmpty(BecauseMessage)) sb.AppendLine($"Because  : {BecauseMessage}");
-
-            for (int i = 0; i < failures.Count; i++)
-            {
-                if (i > 0) sb.AppendLine("  Or:");
-                sb.Append(failures[i]);
-                if (i < failures.Count - 1) sb.AppendLine();
-            }
-
-            AppendTruncations(sb, trunc);
-            AppendDuration(sb, duration);
-
-            var ex = new AssertionException(sb.ToString().TrimEnd());
-            var info = new AssertionInfo(links, Source, null, null, BecauseMessage, AssertionStatus.Failed, duration, ex);
-            await NotifyAsync(info).ConfigureAwait(false);
             throw ex;
         }
 

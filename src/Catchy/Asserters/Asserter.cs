@@ -16,7 +16,6 @@ namespace Catchy
         internal readonly AssertionSettings _settings;
         internal readonly bool _isNoOp;
         internal SoftState? _softState = null;
-        internal bool _isSoftMode = false;
 
         // Settings rule: an asserter takes a copy of its settings when it is created (of the given settings, or of
         // AssertionSettings.Global), so later changes to Global or to the object passed in don't reach it, and changes

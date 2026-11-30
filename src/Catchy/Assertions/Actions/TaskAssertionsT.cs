@@ -75,7 +75,7 @@ namespace Catchy
             [CallerArgumentExpression(nameof(predicate))] string? expr = null)
             where TException : Exception
         {
-            a.Link("DoesThrow", typeof(TException), expr);
+            a.Link("Throws", typeof(TException), expr);
             a.Op(a => TaskChecks.Throws<T, TException>(a.GetTask(), a.GetOpts(), predicate, a.IsSkipped()));
             return a;
         }

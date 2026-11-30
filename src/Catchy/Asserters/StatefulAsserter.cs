@@ -41,16 +41,10 @@ namespace Catchy
         /// <summary>
         /// Returns a soft asserter with its own independent SoftState and this asserter's settings (shared, so a
         /// change through <c>Settings()</c> applies to both).
-        /// Lazily created and cached on first access.
-        /// Subsequent calls return the same SoftAsserter instance.
+        /// Created on first access (one instance even when parallel work reaches it at the same time) and cached.
         /// </summary>
         public SoftAsserter Soft
-        {
-            get
-            {
-                _softAsserter ??= new SoftAsserter(_settings, new SoftState());
-                return _softAsserter;
-            }
-        }
+            => _softAsserter ?? Interlocked.CompareExchange(ref _softAsserter, new SoftAsserter(_settings, new SoftState()), null)
+               ?? _softAsserter!;
     }
 }
