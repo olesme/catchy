@@ -1,9 +1,12 @@
 <Project>
+  <!-- The version of the packages packed from src/ and of the ones tests/NuGetPackageSmoke restores, so a local pack and
+       the smoke test agree. CI and the publish workflow pass the real version on the command line. -->
   <PropertyGroup>
 	<CatchyPackageVersion Condition="'$(CatchyPackageVersion)' == ''">0.0.0</CatchyPackageVersion>
   </PropertyGroup>
 
   <PropertyGroup Condition="($([System.String]::Copy('$(MSBuildProjectDirectory)').Contains('\src\')) or $([System.String]::Copy('$(MSBuildProjectDirectory)').Contains('/src/'))) and '$(IsPackable)' != 'false'">
+	<Version>$(CatchyPackageVersion)</Version>
 	<Authors>Oles Menzer (Oleksandr Menzerov)</Authors>
 	<Copyright>Copyright (c) 2026 Oles Menzer (Oleksandr Menzerov)</Copyright>
 	<PackageTags>assertions;testing;fluent;async;dotnet</PackageTags>
