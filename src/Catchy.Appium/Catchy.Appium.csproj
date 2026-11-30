@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>netstandard2.0;net8.0;net9.0</TargetFrameworks>
+    <LangVersion>14</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
+    <AssemblyName>Catchy.Appium</AssemblyName>
+    <RootNamespace>Catchy</RootNamespace>
+    <Description>Catchy integration package for Appium: mobile assertions (context, orientation, keyboard, app state, Android and iOS) next to Catchy.Selenium's driver and element assertions.</Description>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Appium.WebDriver" Version="9.0.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- An Appium driver is a Selenium driver: the element and driver assertions come from Catchy.Selenium. -->
+    <ProjectReference Include="..\Catchy.Selenium\Catchy.Selenium.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+</Project>

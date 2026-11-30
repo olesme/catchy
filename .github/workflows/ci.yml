@@ -53,6 +53,7 @@ jobs:
           dotnet pack src/Catchy.Playwright.Visual/Catchy.Playwright.Visual.csproj -c Release -o artifacts/smoke-pack -m:1 $v
           dotnet pack src/Catchy.Selenium/Catchy.Selenium.csproj                  -c Release -o artifacts/smoke-pack -m:1 $v
           dotnet pack src/Catchy.Puppeteer/Catchy.Puppeteer.csproj                -c Release -o artifacts/smoke-pack -m:1 $v
+          dotnet pack src/Catchy.Appium/Catchy.Appium.csproj                      -c Release -o artifacts/smoke-pack -m:1 $v
 
       - name: Restore solution
         run: dotnet restore CatchyAssertions.slnx -p:RestoreAdditionalProjectSources="${{ github.workspace }}/artifacts/smoke-pack"

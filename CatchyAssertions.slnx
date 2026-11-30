@@ -28,6 +28,7 @@
   </Folder>
   <Folder Name="/src/">
     <Project Path="src/Catchy.Analyzers/Catchy.Analyzers.csproj" />
+    <Project Path="src/Catchy.Appium/Catchy.Appium.csproj" />
     <Project Path="src/Catchy.Cecil/Catchy.Cecil.csproj" />
     <Project Path="src/Catchy.MSTest/Catchy.MSTest.csproj" />
     <Project Path="src/Catchy.NUnit/Catchy.NUnit.csproj" />
@@ -43,6 +44,7 @@
     <Project Path="src/Catchy/Catchy.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/CatchyAppiumTests/CatchyAppiumTests.csproj" />
     <Project Path="tests/CatchyBenchmarks/CatchyBenchmarks.csproj" />
     <Project Path="tests/CatchyCecilTests/CatchyCecilTests.csproj" />
     <Project Path="tests/CatchyCoreTests/CatchyCoreTests.csproj" />

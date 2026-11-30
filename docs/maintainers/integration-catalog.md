@@ -9,6 +9,7 @@ This catalog lists candidate integration packages and intended initial scope.
 - `Catchy.Cecil`
 - `Catchy.Selenium`
 - `Catchy.Puppeteer`
+- `Catchy.Appium`
 
 ## Candidate integrations
 

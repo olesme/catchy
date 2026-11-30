@@ -241,7 +241,8 @@ jobs:
             'src/Catchy.Playwright/Catchy.Playwright.csproj',
             'src/Catchy.Playwright.Visual/Catchy.Playwright.Visual.csproj',
             'src/Catchy.Selenium/Catchy.Selenium.csproj',
-            'src/Catchy.Puppeteer/Catchy.Puppeteer.csproj'
+            'src/Catchy.Puppeteer/Catchy.Puppeteer.csproj',
+            'src/Catchy.Appium/Catchy.Appium.csproj'
           )) {
             dotnet pack $proj -o artifacts/local-feed @vArgs
             if ($LASTEXITCODE -ne 0) { throw "dotnet pack failed for $proj" }

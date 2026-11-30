@@ -27,7 +27,7 @@ machine or add `-p:RestorePackagesPath=<temp dir>`.
 
 ```powershell
 $feed = "artifacts/smoke-pack"
-foreach ($p in "Catchy.SourceGenerator","Catchy","Catchy.Cecil","Catchy.Playwright","Catchy.Playwright.Visual","Catchy.Selenium","Catchy.Puppeteer") {
+foreach ($p in "Catchy.SourceGenerator","Catchy","Catchy.Cecil","Catchy.Playwright","Catchy.Playwright.Visual","Catchy.Selenium","Catchy.Puppeteer","Catchy.Appium") {
     dotnet pack "src/$p/$p.csproj" -c Debug -o $feed -m:1
 }
 dotnet build tests/NuGetPackageSmoke/NuGetPackageSmoke.csproj -m:1 -p:RestoreAdditionalProjectSources="$(Resolve-Path $feed)"
