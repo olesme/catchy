@@ -27,10 +27,11 @@ Goals:
 
 Rules:
 
-- do not remove widely used APIs immediately,
-- introduce `[Obsolete]` first with clear message,
+- no public API is removed, renamed or changed in place: the old form gets `[Obsolete]` with a clear message and stays
+  until 1.0, next to its replacement,
 - include target removal version in obsolete message,
-- provide migration notes in docs/changelog.
+- provide migration notes in docs/changelog,
+- everything obsolete is removed in 1.0.
 
 Recommended obsolete message format:
 
