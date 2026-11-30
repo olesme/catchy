@@ -449,12 +449,12 @@ namespace CatchyCoreTests.Assertions.Primitives
             var message = await Catch.FailureOf(async () =>
                 await Stateless.Assert.That(value).Is(expected)
             );
-            Assert.Contains("but was False", message);
+            Assert.Contains("but was false", message);
             value = true;
             message = await Catch.FailureOf(async () =>
                 await Stateless.Assert.That(value).Is(expected)
             );
-            Assert.Contains("but was True", message);
+            Assert.Contains("but was true", message);
         }
 
         [Fact]

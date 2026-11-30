@@ -164,5 +164,34 @@ namespace CatchyCoreTests.Core
             Assert.DoesNotContain("TargetException", message);
             Assert.DoesNotContain("Object does not match target type", message);
         }
+
+        // Is/IsNot: the subject is the value; the expected expression is shown next to the expected value.
+        [Fact]
+        public async Task Is_Message_NamesTheValue_NotTheExpectedExpression()
+        {
+            var message = await TestHelpers.ShouldFailWithMessageAsync(async () =>
+                await Stateless.Assert.That(1).Is(2));
+
+            Assert.Contains("Expected value to be 2, but was 1", message);
+        }
+
+        [Fact]
+        public async Task Is_Message_ShowsAVariableExpectedExpressionInBrackets()
+        {
+            var limit = 2;
+            var message = await TestHelpers.ShouldFailWithMessageAsync(async () =>
+                await Stateless.Assert.That(1).Is(limit));
+
+            Assert.Contains("Expected value to be 2 [limit], but was 1", message);
+        }
+
+        [Fact]
+        public async Task IsNot_Message_ShowsTheUnexpectedValue()
+        {
+            var message = await TestHelpers.ShouldFailWithMessageAsync(async () =>
+                await Stateless.Assert.That(3).IsNot(3));
+
+            Assert.Contains("Expected value not to be 3, but it was", message);
+        }
     }
 }

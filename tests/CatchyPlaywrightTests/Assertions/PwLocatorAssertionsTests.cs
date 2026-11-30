@@ -166,7 +166,7 @@ namespace CatchyPlaywrightTests.Assertions
 
             var message = await TestHelpers.ShouldFailWithMessageAsync(async () =>
                 await Stateless.Assert.That(page.Locator("#todo-list li")).Count().Is(2));
-            await Stateless.Assert.That(message).Contains("Expected 2 to be 2, but was 1");
+            await Stateless.Assert.That(message).Contains("Expected value to be 2, but was 1");
             await Stateless.Assert.That(message).Contains("Stateless.Assert.That(page.Locator(\"#todo-list li\")).Count().Is(2)");
         }
 
@@ -318,7 +318,7 @@ namespace CatchyPlaywrightTests.Assertions
 
             var message = await TestHelpers.ShouldFailWithMessageAsync(async () =>
                 await Stateless.Assert.That(page.Locator("#todo-list li")).WithTimeout(5000).Count().Is(2));
-            await Stateless.Assert.That(message).Contains("Expected 2 to be 2, but was 1");
+            await Stateless.Assert.That(message).Contains("Expected value to be 2, but was 1");
             await Stateless.Assert.That(message).Contains("Stateless.Assert.That(page.Locator(\"#todo-list li\")).WithTimeout(5000).Count().Is(2)");
         }
     }
