@@ -51,15 +51,15 @@ namespace Catchy.Analyzers.Diagnostics
         {
             var invocation = (InvocationExpressionSyntax)ctx.Node;
 
-            // resolve symbol
-            if (ctx.SemanticModel.GetSymbolInfo(invocation).Symbol is not IMethodSymbol symbol) return;
+            // Only the last call of a chain: in Assert.That(x).Is(1).Because("..."), That and Is are receivers of the next call.
+            if (invocation.Parent is MemberAccessExpressionSyntax) return;
 
-            // check attribute AssertionMethod on method or its containing type
-            var hasAttr = HasAssertionMethodAttribute(symbol) || HasAssertionMethodAttribute(symbol.ContainingType);
-            if (!hasAttr) return;
-
-            // If the method returns a type that is awaitable (has GetAwaiter) then it will be awaited normally.
-            // But in our model the chain returns an assertion object; we still want to force awaiting the chain result later.
+            // A Catchy chain is any value of a type derived from Catchy.ValueAssertions, whichever method ended it
+            // (a built-in check, Because/When, or a custom assertion), that starts in this expression from an asserter
+            // (Assert.That(...)). Calls that configure a chain received from elsewhere, like a.Link(...) inside a custom
+            // assertion, don't start one.
+            if (!IsAssertionChain(ctx.SemanticModel.GetTypeInfo(invocation).Type)) return;
+            if (!StartsFromAsserter(invocation, ctx.SemanticModel)) return;
 
             if (IsDetachedAmbientSoftAssertion(invocation, ctx.SemanticModel))
             {
@@ -149,11 +149,27 @@ namespace Catchy.Analyzers.Diagnostics
                     && (method.Name == "ForEach" || method.Name == "ForEachAsync" || method.Name == "Invoke"));
         }
 
-        private static bool HasAssertionMethodAttribute(ISymbol sym)
+        private static bool IsAssertionChain(ITypeSymbol? type) => DerivesFrom(type, "Catchy.ValueAssertions");
+
+        // Walks the chain's receivers (Is <- That <- Assert) looking for a call made on an asserter.
+        private static bool StartsFromAsserter(InvocationExpressionSyntax invocation, SemanticModel semanticModel)
         {
-            if (sym is null) return false;
-            return sym.GetAttributes()
-                .Any(a => a.AttributeClass?.ToDisplayString() == "Catchy.Sdk.AssertionMethodAttribute");
+            ExpressionSyntax? current = invocation;
+            while (current is InvocationExpressionSyntax call)
+            {
+                if (semanticModel.GetSymbolInfo(call).Symbol is IMethodSymbol method
+                    && DerivesFrom(method.ReceiverType, "Catchy.Asserter"))
+                    return true;
+                current = (call.Expression as MemberAccessExpressionSyntax)?.Expression;
+            }
+            return false;
+        }
+
+        private static bool DerivesFrom(ITypeSymbol? type, string baseName)
+        {
+            for (var t = type; t is not null; t = t.BaseType)
+                if (t.ToDisplayString() == baseName) return true;
+            return false;
         }
     }
 }
