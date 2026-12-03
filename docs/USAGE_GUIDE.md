@@ -24,6 +24,7 @@ differs is where `Assert` comes from.
 #### Hard assertions only: `using static`
 
 ```csharp
+using Catchy;
 using static Catchy.Stateless;
 
 // Global singleton, thread-safe for read-only chains
@@ -102,6 +103,7 @@ If you'd rather not set this up, the runner packages (`Catchy.XUnit`, `Catchy.XU
 `Catchy.ReqnrollPlugin`) keep a stateful asserter per test for you, behind `using static` entry points, and flush it:
 
 ```csharp
+using Catchy;
 using static Catchy.Ambient;
 
 await Assert.That(x).Is(1);        // hard
@@ -109,6 +111,7 @@ await Assert.Soft.That(y).Is(2);   // soft
 ```
 
 ```csharp
+using Catchy;
 using static Catchy.AmbientSoft;
 
 await Verify.That(y).Is(2);        // soft only
@@ -122,6 +125,7 @@ They rely on the runner's test context, `AsyncLocal` or a container, depending o
 If `Assert` clashes with the test runner's own `Assert` class, use the built-in aliases:
 
 ```csharp
+using Catchy;
 using static Catchy.StatelessAlias;   // or Catchy.AmbientAlias for the ambient asserter
 
 await Check.That(value).Is(expected);
@@ -130,6 +134,7 @@ await Check.That(value).Is(expected);
 For a name of your own, define an entry point once:
 
 ```csharp
+using Catchy;
 using static Catchy.Stateless;
 
 public static class MyEntry

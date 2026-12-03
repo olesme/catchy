@@ -61,6 +61,7 @@ collected failures.
 ## Ambient usage
 
 ```csharp
+using Catchy;
 using static Catchy.Ambient;
 
 [Then("the order is valid")]

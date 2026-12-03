@@ -39,6 +39,7 @@ Catchy is an async-native fluent assertion library for .NET with:
 Every chain is awaited; `await` runs it.
 
 ```csharp
+using Catchy;
 using static Catchy.Stateless;
 
 await Assert.That(user.Age).IsAtLeast(18);

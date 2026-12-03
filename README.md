@@ -17,6 +17,7 @@ dotnet add package Catchy.XUnit   # or .XUnit2 (xUnit v2) / .NUnit / .MSTest / .
 ## Quick look
 
 ```csharp
+using Catchy;
 using static Catchy.Stateless;
 
 await Assert.That(user.Name).IsNotNull();
@@ -29,6 +30,7 @@ Every chain must be awaited; the analyzer in the package warns (CATCHY001) when 
 Soft assertions — all failures collected, reported together:
 
 ```csharp
+using Catchy;
 using static Catchy.AmbientSoft;
 
 await Verify.That(order.Id).IsGreaterThan(0);
@@ -39,6 +41,7 @@ await Verify.That(order.Status).IsNotEmpty();
 Hard and soft in one test:
 
 ```csharp
+using Catchy;
 using static Catchy.Ambient;
 
 await Assert.That(order.Id).IsGreaterThan(0);           // hard: stops the test

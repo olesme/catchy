@@ -14,6 +14,7 @@ dotnet add package Catchy.XUnit   # or .NUnit / .MSTest / .TUnit / .ReqnrollPlug
 ## Entry points
 
 ```csharp
+using Catchy;
 using static Catchy.Stateless;       // Assert  (hard, global singleton)
 using static Catchy.Ambient;         // Assert  (hard) + Assert.Soft (soft, per-test)
 using static Catchy.AmbientSoft;     // Verify  (soft only)
@@ -23,6 +24,7 @@ using static Catchy.StatelessAlias;  // Check   (when Assert conflicts with a fr
 ## Hard assertions
 
 ```csharp
+using Catchy;
 using static Catchy.Stateless;
 
 await Assert.That(user.Name).IsNotNull();
@@ -35,6 +37,7 @@ Every chain must be awaited; the analyzer in the package warns (CATCHY001) when 
 ## Soft assertions — all failures collected, reported together
 
 ```csharp
+using Catchy;
 using static Catchy.AmbientSoft;
 
 await Verify.That(order.Id).IsGreaterThan(0);
@@ -45,6 +48,7 @@ await Verify.That(order.Status).IsNotEmpty();
 ## Mixed hard and soft
 
 ```csharp
+using Catchy;
 using static Catchy.Ambient;
 
 await Assert.That(order.Id).IsGreaterThan(0);            // hard — throws immediately
