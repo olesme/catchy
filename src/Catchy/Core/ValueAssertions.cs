@@ -24,7 +24,7 @@ namespace Catchy
         {
             if (TaskExecutionOptionsSlots.TryGet(_pipeline, out var opts))
             {
-                return ExecutionModes.RunWithMode(() => _pipeline.RunAsync(), opts, _pipeline.Settings).GetAwaiter();
+                return _pipeline.RunAsync(opts).GetAwaiter();
             }
 
             return _pipeline.RunAsync().GetAwaiter();

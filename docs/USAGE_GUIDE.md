@@ -500,6 +500,10 @@ await Assert.That(async () => await FetchData())
     .Succeeds().WithRetry(5, every: TimeSpan.FromMilliseconds(100));
 ```
 
+In soft mode (`Assert.Soft.That(...)`) the attempts are repeated the same way; only the last failure is collected, once,
+when the time or the attempts run out. Assert inside the repeated delegate with a hard asserter: a soft one would collect
+a failure on every attempt.
+
 ### `.When(condition)` / `.WhenNot(condition)`
 
 ```csharp

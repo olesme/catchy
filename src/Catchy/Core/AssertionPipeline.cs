@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Text;
+using Catchy.Sdk.Checks.Actions;
 
 namespace Catchy.Sdk
 {
@@ -297,6 +298,45 @@ namespace Catchy.Sdk
         public AssertionSettings GetSettings() => Settings;
         public List<string> GetLinks() => Links;
 
+        // True while a polled or retried chain makes an attempt: a failure must reach the loop as an exception, also in
+        // soft mode, where only the last attempt's failure is collected.
+        private bool _probing;
+        private CheckOperation? _failedAttempt;
+
+        /// <summary>
+        /// Runs the chain once, or polled or retried as <paramref name="options"/> say. In soft mode the attempts are not
+        /// collected: when they run out, the last failure is, once.
+        /// </summary>
+        [DebuggerHidden, StackTraceHidden]
+        internal async Task RunAsync(TaskExecutionOptions options)
+        {
+            var mode = options.Mode == TaskExecutionMode.Default ? Settings.DefaultFuncMode : options.Mode;
+            if (!IsSoft || mode is not (TaskExecutionMode.Polling or TaskExecutionMode.Retry))
+            {
+                await ExecutionModes.RunWithMode(() => RunAsync(), options, Settings).ConfigureAwait(false);
+                return;
+            }
+
+            _probing = true;
+            AssertionException failure;
+            try
+            {
+                await ExecutionModes.RunWithMode(() => RunAsync(), options, Settings).ConfigureAwait(false);
+                return;
+            }
+            catch (AssertionException ex) when (ShouldCatch(ex))
+            {
+                failure = ex;
+            }
+            finally
+            {
+                _probing = false;
+            }
+
+            SoftState!.Capture(failure);
+            await NotifySoftFailAsync(_failedAttempt!, Links, failure).ConfigureAwait(false);
+        }
+
         [DebuggerHidden, StackTraceHidden]
         public Task ExecuteAsync(CheckOperation op, IReadOnlyList<string> links)
         {
@@ -305,6 +345,11 @@ namespace Catchy.Sdk
             {
                 var info = BuildInfo(op, links, AssertionStatus.Skipped, null, default);
                 return NotifyAsync(info);
+            }
+            if (_probing)
+            {
+                _failedAttempt = op;
+                return CheckAsync(op, links);
             }
             return IsSoft ? ExecuteSoftAsync(op, links) : CheckAsync(op, links);
         }

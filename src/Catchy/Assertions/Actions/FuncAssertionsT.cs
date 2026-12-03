@@ -141,10 +141,7 @@ namespace Catchy
 
             public static Task RunWithModeAsync<T>(this ValueAssertions<Func<Task<T>>> a)
             {
-                return ExecutionModes.RunWithMode(
-                    () => a.GetPipeline().RunAsync(),
-                    a.GetOpts(),
-                    a.GetPipeline().Settings);
+                return a.GetPipeline().RunAsync(a.GetOpts());
             }
         }
     }

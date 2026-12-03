@@ -23,7 +23,7 @@ namespace Catchy.Sdk.Checks.Actions
             var timeout = opts.Timeout ?? settings.DefaultPollingTimeout;
             var deadline = DateTime.UtcNow + timeout;
             AssertionException? last = null;
-            while (DateTime.UtcNow < deadline)
+            while (true)
             {
                 onBeforeRetry?.Invoke();
                 last = null;
@@ -32,6 +32,7 @@ namespace Catchy.Sdk.Checks.Actions
                 var rem = deadline - DateTime.UtcNow;
                 if (rem <= TimeSpan.Zero) break;
                 await Task.Delay(opts.Interval < rem ? opts.Interval : rem).ConfigureAwait(false);
+                if (DateTime.UtcNow >= deadline) break;
             }
             if (last is not null) throw last;
         }
