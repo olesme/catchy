@@ -44,7 +44,7 @@ namespace Catchy
         public static ValueAssertions<string?> Title(this ValueAssertions<IPage> assertions)
         {
             assertions.Link("Title");
-            return new ValueAssertions<string?>(assertions.GetPipeline(), assertions.GetPage().TitleAsync().GetAwaiter().GetResult());
+            return new ValueAssertions<string?>(assertions.GetPipeline(), () => assertions.GetPage().TitleAsync()!);
         }
 
         /// <summary>

@@ -36,31 +36,31 @@ namespace Catchy
         public static ValueAssertions<int> Count(this ValueAssertions<ILocator> assertions)
         {
             assertions.Link("Count");
-            return new ValueAssertions<int>(assertions.GetPipeline(), assertions.GetValue().CountAsync().GetAwaiter().GetResult());
+            return new ValueAssertions<int>(assertions.GetPipeline(), () => assertions.GetValue().CountAsync()!);
         }
 
         public static ValueAssertions<string?> InnerText(this ValueAssertions<ILocator> assertions)
         {
             assertions.Link("InnerText");
-            return new ValueAssertions<string?>(assertions.GetPipeline(), assertions.GetValue().InnerTextAsync().GetAwaiter().GetResult());
+            return new ValueAssertions<string?>(assertions.GetPipeline(), () => assertions.GetValue().InnerTextAsync()!);
         }
 
         public static ValueAssertions<string?> InputValue(this ValueAssertions<ILocator> assertions)
         {
             assertions.Link("InputValue");
-            return new ValueAssertions<string?>(assertions.GetPipeline(), assertions.GetValue().InputValueAsync().GetAwaiter().GetResult());
+            return new ValueAssertions<string?>(assertions.GetPipeline(), () => assertions.GetValue().InputValueAsync()!);
         }
 
         public static ValueAssertions<string?> TextContent(this ValueAssertions<ILocator> assertions)
         {
             assertions.Link("TextContent");
-            return new ValueAssertions<string?>(assertions.GetPipeline(), assertions.GetValue().TextContentAsync().GetAwaiter().GetResult());
+            return new ValueAssertions<string?>(assertions.GetPipeline(), () => assertions.GetValue().TextContentAsync()!);
         }
 
         public static ValueAssertions<string?> InnerHtml(this ValueAssertions<ILocator> assertions)
         {
             assertions.Link("InnerHtml");
-            return new ValueAssertions<string?>(assertions.GetPipeline(), assertions.GetValue().InnerHTMLAsync().GetAwaiter().GetResult());
+            return new ValueAssertions<string?>(assertions.GetPipeline(), () => assertions.GetValue().InnerHTMLAsync()!);
         }
 
         [DebuggerHidden, StackTraceHidden]
