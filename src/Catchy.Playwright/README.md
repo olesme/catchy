@@ -46,6 +46,7 @@ exception. It uses Playwright's internal API; a Playwright version that changed 
 missing member.
 
 In a Playwright trace, the calls a check makes are listed under the assertion chain, at the line that wrote it.
+
 ## Assertion output in the Playwright trace
 
 `Catchy.Tracing.TracingExtensions` adds `TraceSuccess`, `TraceError`, `TraceInfo`, and `TraceWarning`
