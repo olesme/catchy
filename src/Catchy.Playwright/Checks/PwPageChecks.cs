@@ -1,101 +1,60 @@
 ﻿using System.Text.Json;
 using System.Text.RegularExpressions;
 using Microsoft.Playwright;
-using PW = Microsoft.Playwright.Assertions;
 
 namespace Catchy.Sdk
 {
     public static class PwPageChecks
     {
-        // Mapping
-
-        public static readonly RegexOptions[] RegexOptionsMap =
-        [
-            RegexOptions.None,
-            RegexOptions.IgnoreCase,
-            RegexOptions.CultureInvariant,
-            RegexOptions.CultureInvariant | RegexOptions.IgnoreCase,
-            RegexOptions.CultureInvariant,
-            RegexOptions.CultureInvariant | RegexOptions.IgnoreCase,
-        ];
-
-        public static RegexOptions ToRegexOptions(StringComparison c) => RegexOptionsMap[(int)c];
-
         // Title
 
+        // Title and URL: Playwright's Expect on the main frame, which waits in the browser (see PwExpect).
+
+        // Compared exactly (whitespace kept), ignoring case when the comparison does.
         public static CheckOperation HasTitle(IPage page, string expected, bool not,
             Func<StringComparison> cmp, Func<float?> timeoutMs, bool isSkipped)
-        {
-            string? actual = null;
-            return CheckOperation.Async(async () =>
-                await PwPolling.PollUntilAsync(async () =>
-                {
-                    actual = await page.TitleAsync().ConfigureAwait(false);
-                    var ok = string.Equals(actual, expected, cmp());
-                    return not ? !ok : ok;
-                }, timeoutMs).ConfigureAwait(false),
-            () => not
-                ? $"Expected page title not to equal \"{expected}\", but was \"{actual}\""
-                : $"Expected page to have title \"{expected}\", but was \"{actual ?? "null"}\"",
-            isSkipped);
-        }
+            => OnPage(page, "to.have.title", not, timeoutMs, isSkipped, "Page title expected to be", expected,
+                () => [new() { Text = expected, IgnoreCase = PwLocatorChecks.IsIgnoreCase(cmp()) }]);
 
         public static CheckOperation HasTitle(IPage page, Regex pattern, bool not,
             Func<float?> timeoutMs, bool isSkipped)
-        {
-            var o = new PageAssertionsToHaveTitleOptions { Timeout = timeoutMs() };
-            return PwLocatorChecks.PwOp(isSkipped,
-                () => not ? PW.Expect(page).Not.ToHaveTitleAsync(pattern, o)
-                          : PW.Expect(page).ToHaveTitleAsync(pattern, o),
-                not ? $"Expected page title not to match /{pattern}/"
-                    : $"Expected page title to match /{pattern}/");
-        }
+            => OnPage(page, "to.have.title", not, timeoutMs, isSkipped, "Page title expected to be", pattern,
+                () => [new() { Pattern = pattern, NormalizeWhiteSpace = true }]);
 
         // URL
 
+        // A relative URL is resolved against the context's base URL, as Playwright does.
         public static CheckOperation HasUrl(IPage page, string expected, bool not,
             Func<StringComparison> cmp, Func<float?> timeoutMs, bool isSkipped)
-        {
-            var regexOpts = ToRegexOptions(cmp());
-            if ((regexOpts & RegexOptions.CultureInvariant) != 0)
-                return HasUrl(page, new Regex(Regex.Escape(expected), regexOpts), not, timeoutMs, isSkipped);
-
-            var o = new PageAssertionsToHaveURLOptions
-            {
-                Timeout = timeoutMs(),
-                IgnoreCase = (regexOpts & RegexOptions.IgnoreCase) != 0,
-            };
-            return PwLocatorChecks.PwOp(isSkipped,
-                () => not ? PW.Expect(page).Not.ToHaveURLAsync(expected, o)
-                          : PW.Expect(page).ToHaveURLAsync(expected, o),
-                not ? $"Expected page not to have URL \"{expected}\""
-                    : $"Expected page to have URL \"{expected}\"");
-        }
+            => OnPage(page, "to.have.url", not, timeoutMs, isSkipped, "Page URL expected to be", expected,
+                () => [new() { Text = PwExpect.UrlAgainstBase(PwExpect.BaseUrlOf(page.Context), expected), IgnoreCase = PwLocatorChecks.IsIgnoreCase(cmp()) }]);
 
         public static CheckOperation HasUrl(IPage page, Regex pattern, bool not,
             Func<float?> timeoutMs, bool isSkipped)
+            => OnPage(page, "to.have.url", not, timeoutMs, isSkipped, "Page URL expected to be", pattern,
+                () => [new() { Pattern = pattern }]);
+
+        private static CheckOperation OnPage(IPage page, string expression, bool not, Func<float?> timeoutMs, bool isSkipped,
+            string message, object expected, Func<IReadOnlyList<PwExpectedText>> text)
         {
-            var o = new PageAssertionsToHaveURLOptions { Timeout = timeoutMs() };
-            return PwLocatorChecks.PwOp(isSkipped,
-                () => not ? PW.Expect(page).Not.ToHaveURLAsync(pattern, o)
-                          : PW.Expect(page).ToHaveURLAsync(pattern, o),
-                not ? $"Expected page URL not to match /{pattern}/"
-                    : $"Expected page URL to match /{pattern}/");
+            PwExpectResult? result = null;
+            return CheckOperation.Async(async () =>
+            {
+                result = await PwExpect.OnFrameAsync(page.MainFrame, null, expression, new PwExpectOptions
+                {
+                    IsNot = not,
+                    TimeoutMs = timeoutMs() ?? PwExpect.DefaultTimeoutMs,
+                    ExpectedText = text(),
+                }).ConfigureAwait(false);
+                return result.Passed;
+            }, () => PwExpect.FailureMessage(message, not, expected, result), isSkipped);
         }
 
-        // Aria snapshot
+        // Aria snapshot of the whole page
 
         public static CheckOperation MatchesAriaSnapshot(IPage page, string template, bool not,
             Func<float?> timeoutMs, bool isSkipped)
-        {
-            var o = new LocatorAssertionsToMatchAriaSnapshotOptions { Timeout = timeoutMs() };
-            var loc = page.Locator("html");
-            return PwLocatorChecks.PwOp(isSkipped,
-                () => not ? PW.Expect(loc).Not.ToMatchAriaSnapshotAsync(template, o)
-                          : PW.Expect(loc).ToMatchAriaSnapshotAsync(template, o),
-                not ? "Expected page not to match aria snapshot"
-                    : "Expected page to match aria snapshot");
-        }
+            => PwLocatorChecks.MatchesAriaSnapshot(page.Locator("html"), template, not, timeoutMs, isSkipped);
 
         // Viewport
 

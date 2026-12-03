@@ -89,7 +89,9 @@ namespace CatchyPlaywrightTests.Assertions
 
             await Check.That(failMessage).Contains("Locator expected to have text 'stable-title'");
             // Playwright's call log names the call after the chain (its trace zone) and shows the timeout it used.
-            await Check.That(failMessage).Contains(@"Check.That(title).HasText(""stable-title"").WithTimeout(50) with timeout 50ms");
+            // Newer Playwright versions put the locator between the title and the timeout, so each is looked for on its own.
+            await Check.That(failMessage).Contains(@"- Check.That(title).HasText(""stable-title"").WithTimeout(50)")
+                .And().Contains("with timeout 50ms");
 
             // Now with sufficient timeout - should pass
             await Check.That(title)

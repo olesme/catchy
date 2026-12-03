@@ -86,6 +86,40 @@ namespace Catchy.Sdk
             _ => received.ToString() ?? "",
         };
 
+        /// <summary>Playwright's expect timeout when the chain sets none (<c>Assertions.SetDefaultExpectTimeout</c>, 5 seconds by default).</summary>
+        public static float DefaultTimeoutMs => (float)Bound.Value.DefaultTimeout.GetValue(null)!;
+
+        /// <summary>The base URL <paramref name="context"/> was created with (<c>BaseURL</c> in its options), or null.</summary>
+        public static string? BaseUrlOf(IBrowserContext context) => Bound.Value.BaseUrl.GetValue(context) as string;
+
+        /// <summary><paramref name="url"/> resolved against a context's base URL, as Playwright's <c>ToHaveURLAsync</c> resolves it.</summary>
+        public static string UrlAgainstBase(string? baseUrl, string url)
+            => (string)Bound.Value.ConstructUrl.Invoke(null, [baseUrl, url])!;
+
+        /// <summary>
+        /// The failure in Playwright's own wording: <paramref name="message"/> (<c>"Locator expected to be visible"</c>,
+        /// negated for <paramref name="isNot"/>), the expected and received values when there is an expected one, and the
+        /// call log.
+        /// </summary>
+        public static string FailureMessage(string message, bool isNot, object? expected, PwExpectResult? result)
+        {
+            if (isNot) message = message.Replace("expected to", "expected not to");
+            if (result?.ErrorMessage is { } error) message += "\n" + error;
+            var log = result?.Log is { Count: > 0 } lines ? "\nCall log:\n" + string.Join("\n", lines) : "";
+            var text = expected is null
+                ? $"{message} {log}"
+                : $"{message} '{FormatExpected(expected)}'\nBut was: '{Format(result?.Received)}' {log}";
+            return text.Trim();
+        }
+
+        private static string FormatExpected(object expected) => expected switch
+        {
+            string s => s,
+            Regex r => r.ToString(),
+            System.Collections.IEnumerable items => "[" + string.Join(", ", items.Cast<object>().Select(i => $"'{i}'")) + "]",
+            _ => expected.ToString() ?? "",
+        };
+
         private sealed class Binding
         {
             private const BindingFlags Any = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
@@ -100,6 +134,9 @@ namespace Catchy.Sdk
             public Func<object, bool, PwExpectResult> ReadResult { get; init; } = null!;
             public Dictionary<string, PropertyInfo> OptionProps { get; init; } = null!;
             public Dictionary<string, PropertyInfo> TextProps { get; init; } = null!;
+            public FieldInfo DefaultTimeout { get; init; } = null!;
+            public MethodInfo ConstructUrl { get; init; } = null!;
+            public PropertyInfo BaseUrl { get; init; } = null!;
 
             public static Binding Create()
             {
@@ -142,6 +179,10 @@ namespace Catchy.Sdk
                     Serialize = M(T("Microsoft.Playwright.Core.ScriptsHelper"), "SerializedArgument", typeof(object)),
                     OptionProps = optionProps,
                     TextProps = textProps,
+                    DefaultTimeout = T("Microsoft.Playwright.Core.AssertionsBase").GetField("_defaultTimeout", Any)
+                        ?? throw Missing("field AssertionsBase._defaultTimeout"),
+                    ConstructUrl = M(T("Microsoft.Playwright.Helpers.URLMatch"), "ConstructURLBasedOnBaseURL", typeof(string), typeof(string)),
+                    BaseUrl = P(T("Microsoft.Playwright.Core.BrowserContext"), "BaseURL"),
                     ReadResult = (r, isNot) => new PwExpectResult(
                         (bool)matches.GetValue(r)!,
                         isNot,

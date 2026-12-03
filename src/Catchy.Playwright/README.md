@@ -34,6 +34,18 @@ public class LoginTests : AmbientTestBase  // or your framework base
 }
 ```
 
+## Waiting
+
+Checks wait the way Playwright's `Expect` does: the browser evaluates the condition, resolving the locator again on
+every attempt, until it holds or the timeout passes (`WithTimeout`, else `Assertions.SetDefaultExpectTimeout`, 5
+seconds). Conditions `Expect` has no expression for (count comparisons, element size, `Eval*`, regex matches against
+`innerText` or an input value, cookies, storage) are polled from the test side.
+
+`Catchy.Sdk.PwExpect` gives your own assertions the same waiting, with the value the browser had instead of an
+exception. It uses Playwright's internal API; a Playwright version that changed it fails with a message naming the
+missing member.
+
+In a Playwright trace, the calls a check makes are listed under the assertion chain, at the line that wrote it.
 ## Assertion output in the Playwright trace
 
 `Catchy.Tracing.TracingExtensions` adds `TraceSuccess`, `TraceError`, `TraceInfo`, and `TraceWarning`

@@ -6,161 +6,164 @@ namespace Catchy.Sdk
 {
     public static class PwLocatorChecks
     {
-        // State (PW-delegating)
+        // Checks Playwright's Expect evaluates: in the browser, which waits and resolves the locator again on every attempt
+        // (see PwExpect). Each passes the expression and its arguments as Playwright's own LocatorAssertions does, and the
+        // failure keeps Playwright's wording and call log.
+        private static CheckOperation Expect(ILocator loc, string expression, bool not, Func<float?> timeoutMsGetter, bool isSkipped,
+            string message, object? expected = null, Func<IReadOnlyList<PwExpectedText>>? text = null, Func<float?>? number = null,
+            object? value = null, object? arg = null, Func<bool?>? useInnerText = null)
+        {
+            PwExpectResult? result = null;
+            return CheckOperation.Async(async () =>
+            {
+                result = await PwExpect.OnLocatorAsync(loc, expression, new PwExpectOptions
+                {
+                    IsNot = not,
+                    TimeoutMs = timeoutMsGetter() ?? PwExpect.DefaultTimeoutMs,
+                    ExpectedText = text?.Invoke(),
+                    ExpectedNumber = number?.Invoke(),
+                    ExpectedValue = value,
+                    ExpressionArg = arg,
+                    UseInnerText = useInnerText?.Invoke() ?? false,
+                }).ConfigureAwait(false);
+                return result.Passed;
+            }, () => PwExpect.FailureMessage(message, not, expected, result), isSkipped);
+        }
+
+        private static IReadOnlyList<PwExpectedText> One(string? s = null, Regex? pattern = null, bool substring = false,
+            bool normalize = false, bool? ignoreCase = null)
+            => [new() { Text = s, Pattern = pattern, MatchSubstring = substring, NormalizeWhiteSpace = normalize, IgnoreCase = ignoreCase }];
+
+        // As Expect, for checks with a message of their own, built from the value the browser had.
+        private static CheckOperation Wait(ILocator loc, string expression, bool not, Func<float?> timeoutMsGetter, bool isSkipped,
+            Func<string, string> describe, Func<IReadOnlyList<PwExpectedText>>? text = null, float? number = null,
+            object? value = null, object? arg = null, bool useInnerText = false)
+        {
+            PwExpectResult? result = null;
+            return CheckOperation.Async(async () =>
+            {
+                result = await PwExpect.OnLocatorAsync(loc, expression, new PwExpectOptions
+                {
+                    IsNot = not,
+                    TimeoutMs = timeoutMsGetter() ?? PwExpect.DefaultTimeoutMs,
+                    ExpectedText = text?.Invoke(),
+                    ExpectedNumber = number,
+                    ExpectedValue = value,
+                    ExpressionArg = arg,
+                    UseInnerText = useInnerText,
+                }).ConfigureAwait(false);
+                return result.Passed;
+            }, () => describe(PwExpect.Format(result?.Received)), isSkipped);
+        }
+
+        // Text compared as it is (no whitespace normalization), ignoring case when the comparison does.
+        private static Func<IReadOnlyList<PwExpectedText>> Raw(string expected, Func<StringComparison> cmp, bool substring = false)
+            => () => One(expected, substring: substring, ignoreCase: IsIgnoreCase(cmp()));
+
+        // State
         public static CheckOperation IsVisible(ILocator loc, bool not, Func<float?> timeoutMsGetter, bool isSkipped)
-            => PwOp(isSkipped, () => { var o = new LocatorAssertionsToBeVisibleOptions { Timeout = timeoutMsGetter() }; return not ? PW.Expect(loc).Not.ToBeVisibleAsync(o) : PW.Expect(loc).ToBeVisibleAsync(o); }, not ? "Expected locator not to be visible" : "Expected locator to be visible");
+            => Expect(loc, "to.be.visible", not, timeoutMsGetter, isSkipped, "Locator expected to be visible");
 
         public static CheckOperation IsHidden(ILocator loc, bool not, Func<float?> timeoutMsGetter, bool isSkipped)
-            => PwOp(isSkipped, () => { var o = new LocatorAssertionsToBeHiddenOptions { Timeout = timeoutMsGetter() }; return not ? PW.Expect(loc).Not.ToBeHiddenAsync(o) : PW.Expect(loc).ToBeHiddenAsync(o); }, not ? "Expected locator not to be hidden" : "Expected locator to be hidden");
+            => Expect(loc, "to.be.hidden", not, timeoutMsGetter, isSkipped, "Locator expected to be hidden");
 
         public static CheckOperation IsAttached(ILocator loc, bool not, Func<float?> timeoutMsGetter, bool isSkipped)
-            => PwOp(isSkipped, () => { var o = new LocatorAssertionsToBeAttachedOptions { Timeout = timeoutMsGetter() }; return not ? PW.Expect(loc).Not.ToBeAttachedAsync(o) : PW.Expect(loc).ToBeAttachedAsync(o); }, not ? "Expected locator not to be attached" : "Expected locator to be attached");
+            => Expect(loc, "to.be.attached", not, timeoutMsGetter, isSkipped, "Locator expected to be attached");
 
         public static CheckOperation IsChecked(ILocator loc, bool not, bool? checkedValue, Func<float?> timeoutMsGetter, bool isSkipped)
-            => PwOp(isSkipped, () => { var o = new LocatorAssertionsToBeCheckedOptions { Timeout = timeoutMsGetter(), Checked = checkedValue }; return not ? PW.Expect(loc).Not.ToBeCheckedAsync(o) : PW.Expect(loc).ToBeCheckedAsync(o); }, not ? "Expected locator not to be checked" : "Expected locator to be checked");
+            => Expect(loc, "to.be.checked", not, timeoutMsGetter, isSkipped,
+                $"Locator expected {(checkedValue == false ? "not " : "")}to be checked",
+                value: checkedValue is { } c ? new Dictionary<string, object> { ["checked"] = c } : new Dictionary<string, object>());
 
         public static CheckOperation IsDisabled(ILocator loc, bool not, Func<float?> timeoutMsGetter, bool isSkipped)
-            => PwOp(isSkipped, () => { var o = new LocatorAssertionsToBeDisabledOptions { Timeout = timeoutMsGetter() }; return not ? PW.Expect(loc).Not.ToBeDisabledAsync(o) : PW.Expect(loc).ToBeDisabledAsync(o); }, not ? "Expected locator not to be disabled" : "Expected locator to be disabled");
+            => Expect(loc, "to.be.disabled", not, timeoutMsGetter, isSkipped, "Locator expected to be disabled");
 
         public static CheckOperation IsEnabled(ILocator loc, bool not, Func<float?> timeoutMsGetter, bool isSkipped)
-            => PwOp(isSkipped, () => { var o = new LocatorAssertionsToBeEnabledOptions { Timeout = timeoutMsGetter() }; return not ? PW.Expect(loc).Not.ToBeEnabledAsync(o) : PW.Expect(loc).ToBeEnabledAsync(o); }, not ? "Expected locator not to be enabled" : "Expected locator to be enabled");
+            => Expect(loc, "to.be.enabled", not, timeoutMsGetter, isSkipped, "Locator expected to be enabled");
 
         public static CheckOperation IsEditable(ILocator loc, bool not, Func<float?> timeoutMsGetter, bool isSkipped)
-            => PwOp(isSkipped, () => { var o = new LocatorAssertionsToBeEditableOptions { Timeout = timeoutMsGetter() }; return not ? PW.Expect(loc).Not.ToBeEditableAsync(o) : PW.Expect(loc).ToBeEditableAsync(o); }, not ? "Expected locator not to be editable" : "Expected locator to be editable");
+            => Expect(loc, "to.be.editable", not, timeoutMsGetter, isSkipped, "Locator expected to be editable");
 
         public static CheckOperation IsEmpty(ILocator loc, bool not, Func<float?> timeoutMsGetter, bool isSkipped)
-            => PwOp(isSkipped, () => { var o = new LocatorAssertionsToBeEmptyOptions { Timeout = timeoutMsGetter() }; return not ? PW.Expect(loc).Not.ToBeEmptyAsync(o) : PW.Expect(loc).ToBeEmptyAsync(o); }, not ? "Expected locator not to be empty" : "Expected locator to be empty");
+            => Expect(loc, "to.be.empty", not, timeoutMsGetter, isSkipped, "Locator expected to be empty");
 
         public static CheckOperation IsFocused(ILocator loc, bool not, Func<float?> timeoutMsGetter, bool isSkipped)
-            => PwOp(isSkipped, () => { var o = new LocatorAssertionsToBeFocusedOptions { Timeout = timeoutMsGetter() }; return not ? PW.Expect(loc).Not.ToBeFocusedAsync(o) : PW.Expect(loc).ToBeFocusedAsync(o); }, not ? "Expected locator not to be focused" : "Expected locator to be focused");
+            => Expect(loc, "to.be.focused", not, timeoutMsGetter, isSkipped, "Locator expected to be focused");
 
-        // IsInViewport - lazy slot читання
+        // The ratio is read when the check runs, so a WithViewportRatio after it in the chain applies.
         public static CheckOperation IsInViewport(ILocator loc, bool not, Func<float?> timeoutMsGetter, Func<float?> ratioGetter, bool isSkipped)
-            => PwOp(isSkipped, () =>
-            {
-                var ratio = ratioGetter(); // LAZY!
-                var o = new LocatorAssertionsToBeInViewportOptions { Timeout = timeoutMsGetter(), Ratio = ratio };
-                return not ? PW.Expect(loc).Not.ToBeInViewportAsync(o) : PW.Expect(loc).ToBeInViewportAsync(o);
-            }, not ? "Expected locator not to be in viewport" : "Expected locator to be in viewport");
+            => Expect(loc, "to.be.in.viewport", not, timeoutMsGetter, isSkipped, "Locator expected to be in viewport", number: ratioGetter);
 
-        // Text (with lazy slots for UseInnerText)
+        // Text (UseInnerText and the comparison are read when the check runs)
         public static CheckOperation HasText(ILocator loc, string expected, bool not,
             Func<StringComparison> cmp, Func<float?> timeoutMsGetter, Func<bool?> useInnerTextGetter, bool isSkipped)
-        {
-            return PwOp(isSkipped, () =>
-            {
-                var o = new LocatorAssertionsToHaveTextOptions
-                {
-                    Timeout = timeoutMsGetter(),
-                    IgnoreCase = IsIgnoreCase(cmp()),
-                    UseInnerText = useInnerTextGetter() // LAZY!
-                };
-                return not ? PW.Expect(loc).Not.ToHaveTextAsync(expected, o)
-                           : PW.Expect(loc).ToHaveTextAsync(expected, o);
-            }, not ? $"Expected locator not to have text \"{expected}\"" : $"Expected locator to have text \"{expected}\"");
-        }
+            => Expect(loc, "to.have.text", not, timeoutMsGetter, isSkipped, "Locator expected to have text", expected,
+                text: () => One(expected, normalize: true, ignoreCase: IsIgnoreCase(cmp())), useInnerText: useInnerTextGetter);
 
         public static CheckOperation HasText(ILocator loc, Regex pattern, bool not,
             Func<float?> timeoutMsGetter, Func<bool?> useInnerTextGetter, bool isSkipped)
-        {
-            return PwOp(isSkipped, () =>
-            {
-                var o = new LocatorAssertionsToHaveTextOptions
-                {
-                    Timeout = timeoutMsGetter(),
-                    UseInnerText = useInnerTextGetter() // LAZY!
-                };
-                return not ? PW.Expect(loc).Not.ToHaveTextAsync(pattern, o)
-                           : PW.Expect(loc).ToHaveTextAsync(pattern, o);
-            }, not ? $"Expected locator not to match text /{pattern}/" : $"Expected locator to match text /{pattern}/");
-        }
+            => Expect(loc, "to.have.text", not, timeoutMsGetter, isSkipped, "Locator expected to have text matching regex", pattern,
+                text: () => One(pattern: pattern, normalize: true, ignoreCase: false), useInnerText: useInnerTextGetter);
 
         public static CheckOperation HasText(ILocator loc, IEnumerable<string> expected, bool not,
             Func<StringComparison> cmp, Func<float?> timeoutMsGetter, Func<bool?> useInnerTextGetter, bool isSkipped)
         {
-            return PwOp(isSkipped, () =>
-            {
-                var o = new LocatorAssertionsToHaveTextOptions
-                {
-                    Timeout = timeoutMsGetter(),
-                    IgnoreCase = IsIgnoreCase(cmp()),
-                    UseInnerText = useInnerTextGetter() // LAZY!
-                };
-                return not ? PW.Expect(loc).Not.ToHaveTextAsync(expected, o)
-                           : PW.Expect(loc).ToHaveTextAsync(expected, o);
-            }, not ? "Expected locator not to have specified texts" : "Expected locator to have specified texts");
+            var texts = expected.ToList();
+            return Expect(loc, "to.have.text.array", not, timeoutMsGetter, isSkipped, "Locator expected to have text", texts,
+                text: () => texts.Select(t => new PwExpectedText { Text = t, NormalizeWhiteSpace = true, IgnoreCase = IsIgnoreCase(cmp()) }).ToList(),
+                useInnerText: useInnerTextGetter);
         }
 
         public static CheckOperation ContainsText(ILocator loc, string expected, bool not,
             Func<StringComparison> cmp, Func<float?> timeoutMsGetter, Func<bool?> useInnerTextGetter, bool isSkipped)
-        {
-            return PwOp(isSkipped, () =>
-            {
-                var o = new LocatorAssertionsToContainTextOptions
-                {
-                    Timeout = timeoutMsGetter(),
-                    IgnoreCase = IsIgnoreCase(cmp()),
-                    UseInnerText = useInnerTextGetter() // LAZY!
-                };
-                return not ? PW.Expect(loc).Not.ToContainTextAsync(expected, o)
-                           : PW.Expect(loc).ToContainTextAsync(expected, o);
-            }, not ? $"Expected locator not to contain \"{expected}\"" : $"Expected locator to contain \"{expected}\"");
-        }
+            => Expect(loc, "to.have.text", not, timeoutMsGetter, isSkipped, "Locator expected to contain text", expected,
+                text: () => One(expected, substring: true, normalize: true, ignoreCase: IsIgnoreCase(cmp())), useInnerText: useInnerTextGetter);
 
         public static CheckOperation ContainsText(ILocator loc, Regex pattern, bool not,
             Func<float?> timeoutMsGetter, Func<bool?> useInnerTextGetter, bool isSkipped)
-        {
-            return PwOp(isSkipped, () =>
-            {
-                var o = new LocatorAssertionsToContainTextOptions
-                {
-                    Timeout = timeoutMsGetter(),
-                    UseInnerText = useInnerTextGetter() // LAZY!
-                };
-                return not ? PW.Expect(loc).Not.ToContainTextAsync(pattern, o)
-                           : PW.Expect(loc).ToContainTextAsync(pattern, o);
-            }, not ? $"Expected locator not to match /{pattern}/" : $"Expected locator to match /{pattern}/");
-        }
+            => Expect(loc, "to.have.text", not, timeoutMsGetter, isSkipped, "Locator expected text matching regex", pattern,
+                text: () => One(pattern: pattern, substring: true, normalize: true, ignoreCase: false), useInnerText: useInnerTextGetter);
 
         // Attributes
         public static CheckOperation HasAttribute(ILocator loc, string name, string value, bool not, Func<StringComparison> cmp, Func<float?> timeoutMsGetter, bool isSkipped)
-            => PwOp(isSkipped, () => { var o = new LocatorAssertionsToHaveAttributeOptions { Timeout = timeoutMsGetter(), IgnoreCase = IsIgnoreCase(cmp()) }; return not ? PW.Expect(loc).Not.ToHaveAttributeAsync(name, value, o) : PW.Expect(loc).ToHaveAttributeAsync(name, value, o); }, not ? $"Expected locator not to have attribute {name}=\"{value}\"" : $"Expected locator to have attribute {name}=\"{value}\"");
+            => Expect(loc, "to.have.attribute.value", not, timeoutMsGetter, isSkipped, $"Locator expected to have attribute '{name}'", value,
+                text: () => One(value, ignoreCase: IsIgnoreCase(cmp())), arg: name);
 
         public static CheckOperation HasAttribute(ILocator loc, string name, Regex pattern, bool not, Func<float?> timeoutMsGetter, bool isSkipped)
-            => PwOp(isSkipped, () => { var o = new LocatorAssertionsToHaveAttributeOptions { Timeout = timeoutMsGetter() }; return not ? PW.Expect(loc).Not.ToHaveAttributeAsync(name, pattern, o) : PW.Expect(loc).ToHaveAttributeAsync(name, pattern, o); }, not ? $"Expected locator not to have attribute {name} matching /{pattern}/" : $"Expected locator to have attribute {name} matching /{pattern}/");
+            => Expect(loc, "to.have.attribute.value", not, timeoutMsGetter, isSkipped, $"Locator expected to have attribute '{name}' matching regex", pattern,
+                text: () => One(pattern: pattern), arg: name);
 
         public static CheckOperation AttributePresent(ILocator loc, string name, bool not, Func<float?> timeoutMsGetter, bool isSkipped)
-        {
-            string? val = null;
-            return CheckOperation.Async(async () => await PwPolling.PollUntilAsync(async () => { val = await loc.GetAttributeAsync(name).ConfigureAwait(false); return not ? val is null : val is not null; }, timeoutMsGetter ).ConfigureAwait(false),
-                () => not ? $"Expected attribute \"{name}\" not to be present" : $"Expected attribute \"{name}\" to be present", isSkipped);
-        }
+            => Wait(loc, "to.have.attribute", not, timeoutMsGetter, isSkipped,
+                _ => not ? $"Expected attribute \"{name}\" not to be present" : $"Expected attribute \"{name}\" to be present", arg: name);
 
         // Class / CSS / ID
         public static CheckOperation HasClass(ILocator loc, string expected, bool not, Func<float?> timeoutMsGetter, bool isSkipped)
-            => PwOp(isSkipped, () => { var o = new LocatorAssertionsToHaveClassOptions { Timeout = timeoutMsGetter() }; return not ? PW.Expect(loc).Not.ToHaveClassAsync(expected, o) : PW.Expect(loc).ToHaveClassAsync(expected, o); }, not ? $"Expected locator not to have class \"{expected}\"" : $"Expected locator to have class \"{expected}\"");
+            => Expect(loc, "to.have.class", not, timeoutMsGetter, isSkipped, "Locator expected to have class", expected, text: () => One(expected));
 
         public static CheckOperation HasClass(ILocator loc, Regex pattern, bool not, Func<float?> timeoutMsGetter, bool isSkipped)
-            => PwOp(isSkipped, () => { var o = new LocatorAssertionsToHaveClassOptions { Timeout = timeoutMsGetter() }; return not ? PW.Expect(loc).Not.ToHaveClassAsync(pattern, o) : PW.Expect(loc).ToHaveClassAsync(pattern, o); }, not ? $"Expected locator not to have class matching /{pattern}/" : $"Expected locator to have class matching /{pattern}/");
+            => Expect(loc, "to.have.class", not, timeoutMsGetter, isSkipped, "Locator expected matching regex", pattern, text: () => One(pattern: pattern));
 
         public static CheckOperation ContainsClass(ILocator loc, string className, bool not, Func<float?> timeoutMsGetter, bool isSkipped)
-            => PwOp(isSkipped, () => { var o = new LocatorAssertionsToContainClassOptions { Timeout = timeoutMsGetter() }; return not ? PW.Expect(loc).Not.ToContainClassAsync(className, o) : PW.Expect(loc).ToContainClassAsync(className, o); }, not ? $"Expected locator not to contain class \"{className}\"" : $"Expected locator to contain class \"{className}\"");
+            => Expect(loc, "to.contain.class", not, timeoutMsGetter, isSkipped, "Locator expected to contain class names", className, text: () => One(className));
 
         public static CheckOperation HasCss(ILocator loc, string name, string value, bool not, Func<float?> timeoutMsGetter, bool isSkipped)
-            => PwOp(isSkipped, () => { var o = new LocatorAssertionsToHaveCSSOptions { Timeout = timeoutMsGetter() }; return not ? PW.Expect(loc).Not.ToHaveCSSAsync(name, value, o) : PW.Expect(loc).ToHaveCSSAsync(name, value, o); }, not ? $"Expected locator not to have CSS {name}: {value}" : $"Expected locator to have CSS {name}: {value}");
+            => Expect(loc, "to.have.css", not, timeoutMsGetter, isSkipped, $"Locator expected to have CSS property '{name}'", value,
+                text: () => One(value), arg: name);
 
         public static CheckOperation HasCss(ILocator loc, string name, Regex pattern, bool not, Func<float?> timeoutMsGetter, bool isSkipped)
-            => PwOp(isSkipped, () => { var o = new LocatorAssertionsToHaveCSSOptions { Timeout = timeoutMsGetter() }; return not ? PW.Expect(loc).Not.ToHaveCSSAsync(name, pattern, o) : PW.Expect(loc).ToHaveCSSAsync(name, pattern, o); }, not ? $"Expected locator not to have CSS {name} matching /{pattern}/" : $"Expected locator to have CSS {name} matching /{pattern}/");
+            => Expect(loc, "to.have.css", not, timeoutMsGetter, isSkipped, $"Locator expected to have CSS property '{name}' matching regex", pattern,
+                text: () => One(pattern: pattern), arg: name);
 
         public static CheckOperation HasId(ILocator loc, string id, bool not, Func<float?> timeoutMsGetter, bool isSkipped)
-            => PwOp(isSkipped, () => { var o = new LocatorAssertionsToHaveIdOptions { Timeout = timeoutMsGetter() }; return not ? PW.Expect(loc).Not.ToHaveIdAsync(id, o) : PW.Expect(loc).ToHaveIdAsync(id, o); }, not ? $"Expected locator not to have id \"{id}\"" : $"Expected locator to have id \"{id}\"");
+            => Expect(loc, "to.have.id", not, timeoutMsGetter, isSkipped, "Locator expected to have ID", id, text: () => One(id));
 
         public static CheckOperation HasId(ILocator loc, Regex pattern, bool not, Func<float?> timeoutMsGetter, bool isSkipped)
-            => PwOp(isSkipped, () => { var o = new LocatorAssertionsToHaveIdOptions { Timeout = timeoutMsGetter() }; return not ? PW.Expect(loc).Not.ToHaveIdAsync(pattern, o) : PW.Expect(loc).ToHaveIdAsync(pattern, o); }, not ? $"Expected locator id not to match /{pattern}/" : $"Expected locator id to match /{pattern}/");
+            => Expect(loc, "to.have.id", not, timeoutMsGetter, isSkipped, "Locator expected to have ID", pattern, text: () => One(pattern: pattern));
 
         // Count
         public static CheckOperation HasCount(ILocator loc, int count, bool not, Func<float?> timeoutMsGetter, bool isSkipped)
-            => PwOp(isSkipped, () => { var o = new LocatorAssertionsToHaveCountOptions { Timeout = timeoutMsGetter() }; return not ? PW.Expect(loc).Not.ToHaveCountAsync(count, o) : PW.Expect(loc).ToHaveCountAsync(count, o); }, not ? $"Expected locator count not to be {count}" : $"Expected locator count to be {count}");
+            => Expect(loc, "to.have.count", not, timeoutMsGetter, isSkipped, "Locator expected to have count", count, number: () => count);
 
         public static CheckOperation CountGreaterThan(ILocator loc, int count, bool not, Func<float?> timeoutMsGetter, bool isSkipped)
         {
@@ -191,74 +194,66 @@ namespace Catchy.Sdk
         }
 
         public static CheckOperation IsUnique(ILocator loc, bool not, Func<float?> timeoutMsGetter, bool isSkipped)
-        {
-            int actual = 0;
-            return CheckOperation.Async(async () => await PwPolling.PollUntilAsync(async () => { actual = await loc.CountAsync().ConfigureAwait(false); return not ? actual != 1 : actual == 1; }, timeoutMsGetter).ConfigureAwait(false),
-                () => not ? $"Expected locator not to be unique, but matched {actual}" : $"Expected locator to match exactly 1 element, but matched {actual}", isSkipped);
-        }
+            => Wait(loc, "to.have.count", not, timeoutMsGetter, isSkipped,
+                actual => not ? $"Expected locator not to be unique, but matched {actual}" : $"Expected locator to match exactly 1 element, but matched {actual}",
+                number: 1);
 
         // Value / JS property
         public static CheckOperation HasValue(ILocator loc, string value, bool not, Func<float?> timeoutMsGetter, bool isSkipped)
-            => PwOp(isSkipped, () => { var o = new LocatorAssertionsToHaveValueOptions { Timeout = timeoutMsGetter() }; return not ? PW.Expect(loc).Not.ToHaveValueAsync(value, o) : PW.Expect(loc).ToHaveValueAsync(value, o); }, not ? $"Expected locator not to have value \"{value}\"" : $"Expected locator to have value \"{value}\"");
+            => Expect(loc, "to.have.value", not, timeoutMsGetter, isSkipped, "Locator expected to have value", value, text: () => One(value));
 
         public static CheckOperation HasValue(ILocator loc, Regex pattern, bool not, Func<float?> timeoutMsGetter, bool isSkipped)
-            => PwOp(isSkipped, () => { var o = new LocatorAssertionsToHaveValueOptions { Timeout = timeoutMsGetter() }; return not ? PW.Expect(loc).Not.ToHaveValueAsync(pattern, o) : PW.Expect(loc).ToHaveValueAsync(pattern, o); }, not ? $"Expected locator value not to match /{pattern}/" : $"Expected locator value to match /{pattern}/");
+            => Expect(loc, "to.have.value", not, timeoutMsGetter, isSkipped, "Locator expected to have value matching regex", pattern, text: () => One(pattern: pattern));
 
         public static CheckOperation HasValues(ILocator loc, IEnumerable<string> values, bool not, Func<float?> timeoutMsGetter, bool isSkipped)
-            => PwOp(isSkipped, () => { var o = new LocatorAssertionsToHaveValuesOptions { Timeout = timeoutMsGetter() }; return not ? PW.Expect(loc).Not.ToHaveValuesAsync(values, o) : PW.Expect(loc).ToHaveValuesAsync(values, o); }, not ? "Expected locator not to have specified values" : "Expected locator to have specified values");
+        {
+            var list = values.ToList();
+            return Expect(loc, "to.have.values", not, timeoutMsGetter, isSkipped, "Locator expected to have values", list,
+                text: () => list.Select(v => new PwExpectedText { Text = v }).ToList());
+        }
 
         public static CheckOperation HasJsProperty(ILocator loc, string name, object value, bool not, Func<float?> timeoutMsGetter, bool isSkipped)
-            => PwOp(isSkipped, () => { var o = new LocatorAssertionsToHaveJSPropertyOptions { Timeout = timeoutMsGetter() }; return not ? PW.Expect(loc).Not.ToHaveJSPropertyAsync(name, value, o) : PW.Expect(loc).ToHaveJSPropertyAsync(name, value, o); }, not ? $"Expected locator not to have JS property \"{name}\"" : $"Expected locator to have JS property \"{name}\"");
+            => Expect(loc, "to.have.property", not, timeoutMsGetter, isSkipped, $"Locator expected to have JavaScript property '{name}'", value,
+                value: value, arg: name);
 
         // ARIA / Accessibility
         public static CheckOperation HasAccessibleName(ILocator loc, string expected, bool not, Func<StringComparison> cmp, Func<float?> timeoutMsGetter, bool isSkipped)
-            => PwOp(isSkipped, () => { var o = new LocatorAssertionsToHaveAccessibleNameOptions { Timeout = timeoutMsGetter(), IgnoreCase = IsIgnoreCase(cmp()) }; return not ? PW.Expect(loc).Not.ToHaveAccessibleNameAsync(expected, o) : PW.Expect(loc).ToHaveAccessibleNameAsync(expected, o); }, not ? $"Expected locator not to have accessible name \"{expected}\"" : $"Expected locator to have accessible name \"{expected}\"");
+            => Expect(loc, "to.have.accessible.name", not, timeoutMsGetter, isSkipped, "Locator expected to have accessible name", expected,
+                text: () => One(expected, normalize: true, ignoreCase: IsIgnoreCase(cmp())));
 
         public static CheckOperation HasAccessibleName(ILocator loc, Regex pattern, bool not, Func<float?> timeoutMsGetter, bool isSkipped)
-            => PwOp(isSkipped, () => { var o = new LocatorAssertionsToHaveAccessibleNameOptions { Timeout = timeoutMsGetter() }; return not ? PW.Expect(loc).Not.ToHaveAccessibleNameAsync(pattern, o) : PW.Expect(loc).ToHaveAccessibleNameAsync(pattern, o); }, not ? $"Expected accessible name not to match /{pattern}/" : $"Expected accessible name to match /{pattern}/");
+            => Expect(loc, "to.have.accessible.name", not, timeoutMsGetter, isSkipped, "Locator expected to have accessible name matching regex", pattern,
+                text: () => One(pattern: pattern, normalize: true));
 
         public static CheckOperation HasAccessibleDescription(ILocator loc, string expected, bool not, Func<StringComparison> cmp, Func<float?> timeoutMsGetter, bool isSkipped)
-            => PwOp(isSkipped, () => { var o = new LocatorAssertionsToHaveAccessibleDescriptionOptions { Timeout = timeoutMsGetter(), IgnoreCase = IsIgnoreCase(cmp()) }; return not ? PW.Expect(loc).Not.ToHaveAccessibleDescriptionAsync(expected, o) : PW.Expect(loc).ToHaveAccessibleDescriptionAsync(expected, o); }, not ? $"Expected locator not to have accessible description \"{expected}\"" : $"Expected locator to have accessible description \"{expected}\"");
+            => Expect(loc, "to.have.accessible.description", not, timeoutMsGetter, isSkipped, "Locator expected to have accessible description", expected,
+                text: () => One(expected, normalize: true, ignoreCase: IsIgnoreCase(cmp())));
 
         public static CheckOperation HasAccessibleDescription(ILocator loc, Regex pattern, bool not, Func<float?> timeoutMsGetter, bool isSkipped)
-            => PwOp(isSkipped, () => { var o = new LocatorAssertionsToHaveAccessibleDescriptionOptions { Timeout = timeoutMsGetter() }; return not ? PW.Expect(loc).Not.ToHaveAccessibleDescriptionAsync(pattern, o) : PW.Expect(loc).ToHaveAccessibleDescriptionAsync(pattern, o); }, not ? $"Expected accessible description not to match /{pattern}/" : $"Expected accessible description to match /{pattern}/");
+            => Expect(loc, "to.have.accessible.description", not, timeoutMsGetter, isSkipped, "Locator expected to have accessible description matching regex", pattern,
+                text: () => One(pattern: pattern, normalize: true));
 
         public static CheckOperation HasAccessibleErrorMessage(ILocator loc, string message, bool not, Func<float?> timeoutMsGetter, bool isSkipped)
-            => PwOp(isSkipped, () => { var o = new LocatorAssertionsToHaveAccessibleErrorMessageOptions { Timeout = timeoutMsGetter() }; return not ? PW.Expect(loc).Not.ToHaveAccessibleErrorMessageAsync(message, o) : PW.Expect(loc).ToHaveAccessibleErrorMessageAsync(message, o); }, not ? $"Expected locator not to have accessible error message \"{message}\"" : $"Expected locator to have accessible error message \"{message}\"");
+            => Expect(loc, "to.have.accessible.error.message", not, timeoutMsGetter, isSkipped, "Locator expected to have accessible error message", message,
+                text: () => One(message));
 
         public static CheckOperation HasRole(ILocator loc, AriaRole role, bool not, Func<float?> timeoutMsGetter, bool isSkipped)
-            => PwOp(isSkipped, () => { var o = new LocatorAssertionsToHaveRoleOptions { Timeout = timeoutMsGetter() }; return not ? PW.Expect(loc).Not.ToHaveRoleAsync(role, o) : PW.Expect(loc).ToHaveRoleAsync(role, o); }, not ? $"Expected locator not to have role {role}" : $"Expected locator to have role {role}");
+            => Expect(loc, "to.have.role", not, timeoutMsGetter, isSkipped, "Locator expected to have role", role,
+                text: () => One(role.ToString().ToLowerInvariant()));
 
         public static CheckOperation MatchesAriaSnapshot(ILocator loc, string template, bool not, Func<float?> timeoutMsGetter, bool isSkipped)
-            => PwOp(isSkipped, () => { var o = new LocatorAssertionsToMatchAriaSnapshotOptions { Timeout = timeoutMsGetter() }; return not ? PW.Expect(loc).Not.ToMatchAriaSnapshotAsync(template, o) : PW.Expect(loc).ToMatchAriaSnapshotAsync(template, o); }, not ? "Expected locator not to match aria snapshot" : "Expected locator to match aria snapshot");
+            => Expect(loc, "to.match.aria", not, timeoutMsGetter, isSkipped, "Locator expected to match Aria snapshot", template, value: template);
 
         // Custom polling checks
         public static CheckOperation InnerTextIs(ILocator loc, string expected, bool not, Func<StringComparison> cmp, Func<float?> timeoutMsGetter, bool isSkipped, AssertionPipeline pipeline)
-        {
-            string? actual = null;
-            return CheckOperation.Async(
-                async () =>
-                {
-                    actual = null;
-                    async Task<bool> predicate()
-                    {
-                        actual = await loc.InnerTextAsync().ConfigureAwait(false);
-                        if (actual is null) return false;
-                        bool eq = string.Equals(actual, expected, cmp());
-                        return not ? !eq : eq;
-                    }
-                    return await PwPolling.PollUntilAsync(predicate, timeoutMsGetter, pipeline).ConfigureAwait(false);
-                },
-                () => not ? $"Expected inner text not to equal \"{expected}\", but was \"{actual}\"" : $"Expected inner text \"{expected}\", but was \"{actual ?? "null"}\"",
-                isSkipped);
-        }
+            => Wait(loc, "to.have.text", not, timeoutMsGetter, isSkipped,
+                actual => not ? $"Expected inner text not to equal \"{expected}\", but was \"{actual}\"" : $"Expected inner text \"{expected}\", but was \"{actual}\"",
+                text: Raw(expected, cmp), useInnerText: true);
 
         public static CheckOperation InnerTextContains(ILocator loc, string substring, bool not, Func<StringComparison> cmp, Func<float?> timeoutMsGetter, bool isSkipped, AssertionPipeline pipeline)
-        {
-            string? actual = null;
-            return CheckOperation.Async(async () => await PwPolling.PollUntilAsync(async () => { actual = await loc.InnerTextAsync().ConfigureAwait(false); bool ok = actual is not null && actual.Contains(substring, cmp()); return not ? !ok : ok; }, timeoutMsGetter, pipeline).ConfigureAwait(false),
-                () => not ? $"Expected inner text not to contain \"{substring}\", but was \"{actual}\"" : $"Expected inner text to contain \"{substring}\", but was \"{actual ?? "null"}\"", isSkipped);
-        }
+            => Wait(loc, "to.have.text", not, timeoutMsGetter, isSkipped,
+                actual => not ? $"Expected inner text not to contain \"{substring}\", but was \"{actual}\"" : $"Expected inner text to contain \"{substring}\", but was \"{actual}\"",
+                text: Raw(substring, cmp, substring: true), useInnerText: true);
 
         public static CheckOperation InnerTextMatches(ILocator loc, Regex pattern, bool not, Func<float?> timeoutMsGetter, bool isSkipped, AssertionPipeline pipeline)
         {
@@ -268,18 +263,14 @@ namespace Catchy.Sdk
         }
 
         public static CheckOperation InputValueIs(ILocator loc, string expected, bool not, Func<StringComparison> cmp, Func<float?> timeoutMsGetter, bool isSkipped, AssertionPipeline pipeline)
-        {
-            string? actual = null;
-            return CheckOperation.Async(async () => await PwPolling.PollUntilAsync(async () => { actual = await loc.InputValueAsync().ConfigureAwait(false); bool eq = string.Equals(actual, expected, cmp()); return not ? !eq : eq; }, timeoutMsGetter, pipeline).ConfigureAwait(false),
-                () => not ? $"Expected input value not to equal \"{expected}\", but was \"{actual}\"" : $"Expected input value \"{expected}\", but was \"{actual ?? "null"}\"", isSkipped);
-        }
+            => Wait(loc, "to.have.value", not, timeoutMsGetter, isSkipped,
+                actual => not ? $"Expected input value not to equal \"{expected}\", but was \"{actual}\"" : $"Expected input value \"{expected}\", but was \"{actual}\"",
+                text: Raw(expected, cmp));
 
         public static CheckOperation InputValueContains(ILocator loc, string substring, bool not, Func<StringComparison> cmp, Func<float?> timeoutMsGetter, bool isSkipped, AssertionPipeline pipeline)
-        {
-            string? actual = null;
-            return CheckOperation.Async(async () => await PwPolling.PollUntilAsync(async () => { actual = await loc.InputValueAsync().ConfigureAwait(false); bool ok = actual != null && actual.Contains(substring, cmp()); return not ? !ok : ok; }, timeoutMsGetter, pipeline).ConfigureAwait(false),
-                () => not ? $"Expected input value not to contain \"{substring}\", but was \"{actual}\"" : $"Expected input value to contain \"{substring}\", but was \"{actual ?? "null"}\"", isSkipped);
-        }
+            => Wait(loc, "to.have.value", not, timeoutMsGetter, isSkipped,
+                actual => not ? $"Expected input value not to contain \"{substring}\", but was \"{actual}\"" : $"Expected input value to contain \"{substring}\", but was \"{actual}\"",
+                text: Raw(substring, cmp, substring: true));
 
         public static CheckOperation InputValueMatches(ILocator loc, Regex pattern, bool not, Func<float?> timeoutMsGetter, bool isSkipped, AssertionPipeline pipeline)
         {
@@ -289,18 +280,14 @@ namespace Catchy.Sdk
         }
 
         public static CheckOperation TextContentIs(ILocator loc, string expected, bool not, Func<StringComparison> cmp, Func<float?> timeoutMsGetter, bool isSkipped, AssertionPipeline pipeline)
-        {
-            string? actual = null;
-            return CheckOperation.Async(async () => await PwPolling.PollUntilAsync(async () => { actual = await loc.TextContentAsync().ConfigureAwait(false); bool eq = string.Equals(actual, expected, cmp()); return not ? !eq : eq; }, timeoutMsGetter, pipeline).ConfigureAwait(false),
-                () => not ? $"Expected text content not to equal \"{expected}\", but was \"{actual}\"" : $"Expected text content \"{expected}\", but was \"{actual ?? "null"}\"", isSkipped);
-        }
+            => Wait(loc, "to.have.text", not, timeoutMsGetter, isSkipped,
+                actual => not ? $"Expected text content not to equal \"{expected}\", but was \"{actual}\"" : $"Expected text content \"{expected}\", but was \"{actual}\"",
+                text: Raw(expected, cmp));
 
         public static CheckOperation TextContentContains(ILocator loc, string substring, bool not, Func<StringComparison> cmp, Func<float?> timeoutMsGetter, bool isSkipped, AssertionPipeline pipeline)
-        {
-            string? actual = null;
-            return CheckOperation.Async(async () => await PwPolling.PollUntilAsync(async () => { actual = (await loc.TextContentAsync().ConfigureAwait(false)) ?? ""; bool ok = actual.Contains(substring, cmp()); return not ? !ok : ok; }, timeoutMsGetter, pipeline).ConfigureAwait(false),
-                () => not ? $"Expected text content not to contain \"{substring}\", but was \"{actual}\"" : $"Expected text content to contain \"{substring}\", but was \"{actual}\"", isSkipped);
-        }
+            => Wait(loc, "to.have.text", not, timeoutMsGetter, isSkipped,
+                actual => not ? $"Expected text content not to contain \"{substring}\", but was \"{actual}\"" : $"Expected text content to contain \"{substring}\", but was \"{actual}\"",
+                text: Raw(substring, cmp, substring: true));
 
         public static CheckOperation InnerHtmlContains(ILocator loc, string substring, bool not, Func<StringComparison> cmp, Func<float?> timeoutMsGetter, bool isSkipped, AssertionPipeline pipeline)
         {
@@ -330,11 +317,9 @@ namespace Catchy.Sdk
 
         // Scroll
         public static CheckOperation IsScrolledToTop(ILocator loc, bool not, Func<float?> timeoutMsGetter, bool isSkipped)
-        {
-            double scrollTop = 0;
-            return CheckOperation.Async(async () => await PwPolling.PollUntilAsync(async () => { scrollTop = await loc.EvaluateAsync<double>("el => el.scrollTop").ConfigureAwait(false); bool ok = scrollTop == 0; return not ? !ok : ok; }, timeoutMsGetter).ConfigureAwait(false),
-                () => not ? "Expected element not to be scrolled to top" : $"Expected element to be scrolled to top, but scrollTop was {scrollTop}", isSkipped);
-        }
+            => Wait(loc, "to.have.property", not, timeoutMsGetter, isSkipped,
+                actual => not ? "Expected element not to be scrolled to top" : $"Expected element to be scrolled to top, but scrollTop was {actual}",
+                value: 0, arg: "scrollTop");
 
         public static CheckOperation IsScrolledToBottom(ILocator loc, bool not, Func<float?> timeoutMsGetter, bool isSkipped)
             => CheckOperation.Async(async () => await PwPolling.PollUntilAsync(async () => { bool r = await loc.EvaluateAsync<bool>("el => el.scrollTop + el.clientHeight >= el.scrollHeight - 1").ConfigureAwait(false); return not ? !r : r; }, timeoutMsGetter).ConfigureAwait(false),
@@ -388,18 +373,12 @@ namespace Catchy.Sdk
         }
 
         public static CheckOperation IsRequired(ILocator loc, bool not, Func<float?> timeoutMsGetter, bool isSkipped)
-        {
-            string? val = null;
-            return CheckOperation.Async(async () => await PwPolling.PollUntilAsync(async () => { val = await loc.GetAttributeAsync("required").ConfigureAwait(false); return not ? val is null : val is not null; }, timeoutMsGetter).ConfigureAwait(false),
-                () => not ? "Expected element not to be required" : "Expected element to be required", isSkipped);
-        }
+            => Wait(loc, "to.have.attribute", not, timeoutMsGetter, isSkipped,
+                _ => not ? "Expected element not to be required" : "Expected element to be required", arg: "required");
 
         public static CheckOperation IsReadonly(ILocator loc, bool not, Func<float?> timeoutMsGetter, bool isSkipped)
-        {
-            string? val = null;
-            return CheckOperation.Async(async () => await PwPolling.PollUntilAsync(async () => { val = await loc.GetAttributeAsync("readonly").ConfigureAwait(false); return not ? val is null : val is not null; }, timeoutMsGetter).ConfigureAwait(false),
-                () => not ? "Expected element not to be readonly" : "Expected element to be readonly", isSkipped);
-        }
+            => Wait(loc, "to.have.attribute", not, timeoutMsGetter, isSkipped,
+                _ => not ? "Expected element not to be readonly" : "Expected element to be readonly", arg: "readonly");
 
         public static CheckOperation HasMaxLength(ILocator loc, int length, bool not, Func<float?> timeoutMsGetter, bool isSkipped)
         {

@@ -1,7 +1,7 @@
 name: Playwright latest
 
 # Catchy.Playwright waits through Playwright's internal Expect API (see PwExpect). This runs the binding test and the
-# PwExpect tests in a browser against the newest Microsoft.Playwright, so a change there is known before users update.
+# Playwright tests in a browser against the newest Microsoft.Playwright, so a change there is known before users update.
 on:
   schedule:
     - cron: '0 5 * * 1'
@@ -30,8 +30,8 @@ jobs:
       - name: Binding test
         run: dotnet test tests/CatchyPlaywrightBindingTests/CatchyPlaywrightBindingTests.csproj -c Release -p:PlaywrightVersion=${{ steps.playwright.outputs.version }}
 
-      - name: PwExpect tests in a browser
+      - name: Tests in a browser
         run: |
           dotnet build tests/CatchyPlaywrightTests/CatchyPlaywrightTests.csproj -c Release -p:PlaywrightVersion=${{ steps.playwright.outputs.version }}
           pwsh tests/CatchyPlaywrightTests/bin/Release/net10.0/playwright.ps1 install --with-deps chromium
-          dotnet test tests/CatchyPlaywrightTests/CatchyPlaywrightTests.csproj -c Release --no-build -- --treenode-filter "/*/*/PwExpectTests/*"
+          dotnet test tests/CatchyPlaywrightTests/CatchyPlaywrightTests.csproj -c Release --no-build
