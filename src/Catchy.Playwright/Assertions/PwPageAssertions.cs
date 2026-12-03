@@ -47,6 +47,92 @@ namespace Catchy
             return new ValueAssertions<string?>(assertions.GetPipeline(), assertions.GetPage().TitleAsync().GetAwaiter().GetResult());
         }
 
+        /// <summary>
+        /// Asserts the page title, waiting in the browser for it to become <paramref name="expected"/> (the whole title;
+        /// case follows the asserter's <see cref="AssertionSettings.DefaultStringComparison"/>).
+        /// </summary>
+        [DebuggerHidden, StackTraceHidden, AssertionMethod]
+        public static ValueAssertions<IPage> HasTitle(this ValueAssertions<IPage> assertions, string expected,
+            [CallerArgumentExpression(nameof(expected))] string? expr = null)
+        {
+            assertions.Link("HasTitle", expr);
+            assertions.Op(a => PwPageChecks.HasTitle(assertions.GetPage(), expected, false, assertions.GetEffectiveComparison(), assertions.TimeoutMsGetter(), assertions.IsSkipped()));
+            return assertions;
+        }
+
+        /// <summary>Asserts that the page title matches <paramref name="pattern"/>, waiting in the browser.</summary>
+        [DebuggerHidden, StackTraceHidden, AssertionMethod]
+        public static ValueAssertions<IPage> HasTitle(this ValueAssertions<IPage> assertions, Regex pattern,
+            [CallerArgumentExpression(nameof(pattern))] string? expr = null)
+        {
+            assertions.Link("HasTitle", expr);
+            assertions.Op(a => PwPageChecks.HasTitle(assertions.GetPage(), pattern, false, assertions.TimeoutMsGetter(), assertions.IsSkipped()));
+            return assertions;
+        }
+
+        /// <summary>Asserts that the page title is not <paramref name="unexpected"/>, waiting in the browser for it to differ.</summary>
+        [DebuggerHidden, StackTraceHidden, AssertionMethod]
+        public static ValueAssertions<IPage> DoesNotHaveTitle(this ValueAssertions<IPage> assertions, string unexpected,
+            [CallerArgumentExpression(nameof(unexpected))] string? expr = null)
+        {
+            assertions.Link("DoesNotHaveTitle", expr);
+            assertions.Op(a => PwPageChecks.HasTitle(assertions.GetPage(), unexpected, true, assertions.GetEffectiveComparison(), assertions.TimeoutMsGetter(), assertions.IsSkipped()));
+            return assertions;
+        }
+
+        /// <summary>Asserts that the page title does not match <paramref name="pattern"/>.</summary>
+        [DebuggerHidden, StackTraceHidden, AssertionMethod]
+        public static ValueAssertions<IPage> DoesNotHaveTitle(this ValueAssertions<IPage> assertions, Regex pattern,
+            [CallerArgumentExpression(nameof(pattern))] string? expr = null)
+        {
+            assertions.Link("DoesNotHaveTitle", expr);
+            assertions.Op(a => PwPageChecks.HasTitle(assertions.GetPage(), pattern, true, assertions.TimeoutMsGetter(), assertions.IsSkipped()));
+            return assertions;
+        }
+
+        /// <summary>
+        /// Asserts the page URL, waiting in the browser for it to become <paramref name="expected"/>; a relative URL is
+        /// resolved against the context's <c>BaseURL</c>, as Playwright resolves it.
+        /// </summary>
+        [DebuggerHidden, StackTraceHidden, AssertionMethod]
+        public static ValueAssertions<IPage> HasUrl(this ValueAssertions<IPage> assertions, string expected,
+            [CallerArgumentExpression(nameof(expected))] string? expr = null)
+        {
+            assertions.Link("HasUrl", expr);
+            assertions.Op(a => PwPageChecks.HasUrl(assertions.GetPage(), expected, false, assertions.GetEffectiveComparison(), assertions.TimeoutMsGetter(), assertions.IsSkipped()));
+            return assertions;
+        }
+
+        /// <summary>Asserts that the page URL matches <paramref name="pattern"/>, waiting in the browser.</summary>
+        [DebuggerHidden, StackTraceHidden, AssertionMethod]
+        public static ValueAssertions<IPage> HasUrl(this ValueAssertions<IPage> assertions, Regex pattern,
+            [CallerArgumentExpression(nameof(pattern))] string? expr = null)
+        {
+            assertions.Link("HasUrl", expr);
+            assertions.Op(a => PwPageChecks.HasUrl(assertions.GetPage(), pattern, false, assertions.TimeoutMsGetter(), assertions.IsSkipped()));
+            return assertions;
+        }
+
+        /// <summary>Asserts that the page URL is not <paramref name="unexpected"/>, waiting in the browser for it to differ.</summary>
+        [DebuggerHidden, StackTraceHidden, AssertionMethod]
+        public static ValueAssertions<IPage> DoesNotHaveUrl(this ValueAssertions<IPage> assertions, string unexpected,
+            [CallerArgumentExpression(nameof(unexpected))] string? expr = null)
+        {
+            assertions.Link("DoesNotHaveUrl", expr);
+            assertions.Op(a => PwPageChecks.HasUrl(assertions.GetPage(), unexpected, true, assertions.GetEffectiveComparison(), assertions.TimeoutMsGetter(), assertions.IsSkipped()));
+            return assertions;
+        }
+
+        /// <summary>Asserts that the page URL does not match <paramref name="pattern"/>.</summary>
+        [DebuggerHidden, StackTraceHidden, AssertionMethod]
+        public static ValueAssertions<IPage> DoesNotHaveUrl(this ValueAssertions<IPage> assertions, Regex pattern,
+            [CallerArgumentExpression(nameof(pattern))] string? expr = null)
+        {
+            assertions.Link("DoesNotHaveUrl", expr);
+            assertions.Op(a => PwPageChecks.HasUrl(assertions.GetPage(), pattern, true, assertions.TimeoutMsGetter(), assertions.IsSkipped()));
+            return assertions;
+        }
+
         /// <summary>Asserts that viewport size equals <paramref name="width"/> x <paramref name="height"/>.</summary>
         [DebuggerHidden, StackTraceHidden, AssertionMethod]
         public static ValueAssertions<IPage> HasViewportSize(this ValueAssertions<IPage> assertions, int width, int height,

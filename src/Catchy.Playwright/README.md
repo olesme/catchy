@@ -13,26 +13,31 @@ dotnet add package Catchy.Playwright
 ## Usage
 
 ```csharp
+using System.Text.RegularExpressions;
 using Catchy;
-using Catchy.Playwright;
-using static Catchy.Ambient;
+using Catchy.XUnit;
+using Microsoft.Playwright;
+using Xunit;
+using static Catchy.AmbientAlias;  // Check: the ambient Assert, named so it doesn't clash with xUnit's Assert
 
-public class LoginTests : AmbientTestBase  // or your framework base
+public class LoginTests : AmbientTestBase
 {
     [Fact]
     public async Task Login_page_loads()
     {
-        await using var playwright = await Playwright.CreateAsync();
+        using var playwright = await Playwright.CreateAsync();
         await using var browser = await playwright.Chromium.LaunchAsync();
         var page = await browser.NewPageAsync();
         await page.GotoAsync("https://example.com/login");
 
-        await Assert.That(page).HasTitle("Login");
-        await Assert.Soft.That(page).HasUrl("*/login");
-        await Assert.Soft.That(page.Locator("h1")).HasText("Sign in");
+        await Check.That(page).HasTitle("Login");
+        await Check.Soft.That(page).HasUrl(new Regex("/login$"));
+        await Check.Soft.That(page.Locator("h1")).HasText("Sign in");
     }
 }
 ```
+
+`HasTitle` and `HasUrl` take the whole value or a `Regex`; a relative URL is resolved against the context's `BaseURL`.
 
 ## Waiting
 

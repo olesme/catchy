@@ -166,7 +166,7 @@ public class PuppeteerAssertionTests
     // Compiles next to Catchy.Playwright, whose entries take Playwright types of the same names.
     private static async Task BothIntegrations(Microsoft.Playwright.IPage pwPage, Microsoft.Playwright.ILocator locator)
     {
-        await Check.That(pwPage).Title().StartsWith("x");
+        await Check.That(pwPage).HasTitle("x"); // the same method name as Puppeteer's page has
         await Check.That(locator).IsVisible();
     }
 }
